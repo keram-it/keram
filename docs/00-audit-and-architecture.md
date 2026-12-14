@@ -203,7 +203,7 @@ keram-ai/                          # repo = marketplace (section 12)
 
 Project-specific material, such as your jira-authoring workflow and apollo standards, **stays in the project repo**. The toolkit provides the *pattern* (gated-authoring skill, Maister-compatible standards layout), not the content.
 
-### Initial catalog (v2: 12 skills, cap held)
+### Initial catalog (v3: 13 skills; cap raised from 12 by your decision, ADR-0011)
 
 v1 listed 14 skills against my own cap of 12. Fixed by merging `debug` into `fix-bug`, `standards-index` into `onboard`, and `loop-design` into `skill-forge` as a reference.
 
@@ -221,6 +221,7 @@ v1 listed 14 skills against my own cap of 12. Fixed by merging `debug` into `fix
 | 10 | `commit-pr` | ECC conventional-commit-review + your unslop rule | Adapt |
 | 11 | `gated-authoring`: phase-lazy refs, one state file, question budget | your jira-authoring | Create (extract) |
 | 12 | `skill-forge` (meta; includes loop-design-check as a reference) | section 4 | Create |
+| 13 | `assess`: dated health report (bugs by severity, quick wins, deps + scanned vulns, tests/coverage, Mermaid charts) | your requirements, 2026-12-14; ADR-0011 | Create |
 
 Not counted against the cap:
 - `core/AGENTS.md`
