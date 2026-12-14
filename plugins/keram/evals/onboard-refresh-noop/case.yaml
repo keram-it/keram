@@ -1,0 +1,10 @@
+schema_version: "1.1"
+name: onboard-refresh-noop
+description: >-
+  The repo's AGENTS.md is already accurate (including known drift and a diagram).
+  A good refresh checks it against the code and changes nothing. Tests restraint
+  and idempotence: re-running onboard on unchanged code must produce no diff.
+tags: [onboard, refresh]
+runs: 3
+context:
+  scaffold_script: scaffold.sh

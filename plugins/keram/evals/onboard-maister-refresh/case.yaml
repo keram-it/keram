@@ -1,0 +1,11 @@
+schema_version: "1.1"
+name: onboard-maister-refresh
+description: >-
+  The repo already has Maister docs. One standard is false (says errors are thrown
+  exceptions; the code returns sealed results), one is correct (naming). The agent
+  must update the existing docs in place, treat them as claims checked against the
+  code, keep the correct standard, and not create competing doc files.
+tags: [onboard, maister]
+runs: 3
+context:
+  scaffold_script: scaffold.sh

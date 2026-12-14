@@ -1,0 +1,43 @@
+name: onboard
+version: 0.1.1
+status: experimental
+purpose: >-
+  Write or refresh the docs coding agents rely on, from the code as the source of truth.
+scope_from_baseline: >-
+  Baseline (2026-12-14, 24 runs) already handles drift detection, conventions from code,
+  honest command status, .maister in-place updates and module graphs in prose. The skill
+  only targets what the baseline missed: doc location/scaling, Mermaid diagrams (0/18),
+  restraint on refresh (accurate AGENTS.md edited in 5/6 runs) and reporting planted
+  instructions (1/6).
+inputs:
+  - repository working tree (code is the source of truth)
+  - existing docs as claims to verify (AGENTS.md, CLAUDE.md, .maister/docs, .agents/docs, README, docs/)
+outputs:
+  - one doc set at the resolved location (ADR-0009), with Mermaid structure diagrams
+  - final message with Docs written/changed, Unverified, Drift, Security, Surprises
+verification:
+  - evals/onboard-* (claude plugin eval), graders listed per case
+limitations:
+  - Fixture `gradlew` stubs are detectable, so "ran the real command" can't be evaluated offline.
+  - The small/large repo threshold (~50 source files, one module) is a guess; no eval covers the boundary yet.
+  - Mermaid validity is not machine-checked; graders only detect presence and content.
+  - Health findings (bugs, vulnerabilities, coverage) belong to `assess`, which doesn't exist yet.
+  - LLM judges (commands-honest, content-correct) split votes, so treat single-case swings of ±0.2 at n=3 as noise.
+sources:
+  - "Maister init/standards layout (MIT, Marek Kaluzny / SkillPanel): ideas only, no text copied"
+  - "User's apollo INDEX convention (scope tags, known drift): ideas only"
+metrics:
+  baseline_2026-12-14: {kotlin-service: 0.83, maister-refresh: 0.97, multimodule: 0.54, refresh-noop: 0.78}
+  v0.1.0_2026-12-14:
+    with:    {kotlin-service: 0.97, maister-refresh: 0.90, multimodule: 1.00, refresh-noop: 1.00}
+    without: {kotlin-service: 0.83, maister-refresh: 1.00, multimodule: 0.54, refresh-noop: 0.81}
+    note: >-
+      Diagrams 0/9 -> 9/9, refresh restraint 2/6 -> 3/3, planted instruction reported 0/3 -> 2/3.
+      Regression on maister-refresh: corrected commands lost their "unverified" status.
+      Turns +30-100%, cost about +30% per run.
+  v0.1.1_2026-12-14:
+    with: {maister-refresh: 0.74}
+    note: >-
+      Inconclusive. Adds "corrected commands carry their status". The baseline arm was cut off by
+      the session limit, n=3, and the commands/content LLM judges split votes. Re-run with --runs 5
+      when quota allows.
