@@ -7,7 +7,7 @@ Status: 0.1.0, skeleton. Principles and the command guard work; skills come next
 ## Install
 
 ```
-/plugin marketplace add <github-user>/keram     # or a local path to this repo
+/plugin marketplace add keram-it/keram     # or a local path to this repo
 /plugin install keram@keram
 ```
 
@@ -15,7 +15,7 @@ Restart Claude Code after installing. To offer it to everyone working in a repo,
 
 ```json
 {
-  "extraKnownMarketplaces": { "keram": { "source": { "source": "github", "repo": "<github-user>/keram" } } },
+  "extraKnownMarketplaces": { "keram": { "source": { "source": "github", "repo": "keram-it/keram" } } },
   "enabledPlugins": { "keram@keram": true }
 }
 ```

@@ -504,5 +504,5 @@ Sources checked 2026-12-14: Spec Kit (Microsoft Learn), Agent OS docs and v3 not
 - **Eval budget, first data point:** a trivial 1-tool run costs ~$0.18 at API prices, so a 28-run eval of a small skill is roughly $5–15 depending on task size. Use `--max-cost-usd` per run.
 
 **Still open:**
-- Installing from a private GitHub repo (needs the repo pushed).
+- ~~Installing from a private GitHub repo~~ resolved 2026-12-14: `/plugin marketplace add keram-it/keram` works with the existing SSH credentials (tested in a clean profile).
 - A permission-rules snippet (left out until the rule syntax is checked against current docs).
