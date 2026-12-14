@@ -1,0 +1,9 @@
+{
+  "name": "keram",
+  "version": "0.1.0",
+  "description": "Evidence-driven AI engineering workflows for Claude Code: right-sized process, enforced guards, skills that must beat a baseline",
+  "author": {
+    "name": "Marek Tomczyk",
+    "email": "tomczyk.marek.97@gmail.com"
+  }
+}

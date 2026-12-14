@@ -1,0 +1,17 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "keram",
+  "description": "Marek Tomczyk's evidence-driven AI engineering workflows",
+  "owner": {
+    "name": "Marek Tomczyk",
+    "email": "tomczyk.marek.97@gmail.com"
+  },
+  "plugins": [
+    {
+      "name": "keram",
+      "description": "Evidence-driven AI engineering workflows for Claude Code: right-sized process, enforced guards, skills that must beat a baseline",
+      "source": "./plugins/keram",
+      "category": "development"
+    }
+  ]
+}

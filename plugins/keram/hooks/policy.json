@@ -1,0 +1,16 @@
+{
+  "protected_branches": ["main", "master", "develop", "release", "production"],
+  "rules": {
+    "rm-catastrophic": "deny",
+    "disk-destroy": "deny",
+    "git-push-force-protected": "deny",
+    "git-delete-protected": "deny",
+    "git-no-verify": "deny",
+    "rm-recursive-outside": "ask",
+    "git-push-force": "ask",
+    "git-discard-changes": "ask",
+    "git-branch-force-delete": "ask",
+    "find-delete": "ask",
+    "pipe-to-shell": "ask"
+  }
+}
