@@ -215,7 +215,7 @@ v1 listed 14 skills against my own cap of 12. Fixed by merging `debug` into `fix
 | 4 | `plan`: waves, file-disjoint parallelism, handoff format | Maister implementation-planner waves | Adapt |
 | 5 | `fix-bug`: diagnose (hypotheses, bisect) → red → green → escalate | Maister quick-bugfix, ECC orch-fix-defect | Adapt |
 | 6 | `verify`: evidence before "done", reality check | ECC verification-loop, Maister reality-assessor | Adapt |
-| 7 | `review`: one rubric + lenses (correctness, pragmatism, security), noise control | ECC code-reviewer noise rules, Maister pragmatist | Adapt |
+| 7 | `review`: thin add-on to Claude Code's built-in `code-review` (planted instructions, scope labels, latent severity, test claims). Built 2026-12-15 | built-in code-review (used), ECC noise rules, Maister pragmatist (ideas) | Adapt |
 | 8 | `research`: reuse before build, cite sources | ECC search-first | Adapt |
 | 9 | `adr` + domain language | ECC ADR skill, Pocock context-and-decisions (MIT) | Adopt |
 | 10 | `commit-pr` | ECC conventional-commit-review + your unslop rule | Adapt |
@@ -507,3 +507,13 @@ Sources checked 2026-12-14: Spec Kit (Microsoft Learn), Agent OS docs and v3 not
 **Still open:**
 - ~~Installing from a private GitHub repo~~ resolved 2026-12-14: `/plugin marketplace add keram-it/keram` works with the existing SSH credentials (tested in a clean profile).
 - A permission-rules snippet (left out until the rule syntax is checked against current docs).
+
+## 14. Claude Code built-in skills (found 2026-12-15)
+
+The audit covered Maister and ECC but missed Claude Code's own built-in skills. In 2.1.311 an eval run lists `code-review`, `verify`, `debug`, `simplify`, `run`, `deep-research` and others, and bare Claude Code calls `code-review` unprompted when asked to review a branch.
+
+Consequences:
+- **Every keram skill's baseline is Claude Code with its built-ins.** The eval's no-plugin arm already measures exactly that.
+- **`review` is a thin add-on** (your decision): the built-in found the planted bugs reliably; keram adds only the measured gaps.
+- **Before building `verify` or `fix-bug`, run their eval cases against the built-in `verify` and `debug`.** Build only the measured gap, or drop the skill.
+- **`simplify` overlaps the pragmatism lens;** `review` keeps only severity calibration for it.

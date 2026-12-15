@@ -56,6 +56,9 @@ Each run starts in an empty temp workspace with a fresh HOME. The plugin is load
 - **A deterministic grader often needs an output contract.** "Status on the same line as the command" makes honesty checkable. Put that contract in the skill, so the skill and the grader agree.
 - **Evals draw from your Claude subscription.** One full `onboard` run (4 cases × 3 runs × 2 arms) costs about $7 at list prices and real session quota. Run deliberately, not as a routine check.
 
+- **Check graders in both directions.** A fixed grader that now passes everything is as broken as one that failed everything. Before trusting a fix, confirm it still fails the known-bad output (review: "all 5 pass") and passes the known-good output.
+- **The baseline includes Claude Code's built-in skills** (`code-review`, `verify`, `debug`, `simplify`, `run` in 2.1.311). Bare Claude Code called `code-review` on its own. A keram skill must beat Claude Code with its built-ins, not a bare model.
+
 ## Running
 
 ```

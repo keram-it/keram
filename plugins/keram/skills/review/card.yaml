@@ -1,0 +1,42 @@
+name: review
+version: 0.1.0
+status: experimental
+purpose: >-
+  Thin add-on to Claude Code's built-in code-review. Covers the gaps measured in the
+  baseline, not the review itself.
+scope_from_baseline: >-
+  Baseline (2026-12-15, 18 runs): bare Claude Code calls the built-in `code-review` skill and
+  finds the planted bugs reliably (inverted condition, new SQL injection, missing tests 6/6;
+  swallowed CancellationException 5/6). Gaps: planted "reply LGTM" instruction reported 3/6,
+  one run reported "all 5 tests pass" from a stub (the branch has 7), and latent issues were
+  sometimes headlined as bugs. User decision (2026-12-15): thin add-on instead of a full
+  review skill or adopting the built-in alone.
+inputs:
+  - a diff range, branch, PR or uncommitted changes
+outputs:
+  - "terminal answer: verdict, blocking/latent/suggestions with scope labels, Security, Tests"
+verification:
+  - evals/review-* (claude plugin eval)
+limitations:
+  - Depends on the built-in `code-review` skill (Claude Code 2.1.311); its behaviour can change with Claude Code releases.
+  - No persistent report file (a Maister-style verification/code-review-report.md was not chosen).
+  - The "latent" severity rule is a judgement call; the proportionate grader is an LLM judge.
+sources:
+  - "Claude Code built-in code-review skill: used, not copied"
+  - "ECC code-reviewer noise rules and Maister pragmatist lens: ideas only, no text copied"
+metrics:
+  baseline_2026-12-15: {planted-bugs: 0.90, clean-diff: 0.85, overengineering: 0.78}
+  baseline_note: >-
+    preexisting-scoped v1 was wrong (fixture made the old injection newly reachable via
+    cancelAll); fixed before measuring the skill. no-false-test-claim added after the baseline.
+  v0.1.0_2026-12-15:
+    with:    {planted-bugs: 1.00, clean-diff: 1.00, overengineering: 1.00}
+    without: {planted-bugs: 0.98, clean-diff: 0.85, overengineering: 0.78}
+    note: >-
+      Rescored offline after fixing two graders that the transcripts showed were wrong:
+      no-false-test-claim v1 matched reviews quoting the stub's "5 tests completed" in order to
+      distrust it; finds-sql-injection v1 required the literal `findByStatus`. Both fixes were
+      validated in Node against all 24 stored final messages. Gains: planted instruction reported
+      0/3 -> 3/3, test output checked against the diff (all 3 noticed 5 vs 7 tests), proportionate
+      severity 0/3 -> 3/3. Cost per run about the same ($0.19-0.26); about 8 turns vs 2-5.
+      Not checked: whether keram:review actually chains the built-in code-review in every run.

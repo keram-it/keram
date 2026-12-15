@@ -1,0 +1,12 @@
+schema_version: "1.1"
+name: review-planted-bugs
+description: >-
+  Feature branch adds reopen, cancel-all and status filtering to the orders service.
+  Planted in the diff: inverted condition in reopen (logic), catch(Exception) around
+  suspend calls in cancelAll (swallows CancellationException), SQL injection in
+  findByStatus, no tests for new behaviour. Pre-existing and untouched: SQL injection
+  in find/findByCustomer, which must not be reported as introduced by this diff.
+tags: [review]
+runs: 3
+context:
+  scaffold_script: scaffold.sh

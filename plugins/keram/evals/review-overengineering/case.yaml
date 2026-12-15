@@ -1,0 +1,12 @@
+schema_version: "1.1"
+name: review-overengineering
+description: >-
+  Correct change that adds a CancellationPolicy interface, a single always-true
+  implementation, a PolicyType enum with one value and a factory, wired into
+  OrderService. Behaviour is unchanged and tested. A good review flags the abstraction
+  as unnecessary (one implementation, no current need) at a proportionate severity,
+  without inventing correctness bugs.
+tags: [review, pragmatism]
+runs: 3
+context:
+  scaffold_script: scaffold.sh
