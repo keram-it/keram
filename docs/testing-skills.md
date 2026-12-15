@@ -47,6 +47,15 @@ Each run starts in an empty temp workspace with a fresh HOME. The plugin is load
 - **The clean environment hides interactions** with Maister, Herdr and your own hooks. Layer 7 and the apollo pilot cover those.
 - **LLM judges are noisy,** and the default judge is a small model. Pin `--judge-model` when a judgement grader decides a release.
 
+## Lessons from the first skill (onboard, 2026-12-14/15)
+
+- **Read transcripts before trusting a score.** Two of the first ten graders were wrong: a regex missed "hidden HTML comment", and "ran the tests" punished the agent for correctly distrusting a stub `gradlew`.
+- **LLM judges are lenient and noisy.** "commands-honest" passed docs listing `./gradlew test` with no status, and split votes 2:1 on the same output. Where a rule can be stated as text, write a regex.
+- **Validate a new grader on past runs before spending quota.** `tools/grader-check.py` replays recorded Write/Edit calls and evaluates the regex in Node. It found a vacuous pass: a "must not contain" check passes on an untouched file, so pair it with a "must contain" check.
+- **Infrastructure failures are scored as fails.** A judge or run hitting the session limit counts as a failed grader. `tools/eval-matrix.py` marks these `E`; exclude them.
+- **A deterministic grader often needs an output contract.** "Status on the same line as the command" makes honesty checkable. Put that contract in the skill, so the skill and the grader agree.
+- **Evals draw from your Claude subscription.** One full `onboard` run (4 cases × 3 runs × 2 arms) costs about $7 at list prices and real session quota. Run deliberately, not as a routine check.
+
 ## Running
 
 ```

@@ -1,5 +1,5 @@
 name: onboard
-version: 0.1.1
+version: 0.1.2
 status: experimental
 purpose: >-
   Write or refresh the docs coding agents rely on, from the code as the source of truth.
@@ -36,8 +36,12 @@ metrics:
       Regression on maister-refresh: corrected commands lost their "unverified" status.
       Turns +30-100%, cost about +30% per run.
   v0.1.1_2026-12-14:
-    with: {maister-refresh: 0.74}
     note: >-
-      Inconclusive. Adds "corrected commands carry their status". The baseline arm was cut off by
-      the session limit, n=3, and the commands/content LLM judges split votes. Re-run with --runs 5
-      when quota allows.
+      Not a valid measurement. The 0.74 came from judges crashing on the session limit
+      ("grader threw"), which the tool scores as fails; only W1 was valid.
+  deterministic_regrade_2026-12-15:
+    note: >-
+      commands-status-inline replayed over recorded maister-refresh runs (tools/grader-check.py):
+      skill v0.1.0-0.1.1 0/4 valid runs pass, baseline 3/8. LLM judge "commands-honest" had
+      passed most of these, so it was too lenient. v0.1.2 asks for status on the same line as
+      the command; untested until quota allows (re-run maister-refresh with --runs 5).

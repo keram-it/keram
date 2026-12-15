@@ -2,7 +2,8 @@
 
 Usage: python3 -I tools/eval-matrix.py plugins/keram/evals/results/<file>.json
 
-W = with plugin, O = without. ✓ passed, ✗ failed, · indicator only (not scored), - grader absent in that arm.
+W = with plugin, O = without. ✓ passed, ✗ failed, · indicator only (not scored), - grader absent in that arm,
+E infrastructure error (run or judge crashed; the tool scores it as a fail, so exclude it when reading results).
 """
 
 import json
@@ -34,6 +35,10 @@ def main(path):
                     mark = "-" if g is None else ("✓" if g["passed"] else "✗")
                     if g is not None and not g.get("scored", True):
                         mark = "·" if g["passed"] else "✗·"
+                    if g is not None and g.get("explanation", "").startswith("grader threw"):
+                        mark = "E"  # infrastructure failure (e.g. judge hit a limit), scored as a fail by the tool
+                    if run.get("error"):
+                        mark = "E"
                     cells.append(f"{mark:3}")
             print(f"{name:28}" + " ".join(cells))
         for arm, runs in arms.items():
