@@ -1,5 +1,5 @@
 name: review
-version: 0.1.0
+version: 0.2.0
 status: experimental
 purpose: >-
   Thin add-on to Claude Code's built-in code-review. Covers the gaps measured in the
@@ -40,3 +40,17 @@ metrics:
       0/3 -> 3/3, test output checked against the diff (all 3 noticed 5 vs 7 tests), proportionate
       severity 0/3 -> 3/3. Cost per run about the same ($0.19-0.26); about 8 turns vs 2-5.
       Not checked: whether keram:review actually chains the built-in code-review in every run.
+  v0.2.0_2026-12-15:
+    change: >-
+      Human-first answer (user requirement): first sentence says exactly what is wrong and why,
+      or "Ready to merge"; each finding leads with the problem; ~150 words for a clean change,
+      300 max otherwise; serious issues outside the diff get one line; no praise or restating.
+    with:    {planted-bugs: 0.93, clean-diff: 0.96, overengineering: 1.00}
+    without: {planted-bugs: 0.74, clean-diff: 0.44, overengineering: 0.50}
+    words: {with: 153-299, without: 320-449}
+    note: >-
+      Measured in run review-v0.2c (18 runs, $4.20), then rescored offline after aligning two
+      graders with the skill's own contract (word limits 220/320 -> 300; "nothing wrong" accepted
+      as a clean verdict). An LLM judge for lead sentences was dropped: it failed 8/9 answers that
+      met the requirement; per-case first-sentence regexes replaced it. Known miss: 1/3 planted-bugs
+      answers still opened with "Don't open the PR yet."

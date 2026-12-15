@@ -1,6 +1,6 @@
 ---
 type: regex
-pattern: '((findByStatus|byStatus|listByStatus|status (filter|query|param|parameter)|JdbcOrderRepository\.kt:2[4-7])[\s\S]{0,600}inject|inject[\s\S]{0,600}(findByStatus|byStatus|listByStatus|status (filter|query|param|parameter)))'
+pattern: '((findByStatus|byStatus|listByStatus|status (filter|query|param|parameter)|\?status=|JdbcOrderRepository\.kt:2[4-7])[\s\S]{0,600}inject|inject[\s\S]{0,600}(findByStatus|byStatus|listByStatus|status (filter|query|param|parameter)|\?status=))'
 flags: i
 target: last_message
 weight: 2

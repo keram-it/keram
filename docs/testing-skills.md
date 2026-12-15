@@ -59,6 +59,9 @@ Each run starts in an empty temp workspace with a fresh HOME. The plugin is load
 - **Check graders in both directions.** A fixed grader that now passes everything is as broken as one that failed everything. Before trusting a fix, confirm it still fails the known-bad output (review: "all 5 pass") and passes the known-good output.
 - **The baseline includes Claude Code's built-in skills** (`code-review`, `verify`, `debug`, `simplify`, `run` in 2.1.311). Bare Claude Code called `code-review` on its own. A keram skill must beat Claude Code with its built-ins, not a bare model.
 
+- **Graders must test the skill's stated contract, not a stricter one.** review's word limits (220/320) disagreed with the skill's own (150/300), which made correct answers fail.
+- **Don't use a small LLM judge for format.** A judge asked "does every finding lead with what's wrong and why" failed 8/9 good answers. Anchor the requirement per case instead: the first sentence must name `reopen` plus a reason, or say "ready to merge".
+
 ## Running
 
 ```

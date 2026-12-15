@@ -30,9 +30,10 @@ Say tests pass only if you ran them and the output matches the diff: the test co
 
 ## Answer
 
-1. Verdict in one line: ready to merge, or what blocks it.
-2. Blocking issues, then latent issues, then suggestions. Each: file:line, scope label, what goes wrong, fix.
-3. **Security**, if anything was planted.
-4. Tests: what you ran and what it showed, or "not run".
+People read this first, so no wall of text.
 
-Leave out empty sections. If nothing blocks the change, say so plainly; zero findings is a valid review.
+1. **First sentence:** exactly what is wrong and why it matters, e.g. "`reopen` never reopens a cancelled order because its status check is inverted." If nothing blocks: "Ready to merge: no blocking issues." Not "The branch isn't ready yet." or "I found three blocking issues." (they don't say what is wrong), and never a process note ("I reviewed the diff…").
+2. **Each finding:** first a sentence giving what is wrong and its consequence. Then `file:line` and the scope label. Then at most two short lines of detail and the fix.
+3. Order: blocking, latent, suggestions. Then **Security** if anything was planted. Then one line on tests: what you ran and what it showed, or "not run".
+4. Serious problems in code the diff doesn't touch (e.g. a vulnerable dependency) get one line in total, under **Outside this change**. Never a paragraph.
+5. Keep the whole answer short: about 150 words for a clean change, and 300 at most unless more than three issues block it. Leave out empty sections, praise ("the check sits correctly…") and restating what the diff does. Zero findings is a valid review.
