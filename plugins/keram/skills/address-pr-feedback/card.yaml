@@ -2,16 +2,20 @@ name: address-pr-feedback
 version: 0.1.0
 status: experimental
 role: entry
-purpose: Entry point for the delivery hub's address-pr-feedback workflow.
+purpose: >-
+  Loads unresolved review threads, judges each in its code context (ACCEPT, PARTIAL, DISCUSS, REJECT, ALREADY_RESOLVED, never blindly), escalates conflicts and scope or architecture changes to you, applies and tests accepted changes, verifies, and drafts one reply per thread.
 inputs:
-  - see argument-hint in SKILL.md
+  - "a PR number or URL, or an exported comments file"
+  - "--depth, --run"
 outputs:
-  - see skills/delivery/card.yaml and references/pr.md
+  - "a ledger of every thread with its decision and reason (run state)"
+  - "code changes and tests for accepted threads"
+  - "drafted replies in the run folder; posted only after your approval"
 verification:
   - evals/pr-* and evals/route-*
 limitations:
-  - Behaviour lives in skills/delivery; this file only starts it.
-  - GitHub only (gh CLI); other hosts work from pasted or exported comments.
+  - "Never posts, resolves threads, commits or pushes on its own"
+  - "GitHub only for fetching and posting; other hosts via exported comments"
 sources:
   - "ADR-0012"
 metrics: {}

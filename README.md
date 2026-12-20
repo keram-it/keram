@@ -20,10 +20,15 @@ This also installs `keram-ecc-agents`: two agents from [Everything Claude Code](
 }
 ```
 
+
+Then, in each repo: `/keram:init` once, and `/keram:help` to see what's available.
+
 ## What you get
 
 | Piece | Where | Turn off |
 |---|---|---|
+| `/keram:init`: set Keram up in a repo (detects .maister, .agents, CLAUDE.md/AGENTS.md, Spec Kit, Agent OS, OpenSpec, BMAD, ADRs, Jira rules…; refreshes docs; writes config; imports decisions) | `plugins/keram/skills/init/` | don't call it |
+| `/keram:help [--detail <name>]`: every command, briefly or in detail (generated from the skills) | `plugins/keram/skills/help/`, `scripts/keram-help` | — |
 | `/keram:make <request>`: routes to a workflow at the right depth | `plugins/keram/skills/make/` | don't call it |
 | Product workflows: `/keram:create-epic`, `/keram:split-epic`, `/keram:refine-epic`, `/keram:create-issue` (also reached through `/keram:make` or plain requests) | `plugins/keram/skills/product/` (hub) + one entry skill each | don't call them |
 | PR workflows: `/keram:review-pr` (read-only review), `/keram:address-pr-feedback` (decide, fix, draft replies; posts nothing without approval) | `plugins/keram/skills/delivery/references/pr.md` + one entry skill each | don't call them |

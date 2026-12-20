@@ -1,0 +1,160 @@
+#!/usr/bin/env python3
+"""keram-help: list Keram's commands from the skills themselves, so the help never drifts.
+
+Usage:
+  keram-help                 one line per command, grouped
+  keram-help --detail        every command in detail
+  keram-help --detail NAME   one command in detail (e.g. develop or keram:develop)
+
+Reads each skill's SKILL.md frontmatter (description, argument-hint) and card.yaml
+(purpose, inputs, outputs, limitations). Stdlib only.
+"""
+import os
+import re
+import sys
+
+PLUGIN = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+GROUPS = [
+    ("Start here", ["make", "help", "init"]),
+    ("Product: idea to backlog", ["create-epic", "split-epic", "refine-epic", "create-issue"]),
+    ("Delivery: code and pull requests", ["develop", "review-pr", "address-pr-feedback"]),
+    ("Project docs and review", ["onboard", "review"]),
+]
+HIDDEN_ROLES = {"hub"}
+EXAMPLES = {
+    "make": "/keram:make Create an epic for social login",
+    "help": "/keram:help --detail develop",
+    "init": "/keram:init",
+    "create-epic": "/keram:create-epic Let customers pause their subscription",
+    "split-epic": "/keram:split-epic PAY-10",
+    "refine-epic": "/keram:refine-epic EPIC-123",
+    "create-issue": "/keram:create-issue Export downloads an empty CSV for ranges over a month",
+    "develop": "/keram:develop PROJ-456",
+    "review-pr": "/keram:review-pr 57",
+    "address-pr-feedback": "/keram:address-pr-feedback 88",
+    "onboard": "/keram:onboard",
+    "review": "/keram:review",
+}
+
+
+def frontmatter(path):
+    text = open(path, encoding="utf-8").read()
+    m = re.match(r"^---\n(.*?)\n---\n", text, re.S)
+    meta = {}
+    for line in (m.group(1) if m else "").splitlines():
+        kv = re.match(r"^([a-z-]+):\s*(.*)$", line)
+        if kv:
+            meta[kv.group(1)] = kv.group(2).strip().strip('"')
+    return meta
+
+
+def card(path):
+    """Top-level scalar, block-scalar (>-) and list keys of a simple YAML card."""
+    if not os.path.isfile(path):
+        return {}
+    out, key, mode = {}, None, None
+    for raw in open(path, encoding="utf-8"):
+        line = raw.rstrip("\n")
+        top = re.match(r"^([a-z_]+):\s*(.*)$", line)
+        if top:
+            key, val = top.group(1), top.group(2).strip()
+            if val in (">-", ">", "|", "|-"):
+                out[key], mode = "", "block"
+            elif val == "":
+                out[key], mode = [], "list"
+            else:
+                out[key], mode = val.strip('"'), None
+            continue
+        if key is None or not line.strip():
+            continue
+        if mode == "block" and line.startswith(" "):
+            out[key] = (out[key] + " " + line.strip()).strip()
+        elif mode == "list" and re.match(r"^\s*-\s", line):
+            out[key].append(re.sub(r"^\s*-\s*", "", line).strip().strip('"'))
+        elif mode == "list" and line.startswith("    ") and out[key]:
+            out[key][-1] += " " + line.strip()
+    return out
+
+
+def first_sentence(text):
+    m = re.match(r"(.+?[.!?])(\s|$)", text)
+    return (m.group(1) if m else text).strip()
+
+
+def load():
+    skills = {}
+    sdir = os.path.join(PLUGIN, "skills")
+    for name in sorted(os.listdir(sdir)):
+        sk = os.path.join(sdir, name, "SKILL.md")
+        if not os.path.isfile(sk):
+            continue
+        meta, c = frontmatter(sk), card(os.path.join(sdir, name, "card.yaml"))
+        if c.get("role") in HIDDEN_ROLES:
+            continue
+        skills[name] = {"meta": meta, "card": c}
+    return skills
+
+
+def call(name, meta):
+    hint = meta.get("argument-hint", "")
+    return f"/keram:{name}" + (f" {hint}" if hint else "")
+
+
+def brief(skills):
+    print("Keram commands. More: /keram:help --detail <name>\n")
+    seen = set()
+    groups = GROUPS + [("Other", [n for n in skills if n not in {x for _, g in GROUPS for x in g}])]
+    for title, names in groups:
+        names = [n for n in names if n in skills]
+        if not names:
+            continue
+        print(f"## {title}")
+        for n in names:
+            seen.add(n)
+            print(f"- /keram:{n}: {first_sentence(skills[n]['meta'].get('description', ''))}")
+        print()
+    print("Agents (used by the workflows): requirements-reviewer, verifier; keram-ecc-agents: pr-test-analyzer, silent-failure-hunter.")
+    print("Run state: python3 \"${CLAUDE_PLUGIN_ROOT}/scripts/keram-state\" --help (find, show, recall, check …).")
+
+
+def detail(skills, only=None):
+    names = [only] if only else [n for _, g in GROUPS for n in g if n in skills] + \
+        [n for n in skills if n not in {x for _, g in GROUPS for x in g}]
+    for n in names:
+        s = skills[n]
+        meta, c = s["meta"], s["card"]
+        print(f"## /keram:{n}")
+        print(f"Call: `{call(n, meta)}`" + ("  (slash command only)" if meta.get("disable-model-invocation") == "true" else ""))
+        if n in EXAMPLES:
+            print(f"Example: `{EXAMPLES[n]}`")
+        print(f"\n{meta.get('description', '')}")
+        if c.get("purpose") and c["purpose"] not in meta.get("description", ""):
+            print(f"\nWhat it does: {c['purpose']}")
+        for label, key in (("Inputs", "inputs"), ("Outputs", "outputs"), ("Limits", "limitations")):
+            vals = c.get(key)
+            if isinstance(vals, list) and vals:
+                print(f"\n{label}:")
+                for v in vals:
+                    print(f"- {v}")
+        if c.get("status"):
+            print(f"\nStatus: {c['status']}, version {c.get('version', '?')}")
+        print()
+
+
+def main(argv):
+    skills = load()
+    if not argv:
+        brief(skills)
+    elif argv[0] == "--detail":
+        name = argv[1].split(":")[-1] if len(argv) > 1 else None
+        if name and name not in skills:
+            print(f"No command {name}. Known: {', '.join(sorted(skills))}", file=sys.stderr)
+            sys.exit(1)
+        detail(skills, name)
+    else:
+        print(__doc__)
+        sys.exit(1)
+
+
+if __name__ == "__main__":
+    main(sys.argv[1:])

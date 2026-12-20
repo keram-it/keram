@@ -3,24 +3,19 @@ version: 0.1.0
 status: experimental
 role: router
 purpose: >-
-  Single entry point (/keram:make <request>). Identifies intent, picks one of the seven
-  workflows, extracts handles, offers to resume a matching run, proposes a depth, and hands
-  over. Holds no workflow logic.
+  Single entry point. Identifies the intent, picks one of the workflows, extracts issue keys and PR numbers, offers to resume a matching run, proposes a depth, and hands over. Answers directly when the request isn't delivery work.
 inputs:
-  - free-text request, optionally with issue keys, PR numbers, pasted requirements, --depth
+  - "any request, with optional issue keys, PR numbers, pasted text and --depth"
 outputs:
-  - "one routing line: Route: <workflow|none> · depth: <depth> · <reason>"
-  - Skill call to keram:<workflow> with the request, --depth and --run
+  - "one routing line, then the chosen workflow"
 verification:
   - "evals/route-* : claude plugin eval . --case 'route-*' --ablation none --scaffold --allow-tools Bash Write Edit"
   - "(--ablation none: there is no router without the plugin. --allow-tools: Bash, Write and Edit are gated otherwise, which
     makes the resume check impossible and the no-write graders vacuous.)"
-  - "handover graders accept 'keram:<workflow> isn't built yet' until the workflows exist; tighten them in Phases 2-4"
+  - "handover graders require a real Skill call to every workflow (all built since Phase 4)"
 limitations:
-  - Not model-invocable (disable-model-invocation); natural-language requests without
-    /keram:make reach workflows through their own descriptions instead.
-  - Depth is judged from the request text only; workflows may raise it after discovery.
-  - Until a workflow is built, the router reports it as not built and stops.
+  - "Holds no workflow logic"
+  - "Slash command only"
 sources:
   - "ADR-0012 (component roles), policies/depth.md"
   - "Maister work (classification idea only), no text copied"

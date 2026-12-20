@@ -27,9 +27,10 @@ You route; the workflow does the work. Don't draft, code, review, or fetch more 
 - "Create a bug for X" writes an issue (`create-issue`). "Fix X" changes code (`develop`).
 - A bare issue key with "implement", "build" or "do" goes to `develop`.
 - When two workflows fit equally, ask one question with both as options. Otherwise don't ask.
+- Setting up Keram in a repo, or asking what Keram can do: tell the user to run `/keram:init` or `/keram:help` (both are slash commands).
 
 ## 2. Handles
-Pick out issue keys (`ABC-123`), PR numbers or URLs, file paths and pasted requirements. Don't fetch their content; the workflow does. One exception: if the choice depends on an issue's type (epic or story) and a Jira tool is available, read only that type.
+Pick out issue keys (`ABC-123`), PR numbers or URLs, file paths and pasted requirements. Don't fetch their content; the workflow does, except an issue's type (epic or story) when the choice depends on it and a Jira tool is available.
 
 ## 3. Resume
 For each handle, run `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/keram-state" find <handle>`. If an active or paused run of the chosen workflow exists, ask once: resume it, or start a new run.
@@ -42,7 +43,7 @@ Print exactly one line:
 
 `Route: <workflow> · depth: <depth> · <reason, at most 15 words>`
 
-or, for no workflow: `Route: none · <reason>`, then answer or do the request directly without Keram.
+or `Route: none · <reason>`, then answer or do the request directly.
 
 Then call the Skill tool with skill `keram:<workflow>` and args: the original request, `--depth <depth>`, and `--run <run-id>` when resuming.
 

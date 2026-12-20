@@ -1,0 +1,25 @@
+name: init
+version: 0.1.0
+status: experimental
+role: entry
+purpose: >-
+  Detect → project docs (via onboard) → Keram configuration (you confirm) → import existing
+  decisions and constraints into an import run with source citations → report. Makes
+  keram-state recall useful from the first workflow run.
+inputs:
+  - "nothing, or --refresh to re-run on a repo that already has Keram files"
+  - "--depth lightweight (detect, config, import) or standard (also onboard's full docs)"
+outputs:
+  - "<root>/docs/ created or refreshed by onboard"
+  - ".agents/config.yml (after you confirm it)"
+  - "<root>/tasks/setup/<date>-init/: what was found, imported decisions (D-n with sources), drift and conflicts"
+verification:
+  - "evals/init-*"
+limitations:
+  - "Never edits other frameworks' folders; their content is imported by citation, not moved"
+  - "Imported decisions are context to confirm, not decisions the user made in Keram"
+  - "Detection is by file presence; unknown layouts are listed as 'not recognised'"
+sources:
+  - "Audit §10 tier-2 detection table (docs/00-audit-and-architecture.md)"
+  - "Maister init (idea of a one-time project scan), no text copied"
+metrics: {}

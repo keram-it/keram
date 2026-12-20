@@ -2,15 +2,20 @@ name: create-issue
 version: 0.1.0
 status: experimental
 role: entry
-purpose: Entry point for product hub mode create-issue; holds no process of its own.
+purpose: >-
+  Same gated flow as create-epic for a single item. Picks the template by type: story, task, bug (repro steps, expected vs actual with its source, environment, regression criterion) or spike (questions, time-box, expected output).
 inputs:
-  - see argument-hint in SKILL.md
+  - "an idea, a bug report, or an issue key"
+  - "--type story|task|bug|spike (inferred otherwise)"
+  - "--epic <key|slug> to attach it"
+  - "--depth, --run"
 outputs:
-  - see skills/product/card.yaml
+  - "issue draft in the configured output folder"
+  - "Jira issue after your approval"
 verification:
   - evals/product-* and evals/route-*
 limitations:
-  - Behaviour lives in skills/product; this file only selects the mode.
+  - "Writes the issue only; fixing the bug is /keram:develop"
 sources:
   - "Apollo entry skill pattern (same author)"
 metrics: {}

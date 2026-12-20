@@ -13,8 +13,9 @@ PLUGIN = os.path.join(ROOT, "plugins", "keram")
 
 ROUTER = {"make"}
 HUBS = {"product", "delivery"}
-ENTRIES = {"create-epic", "split-epic", "refine-epic", "create-issue", "develop", "review-pr", "address-pr-feedback"}
-WORD_BUDGET = {"router": 400, "hub": 1500, "entry": 300, "skill": 1500}
+ENTRIES = {"create-epic", "split-epic", "refine-epic", "create-issue", "develop", "review-pr", "address-pr-feedback", "init"}
+COMMANDS = {"help"}
+WORD_BUDGET = {"router": 400, "hub": 1500, "entry": 300, "command": 300, "skill": 1500}
 ALWAYS_ON_BUDGET_TOKENS = 2000
 # Wording that tries to override the user's settings or shouts instead of enforcing (ADR-0006).
 COERCIVE = [
@@ -52,6 +53,8 @@ def role(name):
         return "hub"
     if name in ENTRIES:
         return "entry"
+    if name in COMMANDS:
+        return "command"
     return "skill"
 
 
@@ -78,8 +81,10 @@ def check_skills():
         if r == "hub" and re.search(r"\$\{CLAUDE_(SKILL_DIR|PLUGIN_ROOT)\}", body):
             errors.append(f"skills/{name}: a hub is read, never invoked, so ${{CLAUDE_*}} is never substituted in it; "
                           "let the entry skill pass absolute paths")
-        if r == "entry" and not re.search(r"`H` is `\$\{CLAUDE_SKILL_DIR\}/\.\./[a-z-]+`", body):
+        if r == "entry" and not re.search(r"`H` is `\$\{CLAUDE_SKILL_DIR\}(/\.\./[a-z-]+)?`", body):
             errors.append(f"skills/{name}: entry skills must tell the hub what `H` and `P` are (absolute paths)")
+        if r == "command" and meta.get("disable-model-invocation") != "true":
+            errors.append(f"skills/{name}: commands are slash-only; set disable-model-invocation: true")
         if r == "router" and meta.get("disable-model-invocation") != "true":
             errors.append(f"skills/{name}: the router is slash-only; set disable-model-invocation: true")
         if not os.path.isfile(os.path.join(skills_dir, name, "card.yaml")):
@@ -171,11 +176,16 @@ def check_router_matches_gates():
     gates = json.load(open(os.path.join(PLUGIN, "gates.json")))
     router = open(os.path.join(PLUGIN, "skills", "make", "SKILL.md")).read()
     routed = set(re.findall(r"\|\s*`([a-z-]+)`\s*\|", router))
-    workflows = set(gates["workflows"])
+    workflows = {w for w, d in gates["workflows"].items() if not d.get("slash_only")}
+    for w, d in gates["workflows"].items():
+        if d.get("slash_only"):
+            meta, _ = frontmatter(os.path.join(PLUGIN, "skills", w, "SKILL.md"))
+            if meta.get("disable-model-invocation") != "true":
+                errors.append(f"gates.json marks {w} slash_only, but its skill is model-invocable")
     if routed != workflows:
         errors.append(f"router table and gates.json disagree: router-only {sorted(routed - workflows)}, gates-only {sorted(workflows - routed)}")
-    if workflows != ENTRIES:
-        errors.append(f"gates.json workflows differ from the lint's ENTRIES: {sorted(workflows ^ ENTRIES)}")
+    if set(gates["workflows"]) != ENTRIES:
+        errors.append(f"gates.json workflows differ from the lint's ENTRIES: {sorted(set(gates['workflows']) ^ ENTRIES)}")
 
 
 def check_path_references():

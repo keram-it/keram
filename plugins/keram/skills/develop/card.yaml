@@ -2,15 +2,20 @@ name: develop
 version: 0.1.0
 status: experimental
 role: entry
-purpose: Entry point for the delivery hub's develop workflow (feature, bug, refactor).
+purpose: >-
+  Discover (code, conventions, acceptance criteria, earlier decisions) → plan (standard and complex; you approve at complex) → implement with tests and recorded checks → review by risk with a bounded repair loop → verify each acceptance criterion against the running behaviour → finalize with an AC evidence table, PR description and QA handoff.
 inputs:
-  - issue key, pasted requirements or description; --depth; --run
+  - "a Jira key, pasted requirements, or a description"
+  - "--depth lightweight|standard|complex"
+  - "--run <id> to resume"
 outputs:
-  - see skills/delivery/card.yaml
+  - "code and tests in your working tree (never committed without your go-ahead)"
+  - "run folder with state.json (gates and evidence), work.md, plan.md and summary.md at standard and above"
 verification:
   - evals/develop-* and evals/route-*
 limitations:
-  - Behaviour lives in skills/delivery; this file only starts it.
+  - "A check that can't run here is reported as not executed, never as passed; you decide whether to accept the gap"
+  - "On very small, clear tasks plain Claude does as well; Keram adds the evidence record"
 sources:
   - "ADR-0012"
 metrics: {}

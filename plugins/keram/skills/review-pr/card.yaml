@@ -2,16 +2,18 @@ name: review-pr
 version: 0.1.0
 status: experimental
 role: entry
-purpose: Entry point for the delivery hub's review-pr workflow.
+purpose: >-
+  Reads the PR, its linked requirements and CI, runs reviewers chosen by risk, validates every finding against the code, and reports a verdict with blocking and advisory findings and AC compliance. Changes nothing.
 inputs:
-  - see argument-hint in SKILL.md
+  - "a PR number or URL (gh CLI), or the current branch's PR"
+  - "--depth, --run"
 outputs:
-  - see skills/delivery/card.yaml and references/pr.md
+  - "report.md in the run folder"
+  - "a GitHub review or comments only if you ask; the guard asks too"
 verification:
   - evals/pr-* and evals/route-*
 limitations:
-  - Behaviour lives in skills/delivery; this file only starts it.
-  - GitHub only (gh CLI); other hosts work from pasted or exported comments.
+  - "GitHub only; other hosts work from a pasted diff"
 sources:
   - "ADR-0012"
 metrics: {}

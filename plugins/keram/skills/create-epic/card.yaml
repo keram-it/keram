@@ -2,15 +2,23 @@ name: create-epic
 version: 0.1.0
 status: experimental
 role: entry
-purpose: Entry point for product hub mode create-epic; holds no process of its own.
+purpose: >-
+  Intake (you confirm subject and depth) → research (code, docs, Jira, designs, earlier decisions) → decide (checklist; blocking questions asked with a recommendation) → draft from the template → independent review → you approve the full text → publish to Jira, or paste-ready payloads offline.
 inputs:
-  - see argument-hint in SKILL.md
+  - "an idea, a brief, or an existing issue key"
+  - "--depth lightweight|standard|complex (proposed for you otherwise)"
+  - "--run <id> to resume"
+  - "optional .agents/config.yml product section for your team's rules and Jira mapping"
 outputs:
-  - see skills/product/card.yaml
+  - "epic draft in the configured output folder (default .agents/product/epics/)"
+  - "run folder with research, decisions (D-n), open questions, review log"
+  - "Jira issue after your approval at the publish gate"
 verification:
   - evals/product-* and evals/route-*
 limitations:
-  - Behaviour lives in skills/product; this file only selects the mode.
+  - "Never invents business requirements: missing facts become questions"
+  - "Nothing reaches Jira without your explicit go-ahead"
+  - "Jira is the only tracker adapter; other trackers get paste-ready text"
 sources:
   - "Apollo entry skill pattern (same author)"
 metrics: {}

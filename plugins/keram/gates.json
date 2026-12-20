@@ -98,6 +98,17 @@
         { "id": "reply", "exit": [{ "id": "replies-drafted", "kind": "ledger", "require": ["decision", "change", "reply"] }] },
         { "id": "publish", "exit": [{ "id": "published", "kind": "approval", "action": "publish-replies" }] }
       ]
+    },
+    "init": {
+      "type": "setup",
+      "slash_only": true,
+      "stages": [
+        { "id": "detect", "exit": [{ "id": "sources-recorded" }] },
+        { "id": "docs", "exit": [{ "id": "docs-current" }] },
+        { "id": "import", "exit": [{ "id": "memory-imported" }] },
+        { "id": "config", "exit": [{ "id": "config-written" }] },
+        { "id": "report", "exit": [{ "id": "summary-written" }] }
+      ]
     }
   }
 }
