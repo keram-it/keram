@@ -2,7 +2,7 @@
 
 A software delivery framework for Claude Code: idea → epic → stories → development → verification → PR feedback, from one entry point. It sizes the process to the task, checks quality gates with a script instead of trusting "done", enforces must-have rules in code, and keeps only skills that beat a baseline.
 
-Status: 0.2.0-dev. Router, run state and gates, the product workflows and `develop` are in place; PR review and PR feedback come next. Plan: [docs/01-delivery-framework-plan.md](docs/01-delivery-framework-plan.md). Decisions: [docs/decisions/](docs/decisions/).
+Status: 0.2.0-dev. All seven workflows are in place: create-epic, split-epic, refine-epic, create-issue, develop, review-pr, address-pr-feedback. Next: complex depth and a pilot on a real project. Plan: [docs/01-delivery-framework-plan.md](docs/01-delivery-framework-plan.md). Decisions: [docs/decisions/](docs/decisions/).
 
 ## Install
 
@@ -26,6 +26,7 @@ This also installs `keram-ecc-agents`: two agents from [Everything Claude Code](
 |---|---|---|
 | `/keram:make <request>`: routes to a workflow at the right depth | `plugins/keram/skills/make/` | don't call it |
 | Product workflows: `/keram:create-epic`, `/keram:split-epic`, `/keram:refine-epic`, `/keram:create-issue` (also reached through `/keram:make` or plain requests) | `plugins/keram/skills/product/` (hub) + one entry skill each | don't call them |
+| PR workflows: `/keram:review-pr` (read-only review), `/keram:address-pr-feedback` (decide, fix, draft replies; posts nothing without approval) | `plugins/keram/skills/delivery/references/pr.md` + one entry skill each | don't call them |
 | Development workflow: `/keram:develop` (feature, bug, refactor), also through `/keram:make` | `plugins/keram/skills/delivery/` (hub) + `skills/develop/` | don't call it |
 | Functional verifier (runs, never edits) | `plugins/keram/agents/verifier.md` | — |
 | Independent reviewer for backlog drafts | `plugins/keram/agents/requirements-reviewer.md` | — |
@@ -71,6 +72,10 @@ product:
 | `git-branch-force-delete` | ask | `git branch -D` |
 | `find-delete` | ask | `find … -delete`, `find … -exec rm` |
 | `pipe-to-shell` | ask | `curl … \| sh`, `base64 -d \| bash` |
+| `gh-pr-write` | ask | `gh pr comment`, `gh pr review`, `gh pr merge`, `gh pr create`, `gh pr update-branch` |
+| `gh-issue-write` | ask | `gh issue comment`, `gh issue create`, `gh issue close` |
+| `gh-api-write` | ask | `gh api` with POST/PATCH/PUT/DELETE or fields, GraphQL mutations (also from a file) |
+| `gh-repo-write` | ask | release, repo, workflow, run, secret, variable, label, gist, cache and ruleset writes |
 
 Protected branches: `main`, `master`, `develop`, `release`, `production`. A denied command can still be run by you with the `!` prefix.
 

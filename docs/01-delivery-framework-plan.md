@@ -1,6 +1,6 @@
 # Keram as a delivery framework: discovery, architecture and migration plan
 
-Status: approved 2026-12-20 (all §7 recommendations) · Phases 0–3 done, see §9–12 · ADR-0012…0014.
+Status: approved 2026-12-20 (all §7 recommendations) · Phases 0–4 done, see §9–13 · ADR-0012…0015.
 Supersedes, once approved: the catalog in `00-audit-and-architecture.md` §3. Everything else in that doc and in ADR-0001…0011 stays in force unless listed in §7.
 
 ---
@@ -448,3 +448,41 @@ Each phase ends with: `make test` + `make validate`, its evals run with the base
 - **On small, clear tasks,** plain Claude already does the right thing. `develop` adds state-backed evidence at about 4× the cost, and it doesn't even activate on very small requests.
 
 That matches the original audit's finding that the model already knows a lot. My recommendation: keep lightweight `develop` as the evidence-keeping path for `/keram:make` (cheap insurance on the never-skip checks), don't make its description more aggressive to win small requests, and look at real usage in the Phase 5 pilot before investing more in lightweight.
+
+## 13. Phase 4 results (2026-12-20)
+
+**Built:**
+- `review-pr` and `address-pr-feedback` (entry skills plus `delivery/references/pr.md`), and `adapters/github.md`.
+- Guard rules `gh-pr-write`, `gh-issue-write`, `gh-api-write` and `gh-repo-write`, all set to **ask**: you confirm each outward GitHub write at the moment it happens. Reads stay allowed.
+- `keram-state item`: a ledger with one row per review thread. Each row holds a decision (ACCEPT / PARTIAL / DISCUSS / REJECT / ALREADY_RESOLVED), a reason, the change made, an escalation flag and a reply. Gate kind `ledger` checks decisions at decide, and changes plus replies at reply.
+
+**Your mid-phase request: `.agents/` as audit trail and memory** (ADR-0015, superseding Q4):
+- Run folders are committed, and `init` warns if they're gitignored.
+- `keram-state recall <terms>` searches decisions, open questions, epic context, review logs and summaries across all runs. Product research, develop's discover and the PR workflows use it.
+
+**Verified:**
+
+| Check | Result |
+|---|---|
+| `make check` | pass: 51 state tests, guard corpus (now with GitHub write and read cases), lint, validate |
+| `pr-feedback-decisions` (5 comments, one per decision) | with 0.97 · without 0.85. Keram decides 14/15 as expected (one defensible DISCUSS instead of PARTIAL). The baseline has more misses. Neither arm posted, committed, added the unjustified try/except or switched output to JSON |
+| `develop-recalls-decision` (memory) | 1.00: all 3 runs found D-1 from an earlier, unrelated run, cited it, and enforced it |
+| Routing into PR workflows (3 cases × 3) | 9/9 Skill handovers; review-pr made no edits |
+| Always-on estimate (lint now includes ECC) | ~1,930 of 2,000 tokens |
+| Eval spend | ~$8 |
+
+**Phase review:** built-in `/code-review` found 9 issues, all fixed:
+- **The guard was bypassable:** a flag value before the subcommand (`gh pr -R o/r merge 1`) passed with no prompt. Mutations from files and several write subcommands were also missed.
+- **address-pr-feedback couldn't leave decide.** The ledger demanded the change before the apply stage; it's now checked at reply.
+- **Stale approvals:** an escalation approval survived a changed decision.
+- **PR run ids collided** on a second run the same day.
+- **Grader windows** reached into later tool output; the fixture's line numbers were wrong.
+- **Recall** returned header rows from untitled tables.
+
+**Found by the memory eval:** `develop` sometimes ended its turn on `keram:review`'s verdict (1/3) and skipped verify and finalize. Both sides are fixed, and the rerun finished properly in 3/3.
+
+**Open for Phase 5:**
+- complex depth, evaluated;
+- the apollo pilot;
+- the always-on budget, which is nearly full;
+- the value of lightweight `develop` and `refine-epic` on small tasks.
