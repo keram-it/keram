@@ -64,8 +64,8 @@ research:
 requirements-review:
   purpose: independent review of epics, stories, acceptance criteria and coverage
   providers: [keram-agent:requirements-reviewer]
-  status: planned (Phase 2)
-  fallback: inline review against the product hub's checklist
+  note: subagent type keram:requirements-reviewer; a fresh one per round
+  fallback: a fresh general-purpose agent given agents/requirements-reviewer.md as its instructions; never review inline
 
 functional-verification:
   purpose: exercise the behaviour against acceptance criteria with fresh context

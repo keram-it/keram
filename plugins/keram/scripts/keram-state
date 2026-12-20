@@ -337,6 +337,12 @@ def eval_coverage(state, key, rec):
     return PASS, f"{key}: all {len(parents)} parent criteria covered"
 
 
+def limit_for(gates, loop, depth):
+    """Rounds allowed for a loop; a limit may be one number or one per depth."""
+    limit = gates["limits"].get(loop)
+    return limit.get(depth) if isinstance(limit, dict) else limit
+
+
 def check(state, gates, stages, env):
     results, worst = [], PASS
     for s in stage_defs(state, gates):
@@ -349,7 +355,7 @@ def check(state, gates, stages, env):
             results.append({"code": code, "message": msg})
             worst = worse(worst, code)
     for loop, n in state.get("retries", {}).items():
-        limit = gates["limits"].get(loop)
+        limit = limit_for(gates, loop, state["depth"])
         if limit is not None and n > limit:
             results.append({"code": HUMAN, "message": f"{loop}: {n} rounds, limit {limit}; escalate to the user "
                             f"(if they choose to continue: keram-state retry <run> {loop} --reset)"})
@@ -515,7 +521,7 @@ def cmd_retry(args, ctx):
     n = s.setdefault("retries", {}).get(args.loop, 0) + 1
     s["retries"][args.loop] = n
     save(d, s)
-    limit = load_gates()["limits"].get(args.loop)
+    limit = limit_for(load_gates(), args.loop, s["depth"])
     print(f"{args.loop}: round {n}" + (f" of {limit}" if limit is not None else ""))
     if limit is not None and n > limit:
         print("limit reached: stop and escalate to the user")

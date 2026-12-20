@@ -1,0 +1,16 @@
+name: create-epic
+version: 0.1.0
+status: experimental
+role: entry
+purpose: Entry point for product hub mode create-epic; holds no process of its own.
+inputs:
+  - see argument-hint in SKILL.md
+outputs:
+  - see skills/product/card.yaml
+verification:
+  - evals/product-* and evals/route-*
+limitations:
+  - Behaviour lives in skills/product; this file only selects the mode.
+sources:
+  - "Apollo entry skill pattern (same author)"
+metrics: {}

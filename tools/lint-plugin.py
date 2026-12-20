@@ -173,12 +173,31 @@ def check_router_matches_gates():
         errors.append(f"gates.json workflows differ from the lint's ENTRIES: {sorted(workflows ^ ENTRIES)}")
 
 
+def check_path_references():
+    """H/<path> (the product hub) and P/<path> (plugin root) cited in skill and policy files must exist."""
+    hub = os.path.join(PLUGIN, "skills", "product")
+    for dirpath, _, files in os.walk(os.path.join(PLUGIN, "skills")):
+        for f in files:
+            if not f.endswith(".md"):
+                continue
+            path = os.path.join(dirpath, f)
+            for i, line in enumerate(open(path), 1):
+                for base, rel in re.findall(r"`(H|P)/([A-Za-z0-9_./-]+?)(?:#[^`]*)?`", line):
+                    rel = rel.split(" ")[0].rstrip("/")
+                    if "<" in rel:
+                        continue
+                    target = os.path.join(hub if base == "H" else PLUGIN, rel)
+                    if not os.path.exists(target):
+                        errors.append(f"{os.path.relpath(path, PLUGIN)}:{i}: cites {base}/{rel}, which doesn't exist")
+
+
 def main():
     skill_names, skill_tokens = check_skills()
     agent_names, agent_tokens = check_agents()
     check_wording()
     check_capabilities(skill_names, agent_names)
     check_router_matches_gates()
+    check_path_references()
     core_tokens = len(open(os.path.join(PLUGIN, "core", "AGENTS.md")).read()) // 4
     total = core_tokens + skill_tokens + agent_tokens
     notes.append(f"always-on estimate: ~{total} tokens (constitution {core_tokens}, skills {skill_tokens}, "

@@ -318,6 +318,16 @@ class RetriesAndResume(unittest.TestCase):
         self.assertEqual(r.check(run_dir, "discover")[0], PASS)
         self.assertIn("continue:repair", [a["action"] for a in r.state(run_dir)["approvals"]])
 
+    def test_review_limit_depends_on_depth(self):
+        r = Repo()
+        light = r.ok("init", "--workflow", "create-epic", "--slug", "l", "--depth", "lightweight").strip()
+        cplx = r.ok("init", "--workflow", "create-epic", "--slug", "c", "--depth", "complex").strip()
+        self.assertEqual(r.run("retry", light, "review")[0], PASS)
+        self.assertEqual(r.run("retry", light, "review")[0], HUMAN)
+        for _ in range(3):
+            self.assertEqual(r.run("retry", cplx, "review")[0], PASS)
+        self.assertEqual(r.run("retry", cplx, "review")[0], HUMAN)
+
     def test_requirement_change_reopens_discovery(self):
         r = Repo()
         r.write("req.md", "Users can log in.\n")
