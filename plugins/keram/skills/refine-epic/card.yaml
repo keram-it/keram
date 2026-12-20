@@ -1,0 +1,21 @@
+name: refine-epic
+version: 0.1.0
+status: experimental
+role: entry
+purpose: >-
+  Reads the epic and its stories (local and Jira), maps each epic AC to the stories that deliver it (met / covered / partial / gap), checks quality, scope, risks and slicing, and writes a report with concrete before → after proposals. You pick which changes to apply.
+inputs:
+  - "an epic: local slug or issue key"
+  - "--depth, --run"
+outputs:
+  - "refine-report.md in the run folder"
+  - "coverage recorded in the run state"
+  - "approved changes applied to the drafts (and published only after approval)"
+verification:
+  - evals/product-* and evals/route-*
+limitations:
+  - "Changes no requirement without your approval"
+  - "On small epics plain Claude finds similar issues; Keram adds the saved report, coverage gate and approval flow"
+sources:
+  - "Apollo entry skill pattern (same author)"
+metrics: {}

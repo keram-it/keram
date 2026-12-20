@@ -1,0 +1,19 @@
+name: review-pr
+version: 0.1.0
+status: experimental
+role: entry
+purpose: >-
+  Reads the PR, its linked requirements and CI, runs reviewers chosen by risk, validates every finding against the code, and reports a verdict with blocking and advisory findings and AC compliance. Changes nothing.
+inputs:
+  - "a PR number or URL (gh CLI), or the current branch's PR"
+  - "--depth, --run"
+outputs:
+  - "report.md in the run folder"
+  - "a GitHub review or comments only if you ask; the guard asks too"
+verification:
+  - evals/pr-* and evals/route-*
+limitations:
+  - "GitHub only; other hosts work from a pasted diff"
+sources:
+  - "ADR-0012"
+metrics: {}

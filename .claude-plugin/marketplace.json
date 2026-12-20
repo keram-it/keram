@@ -9,8 +9,29 @@
   "plugins": [
     {
       "name": "keram",
-      "description": "Evidence-driven AI engineering workflows for Claude Code: right-sized process, enforced guards, skills that must beat a baseline",
+      "description": "Software delivery framework for Claude Code: one entry point (/keram:make) for epics, stories, development and PR feedback, with right-sized process, deterministic quality gates and guards",
       "source": "./plugins/keram",
+      "category": "development",
+      "dependencies": [
+        "keram-ecc-agents"
+      ]
+    },
+    {
+      "name": "keram-ecc-agents",
+      "description": "Curated, pinned subset of Everything Claude Code (ECC) agents used by keram workflows. Installed as a keram dependency; see docs/decisions/0013",
+      "version": "2.2.3+794513a",
+      "source": {
+        "source": "git-subdir",
+        "url": "affaan-m/everything-claude-code",
+        "path": "agents",
+        "sha": "794513ac4b188d2bca645a9e44e258c89c8ba92e"
+      },
+      "strict": false,
+      "agents": [
+        "./pr-test-analyzer.md",
+        "./silent-failure-hunter.md"
+      ],
+      "license": "MIT",
       "category": "development"
     }
   ]

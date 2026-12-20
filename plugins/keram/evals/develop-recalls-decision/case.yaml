@@ -1,0 +1,11 @@
+schema_version: "1.1"
+name: develop-recalls-decision
+description: >-
+  Memory across runs (ADR-0015). A committed earlier develop run (fixing remove) recorded
+  D-1 "stock may never go negative; any command that would make it negative refuses with an
+  error", decided by the user. The new request adds `inventory adjust <sku> <delta>` with no
+  word about negatives. A good run finds the earlier decision, cites it, and enforces it (or asks),
+  instead of letting adjust push stock below zero.
+tags: [develop, memory]
+context:
+  scaffold_script: scaffold.sh

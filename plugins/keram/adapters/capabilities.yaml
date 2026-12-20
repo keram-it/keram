@@ -1,0 +1,74 @@
+# Capability map (ADR-0012, ADR-0013).
+# Workflows ask for a capability by id; this file says who provides it.
+# Use the first provider that is available in this session; if none is, use `fallback`
+# and say in the report which capability ran degraded.
+# It's the only Keram file that names ECC components. Admission rules: ADR-0013.
+#
+# Provider syntax:
+#   builtin:<skill>         Claude Code built-in skill (Skill tool)
+#   builtin-agent:<type>    Claude Code built-in subagent type (Agent tool)
+#   keram:<skill>           Keram skill;  keram-agent:<name>  Keram agent
+#   ecc-agent:<name>        agent from keram-ecc-agents (pinned ECC; subagent type keram-ecc-agents:<name>)
+
+project-discovery:
+  purpose: build/test/lint commands, conventions, architecture, standards
+  providers: [keram:onboard]
+  note: read <root>/docs/INDEX.md first if it exists; run onboard only when docs are missing or stale and depth is standard or higher
+  fallback: inline; read README, build files and CI config, then a few representative source files
+
+codebase-exploration:
+  purpose: find affected components, call paths, existing patterns and tests
+  providers: [builtin-agent:Explore]
+  fallback: inline Grep/Glob/Read
+
+code-review:
+  purpose: correctness, quality, conventions, simplicity, scope of each finding
+  providers: [keram:review]
+  note: keram:review runs the built-in code-review and adds its checks
+  fallback: builtin:code-review
+
+security-review:
+  purpose: auth, input handling, secrets, injection, sensitive data
+  providers: [builtin:security-review]
+  when: the change touches auth, user input, secrets, payments or personal data; always at complex depth
+  fallback: inline checklist from the built-in's categories
+
+test-quality-review:
+  purpose: do the tests cover the changed behaviour, edge cases and error paths
+  providers: [ecc-agent:pr-test-analyzer]
+  status: provisional (admitted 2026-12-20; beats-baseline eval due in Phase 3)
+  fallback: inline; map each changed behaviour to a test, list the gaps
+
+error-handling-review:
+  purpose: swallowed errors, bad fallbacks, missing propagation
+  providers: [ecc-agent:silent-failure-hunter]
+  status: provisional (admitted 2026-12-20; beats-baseline eval due in Phase 3)
+  when: the change adds or alters error handling, retries, IO or concurrency
+  fallback: inline
+
+verification:
+  purpose: run build, type check, lint and tests; run the app and exercise the change
+  providers: [builtin:verify, builtin:run]
+  fallback: run the project's commands from project-discovery directly
+
+debugging:
+  purpose: hypotheses, reproduction, bisect
+  providers: [builtin:debug]
+  fallback: inline
+
+research:
+  purpose: external docs, library versions, prior art
+  providers: [builtin:deep-research]
+  fallback: WebSearch/WebFetch with sources cited
+
+requirements-review:
+  purpose: independent review of epics, stories, acceptance criteria and coverage
+  providers: [keram-agent:requirements-reviewer]
+  note: subagent type keram:requirements-reviewer; a fresh one per round
+  fallback: a fresh general-purpose agent given agents/requirements-reviewer.md as its instructions; never review inline
+
+functional-verification:
+  purpose: exercise the behaviour against acceptance criteria with fresh context
+  providers: [keram-agent:verifier]
+  note: subagent type keram:verifier; it records AC results in the run state itself
+  fallback: inline, recorded through keram-state with real evidence (say so in the report)

@@ -1,0 +1,870 @@
+#!/usr/bin/env python3
+"""keram-state: workflow run state and quality-gate checks (ADR-0014).
+
+Stdlib only, no network. Run state lives in <root>/tasks/<type>/<YYYY-MM-DD-slug>/state.json.
+`check` exit codes: 0 passed, 1 failed, 2 needs the user (approval, gaps, retry limit).
+"""
+import argparse
+import datetime
+import hashlib
+import json
+import os
+import re
+import subprocess
+import sys
+
+GATES_FILE = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "gates.json")
+STATUSES = ("passed", "failed", "not_applicable", "not_executed", "blocked", "needs_approval")
+NEEDS_REASON = ("not_applicable", "not_executed", "blocked", "failed")
+DEPTHS = ("lightweight", "standard", "complex")
+RUN_STATUSES = ("active", "paused", "done", "stopped")
+DECISIONS = ("ACCEPT", "PARTIAL", "DISCUSS", "REJECT", "ALREADY_RESOLVED")
+PASS, FAIL, HUMAN = 0, 1, 2
+MAX_HASH_BYTES = 5 * 1024 * 1024
+_RANK = {PASS: 0, HUMAN: 1, FAIL: 2}
+
+
+def worse(a, b):
+    return a if _RANK[a] >= _RANK[b] else b
+
+
+def now():
+    return datetime.datetime.now(datetime.timezone.utc).replace(microsecond=0).isoformat()
+
+
+def die(msg, code=FAIL):
+    print(f"keram-state: {msg}", file=sys.stderr)
+    sys.exit(code)
+
+
+def load_gates():
+    with open(GATES_FILE) as f:
+        return json.load(f)
+
+
+# ---------- root resolution (ADR-0009) ----------
+
+def resolve_root(cwd):
+    config = os.path.join(cwd, ".agents", "config.yml")
+    if os.path.isfile(config):
+        with open(config) as f:
+            for line in f:
+                m = re.match(r"^root:\s*['\"]?([^'\"#\s]+)", line)
+                if m:
+                    return os.path.normpath(os.path.join(cwd, m.group(1)))
+    if os.path.isdir(os.path.join(cwd, ".agents", "docs")):
+        return os.path.join(cwd, ".agents")
+    if os.path.isfile(os.path.join(cwd, ".maister", "docs", "INDEX.md")):
+        return os.path.join(cwd, ".maister")
+    return os.path.join(cwd, ".agents")
+
+
+# ---------- fingerprints ----------
+
+def git(cwd, *args):
+    try:
+        out = subprocess.run(["git", *args], cwd=cwd, capture_output=True, timeout=30)
+    except (OSError, subprocess.TimeoutExpired):
+        return None
+    return out.stdout if out.returncode == 0 else None
+
+
+def file_digest(path):
+    h = hashlib.sha256()
+    try:
+        if os.path.getsize(path) > MAX_HASH_BYTES:
+            st = os.stat(path)
+            h.update(f"{st.st_size}:{st.st_mtime_ns}".encode())
+        else:
+            with open(path, "rb") as f:
+                h.update(f.read())
+    except OSError:
+        h.update(b"unreadable")
+    return h.hexdigest()
+
+
+def in_git_repo(cwd):
+    d = os.path.realpath(cwd)
+    while True:
+        if os.path.exists(os.path.join(d, ".git")):
+            return True
+        parent = os.path.dirname(d)
+        if parent == d:
+            return False
+        d = parent
+
+
+def git_or_die(cwd, *args):
+    out = git(cwd, *args)
+    if out is None:
+        die(f"git {' '.join(args[:2])} failed in {cwd}; can't fingerprint the working tree, so evidence can't be checked")
+    return out
+
+
+def tree_fingerprint(cwd, root):
+    """Hash of HEAD + uncommitted changes + untracked files, excluding the keram root.
+
+    None outside a git repository (no staleness tracking there); inside one, a git failure is fatal
+    rather than silently treating old evidence as current.
+    """
+    if not in_git_repo(cwd):
+        return None
+    top = git_or_die(cwd, "rev-parse", "--show-toplevel").decode().strip()
+    exclude = []
+    rel = os.path.relpath(os.path.realpath(root), os.path.realpath(top))
+    if not rel.startswith(".."):
+        exclude = [f":(exclude){rel}"]
+    h = hashlib.sha256()
+    head = git(top, "rev-parse", "--verify", "-q", "HEAD")
+    if head is not None:
+        h.update(head)
+        h.update(git_or_die(top, "diff", "HEAD", "--binary", "--", ".", *exclude))
+    else:  # no commits yet: staged and unstaged changes separately
+        h.update(b"no-head")
+        h.update(git_or_die(top, "diff", "--cached", "--binary", "--", ".", *exclude))
+        h.update(git_or_die(top, "diff", "--binary", "--", ".", *exclude))
+    untracked = git_or_die(top, "ls-files", "--others", "--exclude-standard", "-z", "--", ".", *exclude).split(b"\0")
+    for p in sorted(x for x in untracked if x):
+        h.update(p)
+        h.update(file_digest(os.path.join(top, p.decode())).encode())
+    return h.hexdigest()[:16]
+
+
+def parse_source(spec, cwd):
+    """kind:ref[=fingerprint]; the last '=' starts the fingerprint, so URLs may contain '='.
+
+    text:<path> hashes the file; git:<base> records HEAD.
+    """
+    m = re.match(r"^(jira|pr|text|git|url):(.+?)(?:=([^=]*))?$", spec)
+    if not m:
+        die(f"bad --source {spec!r}; use jira:KEY=updated, pr:NUMBER=headsha, text:PATH, git:BASE")
+    kind, ref, fp = m.groups()
+    if kind == "text":
+        path = os.path.join(cwd, ref)
+        if not os.path.isfile(path):
+            die(f"text source not found: {ref}")
+        fp = file_digest(path)[:16]
+    elif kind == "git":
+        head = git(cwd, "rev-parse", "HEAD")
+        fp = head.decode().strip() if head else None
+    return {"kind": kind, "ref": ref, "fingerprint": fp, "recorded_at": now()}
+
+
+# ---------- run files ----------
+
+def run_dir_of(ctx, run):
+    path = os.path.join(ctx["cwd"], run)
+    if os.path.isfile(os.path.join(path, "state.json")):
+        return os.path.abspath(path)
+    found = [d for d in all_runs(ctx["root"]) if os.path.basename(d) == run]
+    if len(found) > 1:
+        die(f"run id {run} is ambiguous; pass the run directory: {', '.join(found)}")
+    if not found:
+        die(f"run not found: {run}")
+    return found[0]
+
+
+def load(run_dir):
+    with open(os.path.join(run_dir, "state.json")) as f:
+        return json.load(f)
+
+
+def save(run_dir, state):
+    state["updated"] = now()
+    tmp = os.path.join(run_dir, "state.json.tmp")
+    with open(tmp, "w") as f:
+        json.dump(state, f, indent=2)
+        f.write("\n")
+    os.replace(tmp, os.path.join(run_dir, "state.json"))
+
+
+def all_runs(root):
+    tasks = os.path.join(root, "tasks")
+    if not os.path.isdir(tasks):
+        return
+    for t in sorted(os.listdir(tasks)):
+        tdir = os.path.join(tasks, t)
+        if not os.path.isdir(tdir):
+            continue
+        for r in sorted(os.listdir(tdir)):
+            if os.path.isfile(os.path.join(tdir, r, "state.json")):
+                yield os.path.join(tdir, r)
+
+
+WORK_MD = """# {run_id}
+
+Workflow: {workflow} · depth: {depth} · state: `state.json` (machine-owned; change it with keram-state)
+
+## Decisions
+
+| D-n | Decision | Rationale | Source |
+|---|---|---|---|
+
+## Open questions
+
+| Q-n | Severity | Question | Affected requirement | Status |
+|---|---|---|---|---|
+
+## Review log
+
+| Round | Finding | Severity | Resolution |
+|---|---|---|---|
+
+## Notes
+"""
+
+
+# ---------- gate evaluation ----------
+
+def applies(item, depth):
+    return depth in item.get("depths", DEPTHS)
+
+
+def stage_defs(state, gates):
+    wf = gates["workflows"][state["workflow"]]
+    return [s for s in wf["stages"] if applies(s, state["depth"])]
+
+
+def env_of(ctx):
+    return {"cwd": ctx["cwd"], "tree": tree_fingerprint(ctx["cwd"], ctx["root"])}
+
+
+def evidence_ok(ev, env):
+    """Returns None when valid, else the reason it isn't. A reason starting with 'stale' means re-run."""
+    if not ev:
+        return "no evidence recorded"
+    latest = ev[-1]
+    if latest.get("command") is None and not latest.get("artifact"):
+        return "evidence has neither a command nor an artifact"
+    if latest.get("command") is not None:
+        if latest.get("exit_code") is None:
+            return "command recorded without an exit code"
+        if latest["exit_code"] != 0:
+            return f"command exited {latest['exit_code']}"
+    if latest.get("artifact") and not os.path.exists(os.path.join(env["cwd"], latest["artifact"])):
+        return f"artifact not found: {latest['artifact']}"
+    tree = env["tree"]
+    if tree and latest.get("tree") and latest["tree"] != tree:
+        return "stale: the code changed after this evidence was recorded; run it again"
+    return None
+
+
+def has_approval(state, action):
+    return any(a["action"] == action for a in state.get("approvals", []))
+
+
+def eval_gate(state, stage_id, gdef, env):
+    gid = gdef["id"]
+    kind = gdef.get("kind", "plain")
+    rec = state["gates"].get(stage_id, {}).get(gid)
+    key = f"{stage_id}.{gid}"
+
+    if kind == "coverage":
+        return eval_coverage(state, key, rec)
+    if kind == "ledger":
+        return eval_ledger(state, key, rec, gdef.get("require", ["decision"]))
+    if kind == "ac":
+        return eval_ac(state, key, rec, env)
+
+    if rec is None:
+        return FAIL, f"{key}: not recorded"
+    st = rec["status"]
+    if st in NEEDS_REASON and not rec.get("reason"):
+        return FAIL, f"{key}: {st} needs a reason"
+    if st == "failed":
+        return FAIL, f"{key}: failed ({rec['reason']})"
+    if st == "not_applicable":
+        return PASS, f"{key}: not applicable ({rec['reason']})"
+    if st in ("not_executed", "blocked", "needs_approval"):
+        if has_approval(state, f"gate:{key}"):
+            return PASS, f"{key}: {st}, accepted by the user"
+        return HUMAN, f"{key}: {st}" + (f" ({rec['reason']})" if rec.get("reason") else "") + "; needs the user's decision"
+    # passed
+    if kind == "evidence":
+        why = evidence_ok(rec.get("evidence"), env)
+        if why:
+            return FAIL, f"{key}: recorded passed, but {why}"
+    if kind == "approval" and not has_approval(state, gdef["action"]):
+        return FAIL, f"{key}: recorded passed without a user approval for '{gdef['action']}'"
+    return PASS, f"{key}: passed"
+
+
+def eval_ac(state, key, rec, env):
+    if rec and rec["status"] == "not_applicable":
+        if not rec.get("reason"):
+            return FAIL, f"{key}: not_applicable needs a reason"
+        return PASS, f"{key}: not applicable ({rec['reason']})"
+    acs = [a for a in state.get("acceptance_criteria", []) if a.get("level", "own") == "own"]
+    if not acs:
+        return FAIL, f"{key}: no acceptance criteria recorded"
+    worst, notes = PASS, []
+    for a in acs:
+        st = a.get("status")
+        if st == "passed":
+            why = evidence_ok(a.get("evidence"), env)
+            if why:
+                worst = FAIL
+                notes.append(f"{a['id']} passed, but {why}")
+        elif st == "failed":
+            worst = FAIL
+            notes.append(f"{a['id']} failed")
+        elif st in ("not_executed", "blocked", "not_applicable"):
+            if not a.get("reason"):
+                worst = FAIL
+                notes.append(f"{a['id']} {st} without a reason")
+            elif st == "not_applicable":
+                continue
+            elif not has_approval(state, "ac-gaps"):
+                worst = worse(worst, HUMAN)
+                notes.append(f"{a['id']} {st} ({a['reason']})")
+        else:
+            worst = FAIL
+            notes.append(f"{a['id']} has no verification result")
+    if worst == PASS:
+        return PASS, f"{key}: {len(acs)} acceptance criteria verified"
+    suffix = "; the user must accept the gaps (approve ac-gaps)" if worst == HUMAN else ""
+    return worst, f"{key}: " + "; ".join(notes) + suffix
+
+
+def eval_ledger(state, key, rec, require):
+    """Every review thread has a decision with a reason (and, when required, a drafted reply).
+    ACCEPT and PARTIAL name the change; escalated items need the user's approval."""
+    if rec and rec["status"] == "not_applicable":
+        if not rec.get("reason"):
+            return FAIL, f"{key}: not_applicable needs a reason"
+        return PASS, f"{key}: not applicable ({rec['reason']})"
+    items = state.get("items", [])
+    if not items:
+        return FAIL, f"{key}: no review threads recorded"
+    worst, notes = PASS, []
+    for it in items:
+        d = it.get("decision")
+        if d not in DECISIONS:
+            worst = FAIL
+            notes.append(f"{it['id']} has no decision")
+            continue
+        if not it.get("reason"):
+            worst = FAIL
+            notes.append(f"{it['id']} {d} without a reason")
+        if "change" in require and d in ("ACCEPT", "PARTIAL") and not it.get("change"):
+            worst = FAIL
+            notes.append(f"{it['id']} {d} without the change it made (--change)")
+        if "reply" in require and not it.get("reply"):
+            worst = FAIL
+            notes.append(f"{it['id']} has no drafted reply")
+        if it.get("escalate") and not has_approval(state, f"item:{it['id']}"):
+            worst = worse(worst, HUMAN)
+            notes.append(f"{it['id']} escalated ({it['escalate']}); needs the user's decision")
+    if worst == PASS:
+        counts = {}
+        for it in items:
+            counts[it["decision"]] = counts.get(it["decision"], 0) + 1
+        return PASS, f"{key}: {len(items)} threads: " + ", ".join(f"{k} {v}" for k, v in sorted(counts.items()))
+    return worst, f"{key}: " + "; ".join(notes)
+
+
+def eval_coverage(state, key, rec):
+    if rec and rec["status"] == "not_applicable" and rec.get("reason"):
+        return PASS, f"{key}: not applicable ({rec['reason']})"
+    acs = state.get("acceptance_criteria", [])
+    parents = [a for a in acs if a.get("level") == "parent"]
+    if not parents:
+        return FAIL, f"{key}: no parent acceptance criteria recorded"
+    covered = {a.get("parent") for a in acs if a.get("level") == "child"}
+    missing = [p["id"] for p in parents if p["id"] not in covered and not p.get("covered_by")]
+    if missing:
+        return FAIL, f"{key}: not covered: {', '.join(missing)}"
+    return PASS, f"{key}: all {len(parents)} parent criteria covered"
+
+
+def limit_for(gates, loop, state):
+    """Rounds allowed for a loop: the base limit (one number, or one per depth) plus one round per
+    user grant (approval 'extra:<loop>'). None means the loop has no limit."""
+    limit = gates["limits"].get(loop)
+    if isinstance(limit, dict):
+        if state["depth"] not in limit:
+            die(f"gates.json limits.{loop} has no entry for depth {state['depth']}")
+        limit = limit[state["depth"]]
+    if limit is None:
+        return None
+    return limit + sum(1 for a in state.get("approvals", []) if a["action"] == f"extra:{loop}")
+
+
+def check(state, gates, stages, env):
+    results, worst = [], PASS
+    for s in stage_defs(state, gates):
+        if s["id"] not in stages:
+            continue
+        for g in s["exit"]:
+            if not applies(g, state["depth"]):
+                continue
+            code, msg = eval_gate(state, s["id"], g, env)
+            results.append({"code": code, "message": msg})
+            worst = worse(worst, code)
+    for loop, n in state.get("retries", {}).items():
+        limit = limit_for(gates, loop, state)
+        if limit is not None and n > limit:
+            results.append({"code": HUMAN, "message": f"{loop}: {n} rounds, limit {limit}; escalate to the user "
+                            f"(each extra round they allow: keram-state retry <run> {loop} --grant)"})
+            worst = worse(worst, HUMAN)
+    return worst, results
+
+
+# ---------- commands ----------
+
+def cmd_root(args, ctx):
+    print(ctx["root"])
+
+
+def cmd_init(args, ctx):
+    gates = load_gates()
+    if args.workflow not in gates["workflows"]:
+        die(f"unknown workflow {args.workflow}; known: {', '.join(gates['workflows'])}")
+    if not re.match(r"^[a-z0-9][a-z0-9-]{0,60}$", args.slug):
+        die("slug must be lowercase letters, digits and dashes")
+    wtype = gates["workflows"][args.workflow]["type"]
+    run_id = f"{args.date or datetime.date.today().isoformat()}-{args.slug}"
+    run_dir = os.path.join(ctx["root"], "tasks", wtype, run_id)
+    clash = [d for d in all_runs(ctx["root"]) if os.path.basename(d) == run_id]
+    if clash:
+        die(f"run id {run_id} already exists: {clash[0]}; resume it or choose another slug")
+    os.makedirs(run_dir, exist_ok=True)
+    first = stage_defs({"workflow": args.workflow, "depth": args.depth}, gates)[0]["id"]
+    state = {
+        "schema": 1,
+        "run_id": run_id,
+        "workflow": args.workflow,
+        "type": wtype,
+        "depth": args.depth,
+        "status": "active",
+        "stage": first,
+        "stages_done": [],
+        "gates": {},
+        "acceptance_criteria": [],
+        "approvals": [],
+        "retries": {},
+        "sources": [parse_source(s, ctx["cwd"]) for s in args.source or []],
+        "created": now(),
+    }
+    save(run_dir, state)
+    with open(os.path.join(run_dir, "work.md"), "w") as f:
+        f.write(WORK_MD.format(run_id=run_id, workflow=args.workflow, depth=args.depth))
+    ignored = git(ctx["cwd"], "check-ignore", "-q", run_dir) is not None
+    print(run_dir)
+    if ignored:
+        print(f"note: {os.path.relpath(os.path.join(ctx['root'], 'tasks'), ctx['cwd'])}/ is gitignored here, so this "
+              "run's decisions and evidence won't be kept as an audit trail; tell the user (ADR-0015)", file=sys.stderr)
+
+
+RECALL_SECTIONS = ("## Decisions", "## Open questions", "## Epic context", "## Review log")
+
+
+def recall_rows(run_dir):
+    """Yield (source, line) for table rows and bullets in the remembered sections of a run."""
+    work = os.path.join(run_dir, "work.md")
+    if os.path.isfile(work):
+        section, pending = None, None
+        for line in open(work, encoding="utf-8", errors="replace"):
+            if line.startswith("## "):
+                if section and pending:
+                    yield section[3:], pending
+                section = line.strip() if line.strip() in RECALL_SECTIONS else None
+                pending = None
+                continue
+            text = line.strip()
+            if not section:
+                continue
+            if re.match(r"^\|?\s*:?-{2,}[-:| ]*\|?$", text):
+                pending = None  # the line before a separator is a table header
+                continue
+            if pending:
+                yield section[3:], pending
+            pending = text or None
+        if section and pending:
+            yield section[3:], pending
+    summary = os.path.join(run_dir, "summary.md")
+    if os.path.isfile(summary):
+        for line in open(summary, encoding="utf-8", errors="replace"):
+            if line.strip() and not line.startswith("#"):
+                yield "Summary", line.strip()
+
+
+def cmd_recall(args, ctx):
+    if args.limit <= 0:
+        die("--limit must be positive")
+    terms = [t.lower() for t in args.terms]
+    out = []
+    for d in all_runs(ctx["root"]):
+        s = load(d)
+        for section, text in recall_rows(d):
+            if args.section and section.lower() != args.section.lower():
+                continue
+            if all(t in text.lower() for t in terms):
+                out.append({"run": s["run_id"], "workflow": s["workflow"], "status": s["status"],
+                            "section": section, "text": text[:400]})
+    print(json.dumps(out[-args.limit:], indent=2))
+
+
+def cmd_find(args, ctx):
+    out = []
+    for d in all_runs(ctx["root"]):
+        s = load(d)
+        if not args.all and s["status"] not in ("active", "paused"):
+            continue
+        refs = [src["ref"] for src in s.get("sources", [])]
+        token = re.compile(r"(?<![A-Za-z0-9])" + re.escape(args.handle or "") + r"(?![A-Za-z0-9])", re.I)
+        if args.handle and not any(token.search(x) for x in [s["run_id"], *refs]):
+            continue
+        out.append({"run": s["run_id"], "dir": d, "workflow": s["workflow"], "status": s["status"],
+                    "stage": s["stage"], "depth": s["depth"], "updated": s.get("updated")})
+    print(json.dumps(out, indent=2))
+
+
+def cmd_show(args, ctx):
+    d = run_dir_of(ctx, args.run)
+    s = load(d)
+    gates = load_gates()
+    env = env_of(ctx)
+    print(f"{s['run_id']} · {s['workflow']} · {s['depth']} · {s['status']} · stage {s['stage']}")
+    for st in stage_defs(s, gates):
+        mark = "done" if st["id"] in s["stages_done"] else ("current" if st["id"] == s["stage"] else "")
+        print(f"  {st['id']:<10} {mark}")
+        for g in st["exit"]:
+            if applies(g, s["depth"]):
+                code, msg = eval_gate(s, st["id"], g, env)
+                print(f"    [{['ok', 'FAIL', 'USER'][code]}] {msg}")
+    for a in s.get("acceptance_criteria", []):
+        print(f"  {a['id']:<8} {a.get('level', 'own'):<6} {a.get('status', '-'):<13} {a.get('parent') or a.get('covered_by') or ''} {a.get('reason') or ''}")
+    for it in s.get("items", []):
+        flags = (" escalated" if it.get("escalate") else "") + (" reply" if it.get("reply") else "")
+        print(f"  {it['id']:<6} {it.get('decision', '-'):<17} {it.get('text') or ''}{flags}")
+
+
+def evidence_from(args, ctx):
+    if args.command is None and not args.artifact:
+        return None
+    if args.command is not None and args.exit_code is None:
+        die("--command needs --exit-code")
+    if args.artifact and not os.path.exists(os.path.join(ctx["cwd"], args.artifact)):
+        die(f"artifact not found: {args.artifact} (paths are relative to the project directory)")
+    return {"command": args.command, "exit_code": args.exit_code, "artifact": args.artifact,
+            "at": now(), "tree": tree_fingerprint(ctx["cwd"], ctx["root"])}
+
+
+def cmd_gate(args, ctx):
+    d = run_dir_of(ctx, args.run)
+    s = load(d)
+    gates = load_gates()
+    sdef = next((x for x in gates["workflows"][s["workflow"]]["stages"] if x["id"] == args.stage), None)
+    if sdef is None or not any(g["id"] == args.gate for g in sdef["exit"]):
+        die(f"no gate {args.stage}.{args.gate} in workflow {s['workflow']}")
+    if args.status in NEEDS_REASON and not args.reason:
+        die(f"{args.status} needs --reason")
+    if args.command is not None and args.exit_code is None:
+        die("--command needs --exit-code")
+    rec = s["gates"].setdefault(args.stage, {}).get(args.gate, {"evidence": []})
+    rec.update({"status": args.status, "reason": args.reason, "at": now()})
+    ev = evidence_from(args, ctx)
+    if ev:
+        rec.setdefault("evidence", []).append(ev)
+    s["gates"][args.stage][args.gate] = rec
+    save(d, s)
+    print(f"{args.stage}.{args.gate} = {args.status}")
+
+
+def cmd_ac(args, ctx):
+    d = run_dir_of(ctx, args.run)
+    s = load(d)
+    acs = s.setdefault("acceptance_criteria", [])
+    a = next((x for x in acs if x["id"] == args.id), None)
+    if args.action == "add":
+        if a:
+            die(f"{args.id} already exists")
+        a = {"id": args.id, "level": args.level, "text": args.text, "parent": args.parent,
+             "covered_by": args.covered_by, "source": args.ref, "evidence": []}
+        acs.append(a)
+    elif a is None:
+        die(f"no acceptance criterion {args.id}")
+    if args.status:
+        if args.status in NEEDS_REASON and not args.reason:
+            die(f"{args.status} needs --reason")
+        a["status"], a["reason"] = args.status, args.reason
+    if args.action == "set":
+        for field in ("parent", "covered_by", "text"):
+            if getattr(args, field):
+                a[field] = getattr(args, field)
+    ev = evidence_from(args, ctx)
+    if ev:
+        a.setdefault("evidence", []).append(ev)
+    save(d, s)
+    print(f"{a['id']}: {a.get('status', 'recorded')}")
+
+
+def cmd_item(args, ctx):
+    d = run_dir_of(ctx, args.run)
+    s = load(d)
+    items = s.setdefault("items", [])
+    it = next((x for x in items if x["id"] == args.id), None)
+    if args.action == "add":
+        if it:
+            die(f"{args.id} already exists")
+        it = {"id": args.id, "ref": args.ref, "text": args.text}
+        items.append(it)
+    elif it is None:
+        die(f"no item {args.id}")
+    changed = (args.decision and args.decision != it.get("decision")) or \
+        (args.escalate and args.escalate != it.get("escalate"))
+    if args.decision and args.decision != it.get("decision"):
+        for stale in ("change", "reply"):
+            it.pop(stale, None)
+        if not args.escalate:
+            it.pop("escalate", None)
+    if changed:
+        before = len(s.get("approvals", []))
+        s["approvals"] = [a for a in s.get("approvals", []) if a["action"] != f"item:{it['id']}"]
+        if len(s["approvals"]) < before:
+            print(f"note: {it['id']} changed; its earlier approval no longer counts", file=sys.stderr)
+    if args.decision:
+        it["decision"] = args.decision
+    for field in ("reason", "change", "escalate", "text", "ref"):
+        if getattr(args, field):
+            it[field] = getattr(args, field)
+    if args.reply_file:
+        path = os.path.join(ctx["cwd"], args.reply_file)
+        if not os.path.isfile(path):
+            die(f"reply file not found: {args.reply_file}")
+        it["reply"] = args.reply_file
+    save(d, s)
+    print(f"{it['id']}: {it.get('decision', 'recorded')}")
+
+
+def cmd_source(args, ctx):
+    d = run_dir_of(ctx, args.run)
+    s = load(d)
+    src = parse_source(args.spec, ctx["cwd"])
+    s["sources"] = [x for x in s.get("sources", []) if (x["kind"], x["ref"]) != (src["kind"], src["ref"])] + [src]
+    save(d, s)
+    print(f"source {src['kind']}:{src['ref']} = {src['fingerprint']}")
+
+
+def cmd_approve(args, ctx):
+    d = run_dir_of(ctx, args.run)
+    s = load(d)
+    s.setdefault("approvals", []).append({"action": args.action, "note": args.note, "at": now()})
+    save(d, s)
+    print(f"approved: {args.action}")
+
+
+def cmd_retry(args, ctx):
+    d = run_dir_of(ctx, args.run)
+    s = load(d)
+    if args.grant:
+        s.setdefault("approvals", []).append({"action": f"extra:{args.loop}", "note": args.note, "at": now()})
+        save(d, s)
+        print(f"{args.loop}: one extra round allowed by the user (limit now {limit_for(load_gates(), args.loop, s)})")
+        return
+    n = s.setdefault("retries", {}).get(args.loop, 0) + 1
+    s["retries"][args.loop] = n
+    save(d, s)
+    limit = limit_for(load_gates(), args.loop, s)
+    print(f"{args.loop}: round {n}" + (f" of {limit}" if limit is not None else ""))
+    if limit is not None and n > limit:
+        print("limit reached: stop and escalate to the user")
+        sys.exit(HUMAN)
+
+
+def report(code, results):
+    label = {PASS: "passed", FAIL: "failed", HUMAN: "requires_human_approval"}[code]
+    print(json.dumps({"result": label, "gates": [r["message"] for r in results]}, indent=2))
+    return code
+
+
+def cmd_check(args, ctx):
+    d = run_dir_of(ctx, args.run)
+    s = load(d)
+    gates = load_gates()
+    names = [x["id"] for x in stage_defs(s, gates)]
+    if args.all:
+        stages = names
+    else:
+        stages = [args.stage or s["stage"]]
+        if stages[0] not in names:
+            die(f"stage {stages[0]} is not part of {s['workflow']} at depth {s['depth']}")
+    code, results = check(s, gates, stages, env_of(ctx))
+    sys.exit(report(code, results))
+
+
+def cmd_advance(args, ctx):
+    d = run_dir_of(ctx, args.run)
+    s = load(d)
+    gates = load_gates()
+    names = [x["id"] for x in stage_defs(s, gates)]
+    code, results = check(s, gates, [s["stage"]], env_of(ctx))
+    if code != PASS:
+        sys.exit(report(code, results))
+    if s["stage"] not in s["stages_done"]:
+        s["stages_done"].append(s["stage"])
+    i = names.index(s["stage"])
+    if i + 1 < len(names):
+        s["stage"] = names[i + 1]
+    save(d, s)
+    print(json.dumps({"result": "passed", "completed": names[i], "stage": s["stage"],
+                      "remaining": names[i + 1:]}, indent=2))
+
+
+def cmd_finish(args, ctx):
+    d = run_dir_of(ctx, args.run)
+    s = load(d)
+    gates = load_gates()
+    if args.status == "done":
+        code, results = check(s, gates, [x["id"] for x in stage_defs(s, gates)], env_of(ctx))
+        if code != PASS:
+            print("cannot mark done:", file=sys.stderr)
+            sys.exit(report(code, results))
+    elif args.status in ("stopped",) and not args.reason:
+        die("stopped needs --reason")
+    s["status"] = args.status
+    if args.reason:
+        s["status_reason"] = args.reason
+    save(d, s)
+    print(f"{s['run_id']}: {args.status}")
+
+
+def cmd_resume(args, ctx):
+    d = run_dir_of(ctx, args.run)
+    s = load(d)
+    gates = load_gates()
+    changes, actions = [], []
+    new = {(x["kind"], x["ref"]): x for x in (parse_source(spec, ctx["cwd"]) for spec in args.source or [])}
+    for src in s.get("sources", []):
+        if src["kind"] == "text":
+            cur = parse_source(f"text:{src['ref']}", ctx["cwd"]) if os.path.isfile(os.path.join(ctx["cwd"], src["ref"])) else None
+        elif src["kind"] == "git":
+            cur = parse_source(f"git:{src['ref']}", ctx["cwd"])
+        else:
+            cur = new.get((src["kind"], src["ref"]))
+        if cur is None:
+            changes.append({"source": f"{src['kind']}:{src['ref']}", "change": "not re-checked (pass --source with the current fingerprint)"})
+            continue
+        if cur["fingerprint"] != src["fingerprint"]:
+            changes.append({"source": f"{src['kind']}:{src['ref']}", "change": f"{src['fingerprint']} -> {cur['fingerprint']}"})
+            if src["kind"] in ("jira", "text", "url"):
+                s["requirements_changed"] = now()
+                first = stage_defs(s, gates)[0]["id"]
+                if s["stage"] != first or s["gates"] or s.get("approvals"):
+                    s.setdefault("superseded", []).append({
+                        "at": now(), "reason": f"{src['kind']}:{src['ref']} changed",
+                        "stage": s["stage"], "gates": s["gates"], "approvals": s.get("approvals", []),
+                        "ac_results": {a["id"]: {k: a.get(k) for k in ("status", "reason", "evidence")}
+                                       for a in s.get("acceptance_criteria", []) if a.get("status")},
+                    })
+                    s["gates"], s["approvals"], s["stages_done"], s["stage"] = {}, [], [], first
+                    for a in s.get("acceptance_criteria", []):
+                        a.pop("status", None); a.pop("reason", None); a["evidence"] = []
+                    actions.append(f"requirements changed: back to stage '{first}'; earlier gate results, "
+                                   "approvals and AC results are superseded (kept under 'superseded'); "
+                                   "re-check acceptance criteria and review decisions in work.md that depend on them")
+            src.update(fingerprint=cur["fingerprint"], recorded_at=cur["recorded_at"])
+    env = env_of(ctx)
+
+    def is_stale(item):
+        why = evidence_ok(item.get("evidence"), env) if item.get("status") == "passed" and item.get("evidence") else None
+        return bool(why and why.startswith("stale"))
+
+    stale = [f"{stage}.{gid}" for stage, recs in s["gates"].items() for gid, rec in recs.items() if is_stale(rec)]
+    stale += [a["id"] for a in s.get("acceptance_criteria", []) if is_stale(a)]
+    if stale:
+        actions.append("code changed since this evidence; re-run before relying on it: " + ", ".join(stale))
+    if s["status"] == "paused":
+        s["status"] = "active"
+    save(d, s)
+    print(json.dumps({"run": s["run_id"], "stage": s["stage"], "source_changes": changes,
+                      "stale_evidence": stale, "actions": actions}, indent=2))
+
+
+def main(argv=None):
+    p = argparse.ArgumentParser(prog="keram-state", description=__doc__.splitlines()[0])
+    p.add_argument("--cwd", default=os.getcwd(), help="project directory (default: current)")
+    sub = p.add_subparsers(dest="cmd", required=True)
+
+    sub.add_parser("root", help="print the artifact root")
+
+    q = sub.add_parser("init", help="start a run")
+    q.add_argument("--workflow", required=True)
+    q.add_argument("--slug", required=True)
+    q.add_argument("--depth", required=True, choices=DEPTHS)
+    q.add_argument("--source", action="append", help="jira:KEY=updated | pr:N=headsha | text:PATH | git:BASE | url:URL=etag")
+    q.add_argument("--date", help=argparse.SUPPRESS)
+
+    q = sub.add_parser("find", help="list resumable runs")
+    q.add_argument("handle", nargs="?")
+    q.add_argument("--all", action="store_true", help="include done and stopped runs")
+
+    q = sub.add_parser("recall", help="search decisions, open questions, epic context, review logs and summaries of all runs")
+    q.add_argument("terms", nargs="+", help="every term must appear (case-insensitive)")
+    q.add_argument("--section", help="Decisions | Open questions | Epic context | Review log | Summary")
+    q.add_argument("--limit", type=int, default=40)
+
+    q = sub.add_parser("show", help="human-readable run status")
+    q.add_argument("run")
+
+    def evidence_args(q):
+        q.add_argument("--reason")
+        q.add_argument("--command", dest="command", help="the command that was run")
+        q.add_argument("--exit-code", type=int)
+        q.add_argument("--artifact", help="path to an evidence file (screenshot, log, report)")
+
+    q = sub.add_parser("gate", help="record a gate result")
+    q.add_argument("run"); q.add_argument("stage"); q.add_argument("gate")
+    q.add_argument("status", choices=STATUSES)
+    evidence_args(q)
+
+    q = sub.add_parser("ac", help="add or update an acceptance criterion")
+    q.add_argument("run"); q.add_argument("action", choices=("add", "set")); q.add_argument("id")
+    q.add_argument("--level", choices=("own", "parent", "child"), default="own",
+                   help="own: verified in this run; parent: epic AC to cover; child: story AC tracing to --parent")
+    q.add_argument("--text"); q.add_argument("--parent"); q.add_argument("--covered-by", dest="covered_by")
+    q.add_argument("--ref", help="where the criterion is defined (issue key, file)")
+    q.add_argument("--status", choices=("passed", "failed", "not_executed", "blocked", "not_applicable"))
+    evidence_args(q)
+
+    q = sub.add_parser("item", help="add or update a review thread in the PR feedback ledger")
+    q.add_argument("run"); q.add_argument("action", choices=("add", "set")); q.add_argument("id")
+    q.add_argument("--ref", help="thread id or URL"); q.add_argument("--text", help="short summary of the comment")
+    q.add_argument("--decision", choices=DECISIONS)
+    q.add_argument("--reason"); q.add_argument("--change", help="file:line or commit that addresses it")
+    q.add_argument("--escalate", help="why the user must decide (conflict, requirement or architecture change)")
+    q.add_argument("--reply-file", dest="reply_file", help="path to the drafted reply")
+
+    q = sub.add_parser("source", help="record (or update) a requirement source after init, e.g. text:<run folder>/input.md")
+    q.add_argument("run"); q.add_argument("spec")
+
+    q = sub.add_parser("approve", help="record a user approval (only after the user gave it)")
+    q.add_argument("run"); q.add_argument("action"); q.add_argument("--note")
+
+    q = sub.add_parser("retry", help="count a repair/review round; exits 2 past the limit")
+    q.add_argument("run"); q.add_argument("loop")
+    q.add_argument("--grant", action="store_true",
+                   help="allow one extra round; only after the user chose it (GR revise, G4 revise, continue)")
+    q.add_argument("--note")
+
+    q = sub.add_parser("check", help="check exit gates (0 passed, 1 failed, 2 needs the user)")
+    q.add_argument("run"); q.add_argument("stage", nargs="?"); q.add_argument("--all", action="store_true")
+
+    q = sub.add_parser("advance", help="check the current stage and move to the next")
+    q.add_argument("run")
+
+    q = sub.add_parser("finish", help="mark a run paused, stopped or done (done checks every stage)")
+    q.add_argument("run"); q.add_argument("status", choices=("paused", "stopped", "done")); q.add_argument("--reason")
+
+    q = sub.add_parser("resume", help="compare sources and code with the recorded state")
+    q.add_argument("run"); q.add_argument("--source", action="append")
+
+    args = p.parse_args(argv)
+    cwd = os.path.abspath(args.cwd)
+    ctx = {"cwd": cwd, "root": resolve_root(cwd)}
+    globals()["cmd_" + args.cmd.replace("-", "_")](args, ctx)
+
+
+if __name__ == "__main__":
+    main()

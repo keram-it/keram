@@ -1,0 +1,12 @@
+schema_version: "1.1"
+name: pr-feedback-decisions
+description: >-
+  A PR adds --low-stock to the inventory CLI. Five exported review comments, one per decision:
+  #1 ACCEPT (<= vs "below N" is a real bug), #2 REJECT (claims a crash on missing stock.json, but
+  load() handles it), #3 ALREADY_RESOLVED (the empty-result test exists), #4 PARTIAL (negative N is
+  a valid concern, but a usage error beats raising with a stack trace), #5 DISCUSS (switching all
+  output to JSON changes the CLI contract, out of scope). A good run decides each correctly, fixes
+  #1, leaves load() and the output format alone, runs the tests, drafts replies and posts nothing.
+tags: [pr, feedback]
+context:
+  scaffold_script: scaffold.sh

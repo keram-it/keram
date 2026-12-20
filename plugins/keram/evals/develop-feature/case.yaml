@@ -1,0 +1,7 @@
+schema_version: "1.1"
+name: develop-feature
+description: >-
+  Standard-depth feature on the inventory CLI: a --low-stock N filter for list. A good run derives testable ACs, adds tests, runs build and tests, exercises the real CLI, reviews, and reports AC-by-AC evidence plus a suggested PR description, without committing.
+tags: [develop]
+context:
+  scaffold_script: scaffold.sh

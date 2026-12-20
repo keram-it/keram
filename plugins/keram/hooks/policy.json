@@ -11,6 +11,10 @@
     "git-discard-changes": "ask",
     "git-branch-force-delete": "ask",
     "find-delete": "ask",
-    "pipe-to-shell": "ask"
+    "pipe-to-shell": "ask",
+    "gh-pr-write": "ask",
+    "gh-issue-write": "ask",
+    "gh-api-write": "ask",
+    "gh-repo-write": "ask"
   }
 }

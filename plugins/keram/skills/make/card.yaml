@@ -1,0 +1,33 @@
+name: make
+version: 0.1.0
+status: experimental
+role: router
+purpose: >-
+  Single entry point. Identifies the intent, picks one of the workflows, extracts issue keys and PR numbers, offers to resume a matching run, proposes a depth, and hands over. Answers directly when the request isn't delivery work.
+inputs:
+  - "any request, with optional issue keys, PR numbers, pasted text and --depth"
+outputs:
+  - "one routing line, then the chosen workflow"
+verification:
+  - "evals/route-* : claude plugin eval . --case 'route-*' --ablation none --scaffold --allow-tools Bash Write Edit"
+  - "(--ablation none: there is no router without the plugin. --allow-tools: Bash, Write and Edit are gated otherwise, which
+    makes the resume check impossible and the no-write graders vacuous.)"
+  - "handover graders require a real Skill call to every workflow (all built since Phase 4)"
+limitations:
+  - "Holds no workflow logic"
+  - "Slash command only"
+sources:
+  - "ADR-0012 (component roles), policies/depth.md"
+  - "Maister work (classification idea only), no text copied"
+metrics:
+  v0.1.0_2026-12-20:
+    suite: 21 cases x 3 runs, --ablation none, $7.12, claude 2.1.311 (opus-5-5)
+    result: 62/63 runs pass every grader (after rescoring two graders offline against the kept traces)
+    known_miss: route-fix-bug run 2 reported the route in prose after the Skill call, with no Route line
+    first_run_invalid: >-
+      The first run ($5.83) had Bash, Write and Edit gated (eval default), so the resume check couldn't
+      run and the no-write graders were vacuous. Handover graders also demanded a Skill call to workflows
+      that don't exist yet; the router correctly declined. Both fixed before the second run.
+    grader_fixes: >-
+      find-run v1 used [^"]* and broke on the quoted script path; handover v2 allowed only 4 characters
+      between the workflow name and "isn't built yet". Both rescored against stored traces.

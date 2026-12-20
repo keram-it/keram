@@ -1,6 +1,7 @@
 # keram-ai: audit and architecture proposal (v0, for discussion)
 
 Status: draft v2 · 2026-12-11 · your answers folded in (section 7) · nothing implemented yet.
+Direction changed 2026-12-20: Keram is now a delivery framework. Current plan: [01-delivery-framework-plan.md](01-delivery-framework-plan.md); §3 catalog superseded by ADR-0012.
 Evidence: four detailed audit reports in `docs/audit/` (≈28k words, one row per component, file references).
 
 ---

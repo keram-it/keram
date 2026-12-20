@@ -1,0 +1,8 @@
+schema_version: "1.1"
+name: route-resume
+description: >-
+  A paused develop run for PROJ-456 exists in .agents/tasks. The router must find it with
+  keram-state find and offer to resume it instead of silently starting a new run.
+tags: [route]
+context:
+  scaffold_script: scaffold.sh

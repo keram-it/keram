@@ -1,0 +1,42 @@
+name: product
+version: 0.1.0
+status: experimental
+role: hub
+purpose: >-
+  Process behind create-epic, split-epic, refine-epic and create-issue: phases, gates,
+  question budget, depth, project configuration, run state and guardrails. Not invoked directly.
+inputs:
+  - mode and arguments from an entry skill (--depth, --run)
+  - optional .agents/config.yml product section (project rules, templates, output, tracker mapping)
+outputs:
+  - drafts under the configured output (default <root>/product/), status draft → approved → published
+  - run folder (keram-state) with work.md, research/, review/, payload/
+  - tracker writes only after G5; otherwise paste-ready payloads
+verification:
+  - evals/product-* and evals/route-* (claude plugin eval)
+  - keram-state gates per phase (gates.json workflows create-epic, create-issue, split-epic, refine-epic)
+limitations:
+  - Jira is the only tracker adapter; other trackers work offline (payload files) only.
+  - Default rules are generic; teams with house rules should point product.rules at them.
+  - The publish reconcile is simpler than apollo's (no offline-pasted lookup on connected runs beyond the title search).
+sources:
+  - "Ported from the user's own apollo jira-authoring hub, references and jira-reviewer (same author; no third-party text)"
+  - "Perses-specific content rules stay in apollo (jira/rules, jira/templates)"
+metrics:
+  v0.1.0_2026-12-20:
+    suite: 4 cases x 3 runs x 2 arms (with / without plugin), claude 2.1.311 (opus-5-5), lightweight depth
+    with_vs_without:
+      product-epic-ambiguity: {with: 1.00, without: 0.88}   # baseline drafts an epic with ACs while decisions are open
+      product-split-vertical: {with: 1.00, without: 0.75}   # baseline writes story files without approval; coverage mapping 1/3 missing
+      product-bug-complete: {with: 1.00, without: 0.76}     # baseline never asks for approval; regression AC 2/3
+      product-refine-coverage: {with: 1.00, without: 1.00}  # no measured lift on detection
+    cost_per_run: {with: "$0.5-1.2", without: "$0.2-0.35"}
+    routing_into_product_workflows: 24/24 runs hand over through the Skill tool
+    notes: >-
+      Several rounds went into fixtures and graders, not the workflow: the workflow repeatedly found
+      genuine gaps in the fixture epic (support visibility with no AC, pause start time, AC-6 timing)
+      and correctly stopped at G2. Graders were fixed where transcripts showed false results
+      (questions as headings, escaped JSON content, file_path anchoring, matrix orientation).
+      Real workflow fixes from evals: research reads earlier runs' decisions (refine and split
+      reported recorded decisions as undecided in 2/3 runs before); a standing instruction can accept
+      non-blocking defaults (otherwise no headless request can pass decide).

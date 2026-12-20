@@ -1,0 +1,21 @@
+name: split-epic
+version: 0.1.0
+status: experimental
+role: entry
+purpose: >-
+  Checks the epic is ready to split, takes stock of existing stories, then proposes increments and vertical stories with a coverage matrix (every epic AC → story AC or cross-story check). You approve the proposal before any story file is written; then review, approval and publish as in create-epic.
+inputs:
+  - "an approved epic: local slug or issue key"
+  - "--depth, --run"
+outputs:
+  - "split proposal (increments, stories, coverage matrix) in the run's work.md"
+  - "one story draft per row"
+  - "coverage checked by keram-state, not just claimed"
+verification:
+  - evals/product-* and evals/route-*
+limitations:
+  - "Stops if the epic isn't approved or has open blocking questions"
+  - "Existing stories with keys are refined in place, never duplicated or renumbered"
+sources:
+  - "Apollo entry skill pattern (same author)"
+metrics: {}
