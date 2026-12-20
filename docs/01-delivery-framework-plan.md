@@ -380,7 +380,7 @@ Each phase ends with: `make test` + `make validate`, its evals run with the base
 
 | Check | Result |
 |---|---|
-| `make check` | pass: 43 state tests, guard corpus, lint (now also path references and grader frontmatter), validate |
+| `make check` | pass: 42 state tests, guard corpus, lint (now also path references and grader frontmatter), validate |
 | Routing into product workflows (8 cases × 3) | 24/24 real Skill handovers |
 | `product-epic-ambiguity` | with 1.00 · without 0.88. The baseline drafts an epic with ACs while two product decisions are open |
 | `product-split-vertical` | with 1.00 · without 0.75. The baseline writes story files without approval (3/3) and misses the coverage mapping once |
