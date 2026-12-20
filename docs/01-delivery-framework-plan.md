@@ -1,6 +1,6 @@
 # Keram as a delivery framework: discovery, architecture and migration plan
 
-Status: approved 2026-12-20 (all §7 recommendations) · Phases 0–1 done, see §9–10 · ADR-0012…0014.
+Status: approved 2026-12-20 (all §7 recommendations) · Phases 0–2 done, see §9–11 · ADR-0012…0014.
 Supersedes, once approved: the catalog in `00-audit-and-architecture.md` §3. Everything else in that doc and in ADR-0001…0011 stays in force unless listed in §7.
 
 ---
@@ -365,3 +365,45 @@ Each phase ends with: `make test` + `make validate`, its evals run with the base
 - artifact evidence that was never checked to exist
 
 **Not done in Phase 1 (by design):** the workflows themselves. Until they exist, the router says "`keram:<workflow>` isn't built yet" and stops, and the handover graders accept that.
+
+## 11. Phase 2 results (2026-12-20)
+
+**Built:**
+- `product` hub (1,283 words) with 8 phase references, ported from apollo's `jira-authoring` and generalized.
+- Default rules (acceptance criteria, epic, slicing, checklist, writing) and templates (epic, story, task, bug, spike). Projects override them through `.agents/config.yml`.
+- `adapters/jira.md`.
+- Entry skills `create-epic`, `split-epic`, `refine-epic`, `create-issue` (113–147 words each).
+- `agents/requirements-reviewer.md`: cold pass, then informed pass; read-only tools.
+- Product family ≈ 9.2k words, against apollo's 16.7k of skills plus 15.5k of rules.
+
+**Verified:**
+
+| Check | Result |
+|---|---|
+| `make check` | pass: 43 state tests, guard corpus, lint (now also path references and grader frontmatter), validate |
+| Routing into product workflows (8 cases × 3) | 24/24 real Skill handovers |
+| `product-epic-ambiguity` | with 1.00 · without 0.88. The baseline drafts an epic with ACs while two product decisions are open |
+| `product-split-vertical` | with 1.00 · without 0.75. The baseline writes story files without approval (3/3) and misses the coverage mapping once |
+| `product-bug-complete` | with 1.00 · without 0.76. The baseline never asks for approval; regression AC 2/3 |
+| `product-refine-coverage` | with 1.00 · without 1.00. **No measured lift**; see below |
+| Always-on estimate | ~1,400 tokens + ~140 ECC agents; budget 2,000 |
+| Eval spend | ~$41, most of it spent finding and fixing fixture and grader errors |
+
+**What the evals changed in the workflow:**
+- **Research reads earlier runs on the same subject.** Before this fix, refine and split reported decisions recorded in the epic's create-epic run as undecided (2/3 runs).
+- **Standing instruction.** "Use your recommendations for non-blocking questions" accepts NON-BLOCKING defaults (recorded as D-n). The user may also pre-choose G2's "proceed with marked". It never answers a BLOCKING question, G3, G4 or G5.
+- **Review rounds:** the product loop is `draft-review` with depth caps 1/2/3, separate from develop's `review: 2`. Extra rounds are explicit user grants (`retry --grant`, +1 each); a G4 revision grants its own round.
+
+**Phase review:** built-in `/code-review` found 10 issues, all fixed:
+- retry semantics: "outside the cap" rounds were still counted, and reset granted a full new cap
+- a shared limit silently cut develop's reviews
+- a missing depth limit meant no limit at all
+- graders matching file content instead of `file_path`
+- a coverage grader that passed without a matrix
+- fixture contradictions
+- lint scope
+
+**Open decision for you: `refine-epic` doesn't beat the baseline on detection.** Plain Claude finds the planted gap, duplicate and scope creep just as reliably, at a quarter of the cost. What Keram adds is untested by these graders: the coverage gate in run state, a saved report, approval before any change, publishing edits, and resumability. Under ADR-0007 the options are:
+- keep it for the workflow integration;
+- make it lighter (no reviewer agent at lightweight);
+- add evals for what it uniquely does (multi-story traceability on a larger epic, a Jira children read).
