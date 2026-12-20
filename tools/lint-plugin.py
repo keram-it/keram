@@ -223,9 +223,12 @@ def main():
     check_path_references()
     check_eval_graders()
     core_tokens = len(open(os.path.join(PLUGIN, "core", "AGENTS.md")).read()) // 4
-    total = core_tokens + skill_tokens + agent_tokens
+    market = json.load(open(os.path.join(ROOT, ".claude-plugin", "marketplace.json")))
+    ecc_tokens = 70 * sum(len(p.get("agents", [])) + len(p.get("skills", []))
+                          for p in market["plugins"] if p["name"].startswith("keram-ecc"))
+    total = core_tokens + skill_tokens + agent_tokens + ecc_tokens
     notes.append(f"always-on estimate: ~{total} tokens (constitution {core_tokens}, skills {skill_tokens}, "
-                 f"agents {agent_tokens}); keram-ecc-agents adds ~70 per agent")
+                 f"agents {agent_tokens}, keram-ecc ~{ecc_tokens})")
     if total > ALWAYS_ON_BUDGET_TOKENS:
         errors.append(f"always-on estimate ~{total} tokens exceeds {ALWAYS_ON_BUDGET_TOKENS}")
     for n in notes:

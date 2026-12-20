@@ -234,6 +234,44 @@ def check_push(opts, cwd, protected):
     return hits
 
 
+GH_WRITE = {
+    "pr": {"comment", "review", "merge", "create", "edit", "close", "reopen", "ready", "lock", "unlock"},
+    "issue": {"comment", "create", "edit", "close", "reopen", "delete", "transfer", "lock", "unlock", "pin", "unpin"},
+    "release": {"create", "delete", "edit", "upload"},
+    "repo": {"create", "delete", "edit", "rename", "archive", "unarchive", "fork"},
+}
+GH_API_FIELDS = {"-f", "-F", "--field", "--raw-field", "--input"}
+
+
+def check_gh(args):
+    """Outward GitHub writes: comments, reviews, merges, issue and repo changes, mutating API calls."""
+    words = [a for a in args if not a.startswith("-")]
+    if not words:
+        return []
+    group = words[0]
+    if group in GH_WRITE and len(words) > 1 and words[1] in GH_WRITE[group]:
+        rule = {"pr": "gh-pr-write", "issue": "gh-issue-write"}.get(group, "gh-repo-write")
+        return [(rule, f"`gh {group} {words[1]}` writes to GitHub where others see it")]
+    if group == "api":
+        method = None
+        for i, a in enumerate(args):
+            if a in ("-X", "--method") and i + 1 < len(args):
+                method = args[i + 1].upper()
+            elif a.startswith("--method="):
+                method = a.split("=", 1)[1].upper()
+            elif a.startswith("-X") and len(a) > 2:
+                method = a[2:].upper()
+        has_fields = any(a in GH_API_FIELDS or a.startswith(("--field=", "--raw-field=", "--input=")) for a in args)
+        endpoint = words[1] if len(words) > 1 else ""
+        if endpoint == "graphql":
+            if any("mutation" in a for a in args):
+                return [("gh-api-write", "a GraphQL mutation writes to GitHub")]
+            return []
+        if method in ("POST", "PATCH", "PUT", "DELETE") or (method is None and has_fields):
+            return [("gh-api-write", f"`gh api` {method or 'POST (fields given)'} writes to GitHub")]
+    return []
+
+
 def check_simple(tokens, cwd, protected, depth=0):
     piped, argv = unwrap(tokens)
     if not argv:
@@ -252,6 +290,8 @@ def check_simple(tokens, cwd, protected, depth=0):
         return check_rm(args, cwd)
     if cmd == "git":
         return check_git(args, cwd, protected)
+    if cmd == "gh":
+        return check_gh(args)
     if cmd == "find" and ("-delete" in args or any(a in ("-exec", "-execdir", "-ok") and i + 1 < len(args)
                                                     and os.path.basename(args[i + 1]) == "rm"
                                                     for i, a in enumerate(args))):

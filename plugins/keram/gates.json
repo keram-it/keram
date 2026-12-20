@@ -6,7 +6,8 @@
     "evidence": "passed needs a command with exit code 0, or an artifact, recorded on the current working tree",
     "approval": "passed needs a user approval for the named action",
     "ac": "every acceptance criterion passed with current evidence; not_executed or blocked ones need the user's approval (ac-gaps)",
-    "coverage": "every parent-level acceptance criterion is covered by a child criterion or a cross-story verification"
+    "coverage": "every parent-level acceptance criterion is covered by a child criterion or a cross-story verification",
+    "ledger": "every PR review thread has a decision with a reason (ACCEPT/PARTIAL also the change; 'reply' requires a drafted reply); escalated threads need the user's approval"
   },
   "workflows": {
     "create-epic": {
@@ -88,13 +89,13 @@
       "type": "pr-feedback",
       "stages": [
         { "id": "fetch", "exit": [{ "id": "threads-loaded" }] },
-        { "id": "decide", "exit": [{ "id": "every-thread-decided" }] },
+        { "id": "decide", "exit": [{ "id": "every-thread-decided", "kind": "ledger", "require": ["decision"] }] },
         { "id": "apply", "exit": [
           { "id": "build", "kind": "evidence" },
           { "id": "tests", "kind": "evidence" }
         ] },
         { "id": "verify", "exit": [{ "id": "regression", "kind": "evidence" }] },
-        { "id": "reply", "exit": [{ "id": "replies-drafted" }] },
+        { "id": "reply", "exit": [{ "id": "replies-drafted", "kind": "ledger", "require": ["decision", "reply"] }] },
         { "id": "publish", "exit": [{ "id": "published", "kind": "approval", "action": "publish-replies" }] }
       ]
     }
