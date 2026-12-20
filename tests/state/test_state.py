@@ -313,20 +313,44 @@ class RetriesAndResume(unittest.TestCase):
         code, rep = r.check(run_dir, "discover")
         self.assertEqual(code, HUMAN)
         self.assertIn("repair: 3 rounds, limit 2", " ".join(rep["gates"]))
-        # the user chooses to continue: the counter resets and the run can move again
-        r.ok("retry", run_dir, "repair", "--reset", "--note", "user: one more round")
+        # the user allows one more round: the limit rises by exactly one
+        r.ok("retry", run_dir, "repair", "--grant", "--note", "user: one more round")
         self.assertEqual(r.check(run_dir, "discover")[0], PASS)
-        self.assertIn("continue:repair", [a["action"] for a in r.state(run_dir)["approvals"]])
+        self.assertIn("extra:repair", [a["action"] for a in r.state(run_dir)["approvals"]])
+        self.assertEqual(r.run("retry", run_dir, "repair")[0], HUMAN)  # round 4 > 2 + 1
 
     def test_review_limit_depends_on_depth(self):
         r = Repo()
         light = r.ok("init", "--workflow", "create-epic", "--slug", "l", "--depth", "lightweight").strip()
         cplx = r.ok("init", "--workflow", "create-epic", "--slug", "c", "--depth", "complex").strip()
-        self.assertEqual(r.run("retry", light, "review")[0], PASS)
-        self.assertEqual(r.run("retry", light, "review")[0], HUMAN)
+        self.assertEqual(r.run("retry", light, "draft-review")[0], PASS)
+        self.assertEqual(r.run("retry", light, "draft-review")[0], HUMAN)
         for _ in range(3):
-            self.assertEqual(r.run("retry", cplx, "review")[0], PASS)
-        self.assertEqual(r.run("retry", cplx, "review")[0], HUMAN)
+            self.assertEqual(r.run("retry", cplx, "draft-review")[0], PASS)
+        self.assertEqual(r.run("retry", cplx, "draft-review")[0], HUMAN)
+
+    def test_g4_revise_round_is_outside_the_cap(self):
+        r = Repo()
+        run = r.ok("init", "--workflow", "create-issue", "--slug", "b", "--depth", "lightweight").strip()
+        self.assertEqual(r.run("retry", run, "draft-review")[0], PASS)       # round 1 of 1
+        r.ok("retry", run, "draft-review", "--grant", "--note", "G4 revise")  # user asked for a revision
+        self.assertEqual(r.run("retry", run, "draft-review")[0], PASS)       # the revision's round
+        r.ok("gate", run, "intake", "scope-confirmed", "passed")
+        self.assertEqual(r.check(run, "intake")[0], PASS)                    # nothing left over the limit
+
+    def test_develop_review_limit_is_separate(self):
+        r = Repo()
+        run = r.ok("init", "--workflow", "develop", "--slug", "d", "--depth", "lightweight").strip()
+        self.assertEqual(r.run("retry", run, "review")[0], PASS)
+        self.assertEqual(r.run("retry", run, "review")[0], PASS)  # develop keeps 2 at every depth
+        self.assertEqual(r.run("retry", run, "review")[0], HUMAN)
+
+    def test_every_depth_limit_is_complete(self):
+        with open(os.path.join(ROOT, "plugins", "keram", "gates.json")) as f:
+            gates = json.load(f)
+        for loop, limit in gates["limits"].items():
+            if isinstance(limit, dict):
+                self.assertEqual(set(limit), {"lightweight", "standard", "complex"}, loop)
 
     def test_requirement_change_reopens_discovery(self):
         r = Repo()

@@ -174,21 +174,34 @@ def check_router_matches_gates():
 
 
 def check_path_references():
-    """H/<path> (the product hub) and P/<path> (plugin root) cited in skill and policy files must exist."""
+    """`H/<path>` (the product hub) and `P/<path>` (plugin root) cited in plugin markdown must exist."""
     hub = os.path.join(PLUGIN, "skills", "product")
-    for dirpath, _, files in os.walk(os.path.join(PLUGIN, "skills")):
-        for f in files:
-            if not f.endswith(".md"):
-                continue
-            path = os.path.join(dirpath, f)
-            for i, line in enumerate(open(path), 1):
-                for base, rel in re.findall(r"`(H|P)/([A-Za-z0-9_./-]+?)(?:#[^`]*)?`", line):
-                    rel = rel.split(" ")[0].rstrip("/")
-                    if "<" in rel:
-                        continue
-                    target = os.path.join(hub if base == "H" else PLUGIN, rel)
-                    if not os.path.exists(target):
-                        errors.append(f"{os.path.relpath(path, PLUGIN)}:{i}: cites {base}/{rel}, which doesn't exist")
+    for sub in ("skills", "policies", "agents", "adapters"):
+        for dirpath, _, files in os.walk(os.path.join(PLUGIN, sub)):
+            for f in files:
+                if not f.endswith(".md"):
+                    continue
+                path = os.path.join(dirpath, f)
+                for i, line in enumerate(open(path), 1):
+                    for base, rel in re.findall(r"`(H|P)/([A-Za-z0-9_./-]+?)/?(?:#[^`]*)?`", line):
+                        target = os.path.join(hub if base == "H" else PLUGIN, rel)
+                        if not os.path.exists(target):
+                            errors.append(f"{os.path.relpath(path, PLUGIN)}:{i}: cites {base}/{rel}, which doesn't exist")
+
+
+def check_eval_graders():
+    """Catch grader frontmatter the eval tool rejects at load time (it then skips the whole case)."""
+    evals = os.path.join(PLUGIN, "evals")
+    for case in sorted(os.listdir(evals)):
+        gdir = os.path.join(evals, case, "graders")
+        if not os.path.isdir(gdir):
+            continue
+        for f in sorted(os.listdir(gdir)):
+            meta, _ = frontmatter(os.path.join(gdir, f))
+            if meta.get("arm") not in (None, "both", "with-only"):
+                errors.append(f"evals/{case}/graders/{f}: arm must be both or with-only, not {meta['arm']!r}")
+            if meta.get("type") not in ("regex", "tool_used", "llm", "file_exists", "tool_order"):
+                errors.append(f"evals/{case}/graders/{f}: unknown grader type {meta.get('type')!r}")
 
 
 def main():
@@ -198,6 +211,7 @@ def main():
     check_capabilities(skill_names, agent_names)
     check_router_matches_gates()
     check_path_references()
+    check_eval_graders()
     core_tokens = len(open(os.path.join(PLUGIN, "core", "AGENTS.md")).read()) // 4
     total = core_tokens + skill_tokens + agent_tokens
     notes.append(f"always-on estimate: ~{total} tokens (constitution {core_tokens}, skills {skill_tokens}, "

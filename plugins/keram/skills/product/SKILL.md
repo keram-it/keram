@@ -48,6 +48,7 @@ Applies to every question, in every phase and at every gate.
 - More alternatives than fit: describe them in text, then ask a narrowing question.
 - Every question carries a proposed answer and the reason for it, so the user can decide in one choice.
 - Gate options are fixed by the phase reference; "Stop" takes the meta-option slot.
+- **Answers the user already gave count.** Don't ask again what the request or an earlier answer settled. A standing instruction such as "use your recommendations for non-blocking questions" accepts the proposed defaults for NON-BLOCKING questions only: record each as D-n, source "user, standing instruction", and list them in your next message. It never answers a BLOCKING question, G3, G4 or G5. The user may explicitly pre-choose G2's "proceed with the affected items marked"; the questions then stay open and marked, exactly as if chosen at the gate.
 
 ## Depth
 

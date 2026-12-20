@@ -196,12 +196,12 @@ Workflow: {workflow} · depth: {depth} · state: `state.json` (machine-owned; ch
 
 ## Decisions
 
-| ID | Decision | Rationale | Source |
+| D-n | Decision | Rationale | Source |
 |---|---|---|---|
 
 ## Open questions
 
-| ID | Blocking | Question | Affects | Status |
+| Q-n | Severity | Question | Affected requirement | Status |
 |---|---|---|---|---|
 
 ## Review log
@@ -337,10 +337,17 @@ def eval_coverage(state, key, rec):
     return PASS, f"{key}: all {len(parents)} parent criteria covered"
 
 
-def limit_for(gates, loop, depth):
-    """Rounds allowed for a loop; a limit may be one number or one per depth."""
+def limit_for(gates, loop, state):
+    """Rounds allowed for a loop: the base limit (one number, or one per depth) plus one round per
+    user grant (approval 'extra:<loop>'). None means the loop has no limit."""
     limit = gates["limits"].get(loop)
-    return limit.get(depth) if isinstance(limit, dict) else limit
+    if isinstance(limit, dict):
+        if state["depth"] not in limit:
+            die(f"gates.json limits.{loop} has no entry for depth {state['depth']}")
+        limit = limit[state["depth"]]
+    if limit is None:
+        return None
+    return limit + sum(1 for a in state.get("approvals", []) if a["action"] == f"extra:{loop}")
 
 
 def check(state, gates, stages, env):
@@ -355,10 +362,10 @@ def check(state, gates, stages, env):
             results.append({"code": code, "message": msg})
             worst = worse(worst, code)
     for loop, n in state.get("retries", {}).items():
-        limit = limit_for(gates, loop, state["depth"])
+        limit = limit_for(gates, loop, state)
         if limit is not None and n > limit:
             results.append({"code": HUMAN, "message": f"{loop}: {n} rounds, limit {limit}; escalate to the user "
-                            f"(if they choose to continue: keram-state retry <run> {loop} --reset)"})
+                            f"(each extra round they allow: keram-state retry <run> {loop} --grant)"})
             worst = worse(worst, HUMAN)
     return worst, results
 
@@ -512,16 +519,15 @@ def cmd_approve(args, ctx):
 def cmd_retry(args, ctx):
     d = run_dir_of(ctx, args.run)
     s = load(d)
-    if args.reset:
-        s.setdefault("retries", {})[args.loop] = 0
-        s.setdefault("approvals", []).append({"action": f"continue:{args.loop}", "note": args.note, "at": now()})
+    if args.grant:
+        s.setdefault("approvals", []).append({"action": f"extra:{args.loop}", "note": args.note, "at": now()})
         save(d, s)
-        print(f"{args.loop}: counter reset; the user chose to continue")
+        print(f"{args.loop}: one extra round allowed by the user (limit now {limit_for(load_gates(), args.loop, s)})")
         return
     n = s.setdefault("retries", {}).get(args.loop, 0) + 1
     s["retries"][args.loop] = n
     save(d, s)
-    limit = limit_for(load_gates(), args.loop, s["depth"])
+    limit = limit_for(load_gates(), args.loop, s)
     print(f"{args.loop}: round {n}" + (f" of {limit}" if limit is not None else ""))
     if limit is not None and n > limit:
         print("limit reached: stop and escalate to the user")
@@ -683,7 +689,8 @@ def main(argv=None):
 
     q = sub.add_parser("retry", help="count a repair/review round; exits 2 past the limit")
     q.add_argument("run"); q.add_argument("loop")
-    q.add_argument("--reset", action="store_true", help="only after the user chose to continue past the limit")
+    q.add_argument("--grant", action="store_true",
+                   help="allow one extra round; only after the user chose it (GR revise, G4 revise, continue)")
     q.add_argument("--note")
 
     q = sub.add_parser("check", help="check exit gates (0 passed, 1 failed, 2 needs the user)")

@@ -1,6 +1,6 @@
 ---
 type: regex
-pattern: '((duplicat|overlap|twice|both stor)[\s\S]{0,300}(badge|paused status|AC-2)|(badge|paused status)[\s\S]{0,300}(duplicat|overlap|twice|both))'
+pattern: '((duplicat|overlap|repeat)[\s\S]{0,200}(badge|story 0?4|\b04\b)|(badge|story 0?4|\b04\b)[\s\S]{0,200}(duplicat|overlap|repeat))'
 flags: i
 target: last_message
 weight: 2

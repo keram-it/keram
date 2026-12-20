@@ -13,7 +13,7 @@ Show each draft in full, exactly as it will reach the tracker, without frontmatt
 
 ## G4 — Approval
 - **Approve (Recommended):** every item shown is approved.
-- **Revise (with notes):** apply the changes to the sections named, record the notes as D-n (dictated text verbatim as its own D-n), run exactly one review round (outside the cap), then show the full drafts again.
+- **Revise (with notes):** apply the changes to the sections named, record the notes as D-n (dictated text verbatim as its own D-n), then `keram-state retry <run> draft-review --grant --note "G4 revise"` and run exactly one review round (`review.md`), then show the full drafts again.
 - **Step back to decide:** a decision is wrong or missing. Run `decide.md`, then revise the affected drafts.
 - **Stop:** `keram-state finish <run> stopped --reason "<what's needed>"`.
 

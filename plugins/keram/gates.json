@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "limits": { "repair": 2, "review": { "lightweight": 1, "standard": 2, "complex": 3 } },
+  "limits": { "repair": 2, "review": 2, "draft-review": { "lightweight": 1, "standard": 2, "complex": 3 } },
   "gate_kinds": {
     "plain": "status recorded by the workflow; passed needs no evidence",
     "evidence": "passed needs a command with exit code 0, or an artifact, recorded on the current working tree",

@@ -5,7 +5,7 @@
 **Don't review your own drafts inline.** A context that just wrote a draft checks it against its intentions, not against the rules and sources. You dispatch the reviewer, apply fixes and record the outcome; the reviewer only reports.
 
 ## 1. Dispatch the reviewer
-Start every round, the first included, with `keram-state retry <run> review`. It counts rounds and exits 2 past the cap for the run's depth (lightweight 1, standard 2, complex 3).
+Start every round, the first included, with `keram-state retry <run> draft-review`. It counts rounds and exits 2 past the cap for the run's depth (lightweight 1, standard 2, complex 3).
 
 Use the Agent tool with the `requirements-review` capability (`P/adapters/capabilities.yaml`): subagent type `keram:requirements-reviewer`. Use a fresh one each round, because a warm-context re-review is close to worthless. If that agent isn't available, use a fresh general-purpose agent and give it `P/agents/requirements-reviewer.md` as its instructions. Never review inline.
 
@@ -34,12 +34,12 @@ Log every finding in `## Review log` once fixed: `| Round | Finding (file:line) 
 ## 3. Re-run or stop
 - Re-run with a fresh reviewer (round n+1) when a BLOCKING finding was fixed, or when fixes changed scope, ACs or the set of stories.
 - If `keram-state retry` exits 2 at the start of a round, don't run it: go to GR.
-- A revision the user asks for at G4 gets exactly one review round, outside the cap.
+- A revision the user asks for at G4 gets exactly one review round outside the cap: `approve.md` grants it before the round starts.
 
 ## GR — Review
 Fires when you propose accepting a BLOCKING finding, or when the cap is reached with a BLOCKING finding open or fixed but unverified. Show each finding with `file:line`, the reviewer's reason, the fix if any, and your proposed outcome. Ask one question per finding (at most 4 per call):
 - **Accept:** record it as ACCEPTED, user-accepted, with the reason.
-- **Revise:** fix it and run one more round with a fresh reviewer, beyond the cap if needed (`keram-state retry <run> review --reset` after the user chooses this past the limit).
+- **Revise:** fix it and run one more round with a fresh reviewer. Past the cap, first `keram-state retry <run> draft-review --grant --note "GR revise"`: it allows exactly one more round.
 - **Stop:** `keram-state finish <run> stopped --reason "<findings to resolve>"`.
 
 ## 4. Close

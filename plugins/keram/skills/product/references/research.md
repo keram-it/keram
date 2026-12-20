@@ -5,6 +5,7 @@
 Research reads. It never writes to the tracker, designs or source code. Files it writes go to the run folder's `research/`, named `<topic>.md`, with the date on the first line.
 
 ## 1. Shared context first
+- **Earlier runs on the same subject** (refine-epic and split-epic on an epic; any refinement of an existing draft): `keram-state find <slug> --all`, then read each earlier run's `work.md` `## Decisions`, `## Open questions`, `## Checklist` and `## Epic context`. Their decisions are settled facts for this run. Never report a recorded decision as undecided; if a spec says "open" but a decision exists, the decision is newer, so say the spec is stale.
 - The parent epic (split-epic, create-issue with `--epic`): its draft, and its run's `## Decisions`, `## Open questions` and `## Epic context`. Recorded decisions are settled; if one looks wrong for this item, ask about it instead of working around it.
 - Related local drafts that share this subject's systems or terms.
 - Project docs: `<root>/docs/INDEX.md` if it exists, then only the relevant standards. `product.sources` from config says where facts live in this codebase.
@@ -34,7 +35,7 @@ You are a read-only research agent for a product backlog item.
 
 Skip an agent the subject clearly doesn't need, for example UI for a backend-only task. Save each result as returned. If an agent fails, cover the gap in the main context and note it as inaccessible.
 
-**complex, in addition:** for external topics (standards, regulations, vendor behaviour) use the `deep-research` capability with specific questions, and save the result to `research/external.md`. Not available: external facts become questions.
+**complex, in addition:** for external topics (standards, regulations, vendor behaviour) use the `research` capability (`P/adapters/capabilities.yaml`) with specific questions, and save the result to `research/external.md`. Not available: external facts become questions.
 
 ## 3. Tracker read (main context)
 When the subject or its parent has a key and the MCP is available:

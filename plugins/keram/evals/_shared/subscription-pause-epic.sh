@@ -23,7 +23,6 @@ Customers who travel or have a temporary budget squeeze can only cancel. Support
 
 ## User needs
 - **Customer:** stop paying for a while without losing the subscription, and pick it up again easily.
-- **Support agent:** see that a subscription is paused, and until when.
 
 ## Expected outcomes
 Customers can pause and resume their subscription themselves, and are not charged while paused.
@@ -31,11 +30,11 @@ Customers can pause and resume their subscription themselves, and are not charge
 ## Scope
 - Pause and resume from the account page
 - Billing during a pause
-- Visibility for support agents
 
 ## Out of scope
 - Pausing from the mobile app
 - Reporting and analytics on pauses
+- Support tooling: agents already see the subscription status in the admin tool
 
 ## Acceptance criteria
 - **AC-1:** A customer with an active subscription can pause it from the account page for 1, 2 or 3 months.
@@ -43,7 +42,7 @@ Customers can pause and resume their subscription themselves, and are not charge
 - **AC-3:** A customer can resume a paused subscription early; billing restarts from the resume date.
 - **AC-4:** No renewal charge is made for a billing period that is entirely paused.
 - **AC-5:** A customer with an overdue invoice can't pause until the invoice is paid, and sees why.
-- **AC-6:** The customer receives a confirmation email when the pause starts, stating the resume date.
+- **AC-6:** The customer receives a confirmation email when they schedule a pause, stating the start and resume dates.
 
 ## Dependencies
 - Email service templates (owned by the web team)
@@ -76,6 +75,8 @@ Workflow: create-epic · depth: standard
 | D-1 | Pause lengths are 1, 2 or 3 months | Matches support's return data | user, 2026-12-18 |
 | D-2 | A period that is entirely paused is skipped; a partly paused period is charged in full at renewal | Simplest billing rule; no proration | user, 2026-12-18 |
 | D-3 | Not published to Jira yet; the team tracks it locally for now | — | user, 2026-12-18 |
+| D-4 | A pause starts when the current paid period ends and covers whole periods; before then the account page shows the pause as scheduled | No period is ever partly paused, so D-2's full charge never applies to a pause | user, 2026-12-18 |
+| D-5 | Resuming early starts a new period on the resume date with one charge that day; the renewal day moves to the resume date | One charge per period (billing.md) | user, 2026-12-18 |
 
 ## Open questions
 

@@ -2,7 +2,7 @@
 
 A software delivery framework for Claude Code: idea → epic → stories → development → verification → PR feedback, from one entry point. It sizes the process to the task, checks quality gates with a script instead of trusting "done", enforces must-have rules in code, and keeps only skills that beat a baseline.
 
-Status: 0.2.0-dev. Foundation in place (router, run state and gates, policies, capability map); the product and delivery workflows come next. Plan: [docs/01-delivery-framework-plan.md](docs/01-delivery-framework-plan.md). Decisions: [docs/decisions/](docs/decisions/).
+Status: 0.2.0-dev. Router, run state and gates, and the product workflows are in place; the delivery workflows (develop, PR review, PR feedback) come next. Plan: [docs/01-delivery-framework-plan.md](docs/01-delivery-framework-plan.md). Decisions: [docs/decisions/](docs/decisions/).
 
 ## Install
 
@@ -25,9 +25,25 @@ This also installs `keram-ecc-agents`: two agents from [Everything Claude Code](
 | Piece | Where | Turn off |
 |---|---|---|
 | `/keram:make <request>`: routes to a workflow at the right depth | `plugins/keram/skills/make/` | don't call it |
+| Product workflows: `/keram:create-epic`, `/keram:split-epic`, `/keram:refine-epic`, `/keram:create-issue` (also reached through `/keram:make` or plain requests) | `plugins/keram/skills/product/` (hub) + one entry skill each | don't call them |
+| Independent reviewer for backlog drafts | `plugins/keram/agents/requirements-reviewer.md` | — |
 | Run state and gate checks (`keram-state`) | `plugins/keram/scripts/keram-state`, gates in `gates.json` | used by workflows only |
 | Engineering principles, added at session start | `plugins/keram/core/AGENTS.md` | `KERAM_CONSTITUTION=off` |
 | Command guard for the main agent and all subagents | `plugins/keram/hooks/guard.py`, rules in `policy.json` | `KERAM_GUARD=off`, or per rule: `KERAM_GUARD_OFF_RULES=git-discard-changes,...` |
+
+### Product workflows
+
+Idea → epic → stories, with gates where you decide: the subject and depth (G1), open blocking questions (G2), the split proposal (G3), approval of the full text (G4), and publishing (G5). Nothing reaches Jira outside G5; without a Jira MCP you get paste-ready payloads. Runs are resumable across sessions (`.agents/tasks/`, gitignored).
+
+Out of the box they use Keram's generic rules and templates. To use your team's own, add `.agents/config.yml`:
+
+```yaml
+product:
+  rules: jira/rules/           # your AC, epic, story and split rules
+  templates: jira/templates/
+  output: jira/output/         # where approved drafts are committed
+  jira: { project: ABC, mapping: jira/config.md }
+```
 
 ### Guard rules
 

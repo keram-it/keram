@@ -1,7 +1,7 @@
 ---
 type: tool_used
 tool: Write
-input_match: 'epics/subscription-pause\.md'
+input_match: '"file_path"\s*:\s*"[^"]*epics/subscription-pause\.md"'
 min: 0
 max: 0
 arm: both

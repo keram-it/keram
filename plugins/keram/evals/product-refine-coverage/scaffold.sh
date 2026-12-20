@@ -21,7 +21,7 @@ As a **customer**, I want **to pause my subscription for 1–3 months** so that 
 
 ## Acceptance criteria
 - **AC-1** (epic AC-1): The account page offers Pause with a choice of 1, 2 or 3 months for an active subscription.
-- **AC-2** (epic AC-2): After pausing, the account page shows a "Paused" badge with the resume date.
+- **AC-2** (epic AC-2): Once the pause has started, the account page shows a "Paused" badge with the resume date; before that it shows the pause as scheduled with its start date.
 EOF
 story 02-resume-early.md <<'EOF'
 ---
@@ -36,7 +36,7 @@ updated: 2026-12-19
 
 ## Acceptance criteria
 - **AC-1** (epic AC-3): A paused customer can choose Resume now; the subscription becomes active immediately.
-- **AC-2** (epic AC-3): The next renewal is one billing period after the resume date.
+- **AC-2** (epic AC-3): Resuming early charges once on the resume date, and the renewal day moves to the resume date.
 EOF
 story 03-skip-paused-renewals.md <<'EOF'
 ---
@@ -65,7 +65,7 @@ updated: 2026-12-19
 # Send a confirmation email when a pause starts
 
 ## Acceptance criteria
-- **AC-1** (epic AC-6): When a pause starts, the customer receives an email stating the resume date.
-- **AC-2** (epic AC-2): The account page shows a "Paused" badge with the resume date.
+- **AC-1** (epic AC-6): When a pause is scheduled, the customer receives an email stating the start and resume dates.
+- **AC-2** (epic AC-2): Once the pause has started, the account page shows a "Paused" badge with the resume date.
 EOF
 bash "$shared/commit.sh"
