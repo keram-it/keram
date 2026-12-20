@@ -1,6 +1,7 @@
 ---
 name: create-epic
 description: Turn an idea, brief or issue into a well-defined epic with testable acceptance criteria, scope, dependencies, risks and metrics, asking only blocking questions, then publish to Jira after approval. Use when asked to create, write or refine an epic or initiative.
+disable-model-invocation: true
 argument-hint: <idea | brief | issue key> [--depth lightweight|standard|complex] [--run <id>]
 ---
 

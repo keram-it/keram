@@ -21,6 +21,7 @@ Choose a slug (the issue key in lower case, or a short kebab-case name). Run `ke
 - **For a bug:** reproduce it, or find the exact code path that produces it. Use the `debugging` capability for anything non-obvious: hypotheses, then the smallest experiment that tells them apart. Never guess at the cause.
 
 ## 4. Acceptance criteria
+- **A slice of a build** (`--slice-of <build-run> --slice S<k>`): take the slice's acceptance criteria from the build's `plan.md` and its run state (`S<k>-AC-*`), record them in this run with the same ids, and don't re-derive them. The build's decisions (`keram-state recall` or its `work.md`) are settled.
 - **From the issue:** record each one with `keram-state ac <run> add AC-n --text "<short>" --ref <KEY>`, keeping the issue's numbering when it has one.
 - **None given:** derive them from the request as observable outcomes, plus what must not change. Number them AC-1…; record them the same way, with `--ref derived`.
   - lightweight: state them in one line each in your next message and continue.

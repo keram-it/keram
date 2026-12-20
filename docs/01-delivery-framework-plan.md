@@ -519,3 +519,10 @@ That matches the original audit's finding that the model already knows a lot. My
 - `init` suggests a kickoff in new repos, and the router sends research requests to it.
 - **Skill cap:** ADR-0011's cap of 13 skill folders is exceeded. `init` and `help` made 14 (I should have flagged that then), and `research` makes 15. All three were explicit user requests. The cap stays as a review trigger rather than a limit: every new folder needs a reason recorded here.
 - Always-on estimate: ~1,780 of 2,000 tokens.
+
+## 17. Manual Jira and PR commands; the `build` workflow (2026-12-20, ADR-0016)
+
+- **First real use:** `/keram:make <build this app>` produced epics, because the router had no "build" intent.
+- **Fix:** a `build` workflow chains kickoff research → slice plan → scaffold → per-slice `develop` runs → regression → summary.
+- **Manual only (user decision):** Jira and PR workflows are slash commands. The harness itself refuses to let any workflow call them; the router names the command instead.
+- Always-on context: ~1,420 tokens.

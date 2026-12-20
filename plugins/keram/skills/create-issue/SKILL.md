@@ -1,6 +1,7 @@
 ---
 name: create-issue
 description: Write one Jira issue (story, task, bug or spike) with the template for its type and testable acceptance criteria; bugs get repro steps, expected vs actual, environment and a regression criterion. Use when asked to create or file a story, task, bug, ticket or spike.
+disable-model-invocation: true
 argument-hint: <idea | report | issue key> [--type story|task|bug|spike] [--epic <key|slug>] [--depth …] [--run <id>]
 ---
 

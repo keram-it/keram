@@ -1,0 +1,25 @@
+name: build
+version: 0.1.0
+status: experimental
+role: entry
+purpose: >-
+  Analyse (kickoff research; you adopt stack, MVP and architecture) → plan vertical slices with
+  requirements coverage (you approve) → scaffold with build, test and lint checks → each slice as a
+  develop run with tests, review and functional verification → full regression and requirements
+  check → summary with how to run it.
+inputs:
+  - "an idea for a new product, app or tool"
+  - "--run <id> to resume"
+outputs:
+  - "working, tested code in the repo (not committed without your go-ahead)"
+  - "build run folder: summary.md (analysis and result), plan.md, R-n requirements with coverage"
+  - "one develop run per slice with its own evidence, linked to the build run"
+verification:
+  - "evals/build-*, route-build"
+limitations:
+  - "Never creates Jira items or pull requests; those are manual commands"
+  - "Asks you at three points: adopting the analysis, approving the slice plan, and after the first slice"
+  - "Long builds cost accordingly: every slice is a full standard-depth develop run"
+sources:
+  - "ADR-0012; composes research (kickoff), the product slicing rules, onboard and develop"
+metrics: {}
