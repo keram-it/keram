@@ -18,7 +18,7 @@ verification:
   - "evals/build-*, route-build"
 limitations:
   - "Never creates Jira items or pull requests; those are manual commands"
-  - "Asks you at three points: adopting the analysis, approving the slice plan, and after the first slice"
+  - "Asks you at three points: the decisions gate after the analysis (choices from your request to confirm, product and business decisions, technical decisions), approving the slice plan, and after the first slice"
   - "Long builds cost accordingly: every slice is a full standard-depth develop run"
 sources:
   - "ADR-0012; composes research (kickoff), the product slicing rules, onboard and develop"

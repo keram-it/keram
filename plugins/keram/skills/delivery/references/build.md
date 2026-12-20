@@ -12,12 +12,15 @@
 
 `keram-state` means `python3 "P/scripts/keram-state"`. Start: `keram-state init --workflow build --slug <product> --depth complex` (or resume with `--run`).
 
-## 1. Analyse (gate: you adopt the analysis)
-Follow `P/skills/research/references/research.md` and `P/skills/research/references/kickoff.md` inside this run: frame, gather cited sources, then analyse users, market, requirements, stack options, architecture sketch, risks and MVP. Write `summary.md` as kickoff describes.
+## 1. Analyse, then the decisions gate
+Follow `P/skills/research/references/research.md` and `P/skills/research/references/kickoff.md` inside this run: frame, gather cited sources, then analyse users, market, requirements, stack options, architecture sketch, risks and MVP. Write `summary.md` as kickoff describes. Choices the request already makes (a stack, a platform, "no backend") are researched too: what supports them and what speaks against them.
 
-Then ask, in one call: adopt the stack recommendation / the MVP scope / the architecture. Each comes with your recommendation and the main alternative. Record the adopted choices as D-n (source "user"), then `keram-state approve <run> adopt-analysis` and `keram-state gate <run> analyse analysis-adopted passed`. Advance.
+Then present the **decisions gate** and wait. Nothing is planned, scaffolded or built before the user has decided. Show a table per group, each row with your recommendation, the main alternative and the reason:
+1. **Given in the request:** every choice the user already stated (stack, platforms, storage, backend or no backend, languages…), with what research found for or against it. The user confirms or changes each. Never treat a stated choice as final without showing it, and never reopen one without evidence.
+2. **Product and business:** target users, MVP scope and explicit non-goals, monetisation and licensing (including licences of data or assets the product would use), privacy and data posture, and which integrations or external dependencies come first.
+3. **Technical:** the stack details still open (frameworks, state management, persistence, packaging, test tooling) and the architecture.
 
-A standing instruction to use your recommendations doesn't adopt the stack, the MVP or the architecture; these are significant decisions (`P/policies/decisions.md`).
+Ask in as few calls as the question budget allows (at most 4 questions per call), recommendations first. Decisions the user leaves to you are recorded as D-n with source "user, delegated"; a standing instruction to use your recommendations covers only small choices, never this gate. Record every decision as D-n, then `keram-state approve <run> adopt-analysis` and `keram-state gate <run> analyse analysis-adopted passed`. Advance.
 
 ## 2. Plan the slices (gate: you approve the plan)
 - **MVP requirements:** number them R-1, R-2… from the adopted MVP scope. Record each: `keram-state ac <run> add R-n --level parent --text "<short>"`.
