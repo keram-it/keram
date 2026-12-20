@@ -508,6 +508,15 @@ def cmd_ac(args, ctx):
     print(f"{a['id']}: {a.get('status', 'recorded')}")
 
 
+def cmd_source(args, ctx):
+    d = run_dir_of(ctx, args.run)
+    s = load(d)
+    src = parse_source(args.spec, ctx["cwd"])
+    s["sources"] = [x for x in s.get("sources", []) if (x["kind"], x["ref"]) != (src["kind"], src["ref"])] + [src]
+    save(d, s)
+    print(f"source {src['kind']}:{src['ref']} = {src['fingerprint']}")
+
+
 def cmd_approve(args, ctx):
     d = run_dir_of(ctx, args.run)
     s = load(d)
@@ -683,6 +692,9 @@ def main(argv=None):
     q.add_argument("--ref", help="where the criterion is defined (issue key, file)")
     q.add_argument("--status", choices=("passed", "failed", "not_executed", "blocked", "not_applicable"))
     evidence_args(q)
+
+    q = sub.add_parser("source", help="record (or update) a requirement source after init, e.g. text:<run folder>/input.md")
+    q.add_argument("run"); q.add_argument("spec")
 
     q = sub.add_parser("approve", help="record a user approval (only after the user gave it)")
     q.add_argument("run"); q.add_argument("action"); q.add_argument("--note")

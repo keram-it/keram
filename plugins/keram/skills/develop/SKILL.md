@@ -8,6 +8,6 @@ argument-hint: <issue key | requirements | description> [--depth lightweight|sta
 
 Run the delivery hub for: $ARGUMENTS
 
-Read `${CLAUDE_SKILL_DIR}/../delivery/SKILL.md`, then follow its stage table from `references/discover.md` (or from the stage of the run given with `--run`).
+Read `${CLAUDE_SKILL_DIR}/../delivery/SKILL.md`. In it, `H` is `${CLAUDE_SKILL_DIR}/../delivery` and `P` is `${CLAUDE_PLUGIN_ROOT}`. Then follow its stage table from `references/discover.md` (or from the stage of the run given with `--run`).
 
 Nothing is committed, pushed or sent to the tracker without the user's go-ahead for that action.

@@ -8,6 +8,6 @@ argument-hint: <epic key | local epic slug> [--depth …] [--run <id>]
 
 Run the product hub in mode **refine-epic** with: $ARGUMENTS
 
-Read `${CLAUDE_SKILL_DIR}/../product/SKILL.md`, then follow its phase table from `references/intake.md` (or from the stage of the run given with `--run`). The review phase does the main work (`references/review.md` §5).
+Read `${CLAUDE_SKILL_DIR}/../product/SKILL.md`. In it, `H` is `${CLAUDE_SKILL_DIR}/../product` and `P` is `${CLAUDE_PLUGIN_ROOT}`. Then follow its phase table from `references/intake.md` (or from the stage of the run given with `--run`).
 
 Business requirements are never changed silently: every change is a proposal the user approves (G4), and nothing reaches the tracker except through G5.

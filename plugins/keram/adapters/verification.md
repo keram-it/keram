@@ -19,6 +19,9 @@ How to exercise behaviour in whatever environment the session has. Pick the most
 ## Browsers
 Use the browser the user's own instructions name (for example a CLAUDE.md that says which browser panel or tool to use). Otherwise use whichever browser tool the session provides. Otherwise use the project's Playwright or Cypress setup, if it has one. With none of these, browser checks are `blocked`: say so. Don't install browsers or tools without asking.
 
+## Don't change the project while checking
+Exercising real behaviour can write files: data files, caches, databases, generated output. Before you run anything that writes, copy what it needs to a temporary directory and run it there (or point it at temporary data with the project's own options), and restore anything you couldn't avoid touching. A tracked file changed by a check makes the run's other evidence stale and leaves the user with unexpected changes.
+
 ## Starting things
 - Use the `verification` capability's `run` provider to launch the app when it knows how; otherwise the project's documented command.
 - Run long-lived processes in the background, wait for their ready signal, and stop them when done.

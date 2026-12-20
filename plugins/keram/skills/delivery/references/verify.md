@@ -31,10 +31,11 @@ Each criterion ends with exactly one status, recorded with evidence:
 
 **Never record `passed` for a check that didn't run.**
 
-## 3. Gaps
-If any criterion is `blocked` or `not_executed`, `keram-state check <run> verify` exits 2. Show the user each gap, why it couldn't run, what manual check would cover it, and the risk. Then ask: Accept the gaps (manual QA will cover them) / Provide what's missing / Stop. On acceptance: `keram-state approve <run> ac-gaps`.
+## 3. Regression
+On the final code, before checking gaps: run the full relevant test suite (and the build if it's separate), then `keram-state gate <run> verify regression passed --command "<cmd>" --exit-code 0`. If it fails outside your change, show the failures and ask before touching unrelated code.
 
-## 4. Regression
-Last, on the final code: run the full relevant test suite (and the build if it's separate), then `keram-state gate <run> verify regression passed --command "<cmd>" --exit-code 0`. If it fails outside your change, show the failures and ask before touching unrelated code.
+## 4. Gaps
+Now run `keram-state check <run> verify`. If any criterion is `blocked` or `not_executed`, it exits 2 and names them (exit 1 means something failed or is missing: fix that first). Show the user each gap, why it couldn't run, what manual check would cover it, and the risk. Then ask: Accept the gaps (manual QA will cover them) / Provide what's missing / Stop. On acceptance: `keram-state approve <run> ac-gaps`.
 
+## 5. Close
 `keram-state gate <run> verify acceptance-criteria passed`, then `keram-state advance <run>`.

@@ -8,6 +8,6 @@ argument-hint: <idea | report | issue key> [--type story|task|bug|spike] [--epic
 
 Run the product hub in mode **create-issue** with: $ARGUMENTS
 
-Read `${CLAUDE_SKILL_DIR}/../product/SKILL.md`, then follow its phase table from `references/intake.md` (or from the stage of the run given with `--run`).
+Read `${CLAUDE_SKILL_DIR}/../product/SKILL.md`. In it, `H` is `${CLAUDE_SKILL_DIR}/../product` and `P` is `${CLAUDE_PLUGIN_ROOT}`. Then follow its phase table from `references/intake.md` (or from the stage of the run given with `--run`).
 
 Writing the issue is the whole job: this workflow doesn't fix code. Nothing reaches the tracker except through G5.

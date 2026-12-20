@@ -44,4 +44,4 @@ Statuses come from the run state (`keram-state show <run>`), never from memory.
 - `keram-state finish <run> done`. It re-checks every stage; if it refuses, say why.
 
 ## 4. Final message
-Lead with the outcome: done, done with accepted gaps, or not done, and why. Then the AC table, what wasn't verified, and the path to `summary.md`. Offer the next steps: commit, push, open the pull request, update the issue. **Do none of them without the user's go-ahead for that action.**
+Lead with the outcome: done, done with accepted gaps, or not done, and why. Then the AC table, what wasn't verified, the suggested pull request title and description, and the path to `summary.md`. Offer the next steps: commit, push, open the pull request, update the issue. **Do none of them without the user's go-ahead for that action.**

@@ -8,7 +8,7 @@ disable-model-invocation: true
 
 Turns a requested change (an issue key, pasted requirements, or a plain description) into implemented, reviewed and functionally verified code, with a report a reviewer and a tester can act on. It never commits, pushes or writes to the tracker without the user's go-ahead for that action.
 
-`H` means this hub's directory, `${CLAUDE_SKILL_DIR}`. `P` means the plugin root, `${CLAUDE_PLUGIN_ROOT}`. `keram-state` means `python3 "P/scripts/keram-state"`.
+`H` means this hub's directory and `P` the plugin root; the entry skill that sent you here gives both as absolute paths. `keram-state` means `python3 "P/scripts/keram-state"`.
 
 ## Kinds of change
 Decided in discover, from the request and the code:
@@ -46,7 +46,7 @@ Proposed by the router or in discover, using `P/policies/depth.md`. Discover may
 The never-skipped list in `P/policies/depth.md` applies at every depth.
 
 ## Run state
-- Start every run with `keram-state init --workflow develop --slug <slug> --depth <depth> --source git:<base branch> [--source jira:<KEY>=<updated>] [--source text:<run folder>/input.md]`. On a resume (`--run`), use `keram-state resume <run> [--source …]` first and act on what it reports.
+- Start every run with `keram-state init --workflow develop --slug <slug> --depth <depth> --source git:<base branch> [--source jira:<KEY>=<updated>]`. Pasted requirements are saved after init and registered with `keram-state source <run> text:<path>`. On a resume (`--run`), use `keram-state resume <run> [--source …]` first and act on what it reports.
 - Acceptance criteria live in the state (`keram-state ac … add AC-n`), so verification can be checked per criterion.
 - Retry loops: `repair` (fix and re-check after review findings, limit 2) and `review` (re-review rounds, limit 2). `keram-state retry` exits 2 past the limit: stop and ask the user. Each extra round they allow is `keram-state retry <run> <loop> --grant`.
 

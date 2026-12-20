@@ -8,7 +8,7 @@ disable-model-invocation: true
 
 A gated, resumable workflow that turns an idea into tracker-ready epics, stories, tasks, bugs and spikes, or critiques existing ones. A run ends with a confirmed publish, paste-ready payloads when the tracker is unavailable, or a findings report.
 
-`H` below means this hub's directory, `${CLAUDE_SKILL_DIR}`. `P` means the plugin root, `${CLAUDE_PLUGIN_ROOT}`. `keram-state` means `python3 "P/scripts/keram-state"`.
+`H` means this hub's directory and `P` the plugin root; the entry skill that sent you here gives both as absolute paths. `keram-state` means `python3 "P/scripts/keram-state"`.
 
 ## Modes
 
@@ -81,7 +81,7 @@ product:
 
 ## Run state
 
-- `keram-state init --workflow <mode> --slug <slug> --depth <depth> --source <…>` after G1 confirms the slug. Sources: `jira:<KEY>=<updated>` for issues, `text:<path>` for a saved brief.
+- `keram-state init --workflow <mode> --slug <slug> --depth <depth> --source <…>` after G1 confirms the slug. Sources: `jira:<KEY>=<updated>` for issues. A brief is saved to the run folder after init and registered with `keram-state source <run> text:<path>`.
 - `work.md` in the run folder holds the human record. Add these sections as phases need them: `## Input` (verbatim brief), `## Research summary`, `## Checklist`, `## Epic context`, `## Split proposal`, `## Publish log`. Research and review files go to `research/` and `review/` in the run folder.
 - Decisions (D-n) are settled. A resumed run doesn't ask them again; a changed decision is a new D-n naming the old one.
 - Acceptance criteria that coverage depends on go into the state: epic ACs with `keram-state ac <run> add AC-n --level parent`, story ACs with `--level child --parent AC-n`, cross-story verification with `--covered-by`.

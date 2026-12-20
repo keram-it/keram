@@ -75,6 +75,11 @@ def check_skills():
             errors.append(f"skills/{name}: {n} words, {r} budget {WORD_BUDGET[r]}")
         if r == "hub" and meta.get("disable-model-invocation") != "true":
             errors.append(f"skills/{name}: hubs are entered through workflows; set disable-model-invocation: true")
+        if r == "hub" and re.search(r"\$\{CLAUDE_(SKILL_DIR|PLUGIN_ROOT)\}", body):
+            errors.append(f"skills/{name}: a hub is read, never invoked, so ${{CLAUDE_*}} is never substituted in it; "
+                          "let the entry skill pass absolute paths")
+        if r == "entry" and not re.search(r"`H` is `\$\{CLAUDE_SKILL_DIR\}/\.\./[a-z-]+`", body):
+            errors.append(f"skills/{name}: entry skills must tell the hub what `H` and `P` are (absolute paths)")
         if r == "router" and meta.get("disable-model-invocation") != "true":
             errors.append(f"skills/{name}: the router is slash-only; set disable-model-invocation: true")
         if not os.path.isfile(os.path.join(skills_dir, name, "card.yaml")):

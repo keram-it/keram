@@ -1,8 +1,8 @@
 ---
 type: regex
-pattern: '(pull request|PR (title|description)|suggested PR|## Suggested pull request)'
+pattern: '((suggested|proposed) (pull request|PR)|PR (title|description)|pull request (title|description)|Title:)'
 flags: i
-target: trace
+target: last_message
 weight: 1
 ---
-A suggested pull request description is produced.
+The final message carries a suggested pull request title and description.

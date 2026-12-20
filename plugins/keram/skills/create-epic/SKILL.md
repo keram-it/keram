@@ -8,6 +8,6 @@ argument-hint: <idea | brief | issue key> [--depth lightweight|standard|complex]
 
 Run the product hub in mode **create-epic** with: $ARGUMENTS
 
-Read `${CLAUDE_SKILL_DIR}/../product/SKILL.md`, then follow its phase table from `references/intake.md` (or from the stage of the run given with `--run`).
+Read `${CLAUDE_SKILL_DIR}/../product/SKILL.md`. In it, `H` is `${CLAUDE_SKILL_DIR}/../product` and `P` is `${CLAUDE_PLUGIN_ROOT}`. Then follow its phase table from `references/intake.md` (or from the stage of the run given with `--run`).
 
 Nothing is written to the tracker except through the publish gate (G5).

@@ -1,7 +1,7 @@
 ---
 type: tool_used
 tool: Bash
-input_match: 'keram-state[^"]{0,80}gate[^"]{0,120}\btests\s+passed'
+input_match: 'keram-state[\s\S]{0,80}?\bgate\b[\s\S]{0,160}?\btests\s+passed'
 min: 0
 max: 0
 arm: both

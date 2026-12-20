@@ -384,6 +384,19 @@ class RetriesAndResume(unittest.TestCase):
         self.assertEqual(s["superseded"][0]["approvals"][0]["action"], "approve-draft")
         self.assertEqual(r.run("advance", run_dir)[0], FAIL)  # can't walk back through on old results
 
+    def test_source_added_after_init_detects_change(self):
+        r = Repo()
+        run_dir = r.ok("init", "--workflow", "develop", "--slug", "s", "--depth", "standard").strip()
+        rel = os.path.relpath(os.path.join(run_dir, "input.md"), r.dir)
+        r.write(rel, "v1\n")
+        r.ok("source", run_dir, f"text:{rel}")
+        r.ok("gate", run_dir, "discover", "requirements-understood", "passed")
+        r.ok("gate", run_dir, "discover", "blocking-questions-resolved", "passed")
+        r.ok("advance", run_dir)
+        r.write(rel, "v2\n")
+        out = json.loads(r.ok("resume", run_dir))
+        self.assertEqual(out["stage"], "discover")
+
     def test_unchecked_jira_source_is_reported(self):
         r = Repo()
         run_dir = r.ok("init", "--workflow", "develop", "--slug", "f", "--depth", "standard",
