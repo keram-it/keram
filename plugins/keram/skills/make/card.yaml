@@ -1,0 +1,24 @@
+name: make
+version: 0.1.0
+status: experimental
+role: router
+purpose: >-
+  Single entry point (/keram:make <request>). Identifies intent, picks one of the seven
+  workflows, extracts handles, offers to resume a matching run, proposes a depth, and hands
+  over. Holds no workflow logic.
+inputs:
+  - free-text request, optionally with issue keys, PR numbers, pasted requirements, --depth
+outputs:
+  - "one routing line: Route: <workflow|none> · depth: <depth> · <reason>"
+  - Skill call to keram:<workflow> with the request, --depth and --run
+verification:
+  - evals/route-* (claude plugin eval, --ablation none; there is no router without the plugin)
+limitations:
+  - Not model-invocable (disable-model-invocation); natural-language requests without
+    /keram:make reach workflows through their own descriptions instead.
+  - Depth is judged from the request text only; workflows may raise it after discovery.
+  - Until a workflow is built, the router reports it as not built and stops.
+sources:
+  - "ADR-0012 (component roles), policies/depth.md"
+  - "Maister work (classification idea only), no text copied"
+metrics: {}
