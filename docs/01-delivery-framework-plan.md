@@ -1,6 +1,6 @@
 # Keram as a delivery framework: discovery, architecture and migration plan
 
-Status: approved 2026-12-20 (all §7 recommendations) · Phases 0–4 done, see §9–13 · ADR-0012…0015.
+Status: approved 2026-12-20 (all §7 recommendations) · Phases 0–4 done and Phase 5 prepared, see §9–14 · ADR-0012…0015.
 Supersedes, once approved: the catalog in `00-audit-and-architecture.md` §3. Everything else in that doc and in ADR-0001…0011 stays in force unless listed in §7.
 
 ---
@@ -486,3 +486,14 @@ That matches the original audit's finding that the model already knows a lot. My
 - the apollo pilot;
 - the always-on budget, which is nearly full;
 - the value of lightweight `develop` and `refine-epic` on small tasks.
+
+## 14. Phase 5 (2026-12-20): budget, complex depth, pilot prep
+
+| Item | Result |
+|---|---|
+| Always-on budget | Seven workflow descriptions trimmed: ~1,930 → ~1,670 tokens |
+| Trigger suite (new, 11 natural prompts × 3) | 33/33. Every workflow fires from a natural request; none fires for non-delivery questions. $3.18 |
+| `develop-complex-plan` (`/keram:develop`, complex, 3 runs) | 1.00: options, `plan.md`, and a stop for plan approval in every run; no source edits; plan approval never self-recorded. One grader widened after run 1 described an atomic migration without the word "backup" |
+| Apollo dry run (`refine-epic`, real epic, offline clone) | Followed apollo's rules; found 4 real issues, one across epics; changed nothing. See `docs/pilot-apollo.md` |
+
+**Not done, waiting for the user:** installing Keram in the real apollo checkout (local scope), adding `.agents/config.yml` there, and running the two-week pilot. The guide is `docs/pilot-apollo.md`.
