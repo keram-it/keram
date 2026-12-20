@@ -1,6 +1,6 @@
 ---
 name: develop
-description: Implement a feature, fix a bug or refactor code end to end, from a Jira issue, pasted requirements or a plain description. Discovers the codebase and acceptance criteria, plans when the change warrants it, implements with tests, runs independent review with a bounded repair loop, functionally verifies each acceptance criterion with recorded evidence, and reports with a suggested PR description and QA handoff. Use when asked to implement, build, fix or refactor something in this codebase.
+description: Implement a feature, fix a bug or refactor code end to end from a Jira issue, pasted requirements or a description: acceptance criteria, tests, independent review, functional verification with evidence, and a PR description. Use when asked to implement, build, fix or refactor something in this codebase.
 argument-hint: <issue key | requirements | description> [--depth lightweight|standard|complex] [--run <id>]
 ---
 

@@ -1,6 +1,6 @@
 ---
 name: address-pr-feedback
-description: Work through unresolved pull request review comments. Analyses each comment in its code context, decides ACCEPT, PARTIAL, DISCUSS, REJECT or ALREADY_RESOLVED with reasons (never implementing suggestions blindly), escalates conflicts and scope or architecture changes, applies and tests accepted changes, verifies, and drafts a reply per thread for approval before anything is posted. Use when asked to address, handle or respond to review comments or PR feedback.
+description: Work through unresolved pull request review comments: decide accept, partial, discuss, reject or already resolved for each, apply and test the accepted changes, and draft replies for approval before anything is posted. Use when asked to address or respond to PR review comments.
 argument-hint: <PR number | URL | exported comments file> [--depth …] [--run <id>]
 ---
 

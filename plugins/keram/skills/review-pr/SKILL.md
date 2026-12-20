@@ -1,6 +1,6 @@
 ---
 name: review-pr
-description: Review an existing GitHub pull request without changing it. Checks the diff against its linked requirements and reviews correctness, quality, security, tests and conventions with independent reviewers, then reports a verdict with prioritised, validated findings. Posts nothing unless asked. Use when asked to review a pull request, a PR number or a PR URL.
+description: Review an existing GitHub pull request without changing it: requirements, correctness, security, tests and conventions, with a verdict and validated findings. Posts nothing unless asked. Use when asked to review a pull request, PR number or URL.
 argument-hint: <PR number | URL> [--depth …] [--run <id>]
 ---
 

@@ -1,6 +1,6 @@
 ---
 name: refine-epic
-description: Critically review an existing epic and its stories. Validates business value, clarity, scope, completeness, feasibility, testability, edge cases, NFRs, dependencies and risks, maps every epic acceptance criterion to the stories that deliver it (met, covered, partial, gap), and flags duplicated or out-of-scope work. Produces findings and proposed changes; changes nothing without approval. Use when asked to refine, review, audit or check an epic, or whether its stories cover it.
+description: Critically review an existing epic and its stories: quality, scope, risks, and whether the stories cover every epic acceptance criterion (gaps, duplicates, scope creep). Proposes changes; changes nothing without approval. Use when asked to refine, review or audit an epic or check its stories cover it.
 argument-hint: <epic key | local epic slug> [--depth …] [--run <id>]
 ---
 

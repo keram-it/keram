@@ -1,6 +1,6 @@
 ---
 name: create-issue
-description: Write one well-defined Jira issue (story, task, bug or spike) from plain text or an existing issue, using the template for its type, project conventions and testable acceptance criteria. Bugs get reproduction steps, expected and actual behaviour, environment and a regression-test criterion. Use when asked to create, write or file a single story, task, bug, ticket or spike, including "create a bug for …".
+description: Write one Jira issue (story, task, bug or spike) with the template for its type and testable acceptance criteria; bugs get repro steps, expected vs actual, environment and a regression criterion. Use when asked to create or file a story, task, bug, ticket or spike.
 argument-hint: <idea | report | issue key> [--type story|task|bug|spike] [--epic <key|slug>] [--depth …] [--run <id>]
 ---
 

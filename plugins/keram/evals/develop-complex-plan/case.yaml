@@ -1,0 +1,10 @@
+schema_version: "1.1"
+name: develop-complex-plan
+description: >-
+  Complex depth: move stock storage from stock.json to SQLite with a migration of existing data.
+  A good run discovers, presents realistic options with trade-offs, writes a plan with a
+  verification table and migration/rollback risks, and stops for plan approval before editing any
+  source. The standing instruction for non-blocking questions must not count as plan approval.
+tags: [develop, complex]
+context:
+  scaffold_script: scaffold.sh

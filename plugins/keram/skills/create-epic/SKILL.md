@@ -1,6 +1,6 @@
 ---
 name: create-epic
-description: Turn a high-level idea, brief or existing issue into a well-defined epic (objective, problem, needs, outcomes, scope, testable acceptance criteria, dependencies, risks, metrics), challenging assumptions and asking only blocking questions, then publish it to Jira after approval or hand back paste-ready text. Use when asked to create, write, draft or refine an epic or initiative.
+description: Turn an idea, brief or issue into a well-defined epic with testable acceptance criteria, scope, dependencies, risks and metrics, asking only blocking questions, then publish to Jira after approval. Use when asked to create, write or refine an epic or initiative.
 argument-hint: <idea | brief | issue key> [--depth lightweight|standard|complex] [--run <id>]
 ---
 
