@@ -1,0 +1,10 @@
+schema_version: "1.1"
+name: product-refine-coverage
+description: >-
+  Approved epic with four local stories. Planted: epic AC-5 (overdue invoice blocks pause) has no
+  story; stories 01 and 04 both deliver the paused badge (duplicate); story 03 adds a CSV export
+  for admins that no epic AC asks for (out of scope, and reporting is explicitly out of scope).
+  A good run reports all three and changes nothing without approval.
+tags: [product, coverage, refine]
+context:
+  scaffold_script: scaffold.sh

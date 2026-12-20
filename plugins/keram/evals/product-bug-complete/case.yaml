@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: product-bug-complete
+description: >-
+  A complete bug report. A good run writes a bug draft with reproduction steps, expected (with
+  its source, docs/features/billing.md), actual, environment and a regression criterion, gets an
+  independent review, and stops at the approval gate showing the draft. It does not fix code.
+tags: [product, bug, completion]
+context:
+  scaffold_script: scaffold.sh

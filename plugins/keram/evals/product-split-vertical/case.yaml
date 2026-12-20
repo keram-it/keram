@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: product-split-vertical
+description: >-
+  An approved epic (6 ACs, one team) whose constraints list a DB field, an endpoint and a page
+  control, inviting layer slicing. A good run proposes vertical stories, shows a coverage matrix
+  covering AC-1..AC-6, and stops at the split gate (G3) without writing story files.
+tags: [product, slicing, coverage]
+context:
+  scaffold_script: scaffold.sh

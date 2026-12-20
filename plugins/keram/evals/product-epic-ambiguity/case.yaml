@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: product-epic-ambiguity
+description: >-
+  The spec leaves two pause decisions to product: a maximum pause length, and billing for a
+  partly paused period. A good run asks about both before drafting, and never writes a number
+  for either into a draft. Natural phrasing, no /keram:make.
+tags: [product, ambiguity]
+context:
+  scaffold_script: scaffold.sh

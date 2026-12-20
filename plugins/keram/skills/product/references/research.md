@@ -42,7 +42,7 @@ When the subject or its parent has a key and the MCP is available:
 - **Comments often matter more than the description,** because that's where scope changed. Flag conflicts between them; don't pick one quietly.
 - Refer to people by role (reporter, assignee, commenter).
 - Snapshot to `research/<KEY>.md`: fields, description, comments oldest first, conflicts, links. The reviewer has no MCP access and relies on this file.
-- **refine-epic and split-epic:** also read the epic's children (`parent = <KEY>`): key, type, status, updated, description, acceptance criteria, links. Read every description in full. For done children, open the evidence they link (PRs, pages) when an AC depends on it.
+- **refine-epic and split-epic:** also read the epic's stories: local drafts in the epic's story folder, and its children in the tracker (`parent = <KEY>`): key, type, status, updated, description, acceptance criteria, links. Read every description in full. For done children, open the evidence they link (PRs, pages) when an AC depends on it.
 - **Duplicate search** (create modes): one read-only search in the project for the subject's key terms. List plausible matches in `research/duplicates.md`. A match becomes a question ("extend the existing issue, or create a new one?"), never a silent merge.
 
 ## 4. Designs
