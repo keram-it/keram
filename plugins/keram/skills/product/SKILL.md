@@ -80,6 +80,7 @@ product:
 - **Draft frontmatter:** `title`, `type`, `status` (`draft` → `approved` → `published`), `tracker_key`, `epic`, `epic_key`, `updated`. A content edit to an `approved` or `published` draft sets it back to `draft`. Writing back keys and statuses doesn't count as a content edit.
 
 ## Run state
+- **The run folder is the audit trail and the memory** (ADR-0015). It's committed with the work, so record decisions, questions, review outcomes and evidence there as you go; later runs find them with `keram-state recall`.
 
 - `keram-state init --workflow <mode> --slug <slug> --depth <depth> --source <…>` after G1 confirms the slug. Sources: `jira:<KEY>=<updated>` for issues. A brief is saved to the run folder after init and registered with `keram-state source <run> text:<path>`.
 - `work.md` in the run folder holds the human record. Add these sections as phases need them: `## Input` (verbatim brief), `## Research summary`, `## Checklist`, `## Epic context`, `## Split proposal`, `## Publish log`. Research and review files go to `research/` and `review/` in the run folder.

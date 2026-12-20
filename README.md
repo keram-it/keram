@@ -33,9 +33,18 @@ This also installs `keram-ecc-agents`: two agents from [Everything Claude Code](
 | Engineering principles, added at session start | `plugins/keram/core/AGENTS.md` | `KERAM_CONSTITUTION=off` |
 | Command guard for the main agent and all subagents | `plugins/keram/hooks/guard.py`, rules in `policy.json` | `KERAM_GUARD=off`, or per rule: `KERAM_GUARD_OFF_RULES=git-discard-changes,...` |
 
+### The `.agents/` folder: audit trail and memory
+
+Every workflow run leaves a folder in `.agents/tasks/<type>/<date-slug>/`, meant to be committed with the work:
+- `state.json`: which gates passed, and the evidence for each (command, exit code, file)
+- `work.md`: the input, decisions (D-n, with who decided), open questions, review log
+- plan, summary, research notes, review reports, verification evidence and drafted PR replies, when the depth calls for them
+
+Later runs search it (`keram-state recall <terms>`), so a decision made once isn't asked again, and a conflict with it is raised instead of silently overridden. `.agents/docs/` holds project docs and standards, and `.agents/product/` holds backlog drafts. In a repo that already has `.maister/docs/`, Keram uses `.maister/` instead (ADR-0009). Decision: [ADR-0015](docs/decisions/0015-agents-folder-audit-and-memory.md).
+
 ### Product workflows
 
-Idea → epic → stories, with gates where you decide: the subject and depth (G1), open blocking questions (G2), the split proposal (G3), approval of the full text (G4), and publishing (G5). Nothing reaches Jira outside G5; without a Jira MCP you get paste-ready payloads. Runs are resumable across sessions (`.agents/tasks/`, gitignored).
+Idea → epic → stories, with gates where you decide: the subject and depth (G1), open blocking questions (G2), the split proposal (G3), approval of the full text (G4), and publishing (G5). Nothing reaches Jira outside G5; without a Jira MCP you get paste-ready payloads. Runs are resumable across sessions and kept in `.agents/tasks/` (see above).
 
 Out of the box they use Keram's generic rules and templates. To use your team's own, add `.agents/config.yml`:
 

@@ -73,6 +73,28 @@ CASES = [
     # --- disks
     ("dd if=/dev/zero of=/dev/disk2", "deny"),
     ("diskutil eraseDisk APFS X disk2", "deny"),
+    # --- outward GitHub writes need the user's confirmation
+    ("gh pr comment 42 --body 'done'", "ask"),
+    ("gh pr review 42 --approve", "ask"),
+    ("gh pr merge 42 --squash", "ask"),
+    ("gh pr create --fill", "ask"),
+    ("gh issue comment 7 -b 'fixed'", "ask"),
+    ("gh issue close 7", "ask"),
+    ("gh api repos/o/r/pulls/42/comments -f body=x -F in_reply_to=1", "ask"),
+    ("gh api -X PATCH repos/o/r/pulls/comments/9 -f body=y", "ask"),
+    ("gh api --method=DELETE repos/o/r/issues/comments/9", "ask"),
+    ("gh api graphql -f query='mutation { resolveReviewThread(input:{threadId:\"T\"}) { thread { id } } }'", "ask"),
+    ("cd repo && gh pr comment 1 -b hi", "ask"),
+    ("gh release create v1.0", "ask"),
+    # --- GitHub reads stay allowed
+    ("gh pr view 42 --json title,body", None),
+    ("gh pr diff 42", None),
+    ("gh pr checks 42", None),
+    ("gh api repos/o/r/pulls/42/comments", None),
+    ("gh api -X GET repos/o/r/pulls/42/reviews -f per_page=100", None),
+    ("gh api graphql -f query='query { repository(owner:\"o\",name:\"r\") { pullRequest(number:1) { reviewThreads(first:50) { nodes { isResolved } } } } }'", None),
+    ("gh issue view 7", None),
+    ("gh pr list --state open", None),
     # --- everyday commands that must pass (false-positive guard)
     ("git stash", None),
     ("git stash list", None),

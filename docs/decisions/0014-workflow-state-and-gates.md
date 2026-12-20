@@ -16,7 +16,7 @@ Workflows span sessions and must be resumable and inspectable. Neither "the mode
 - `work.md`: human-readable. It holds decisions (D-n), open questions (Q-n), the review log and the PR comment ledger.
 - Other artifacts only when the depth needs them.
 
-**Git.** Run folders aren't committed. On first use, if `<root>/tasks/` isn't ignored, the workflow proposes the `.gitignore` line; it doesn't add it silently. Approved product drafts go to a committed path from project config.
+**Git.** Superseded by ADR-0015: run folders are committed as the audit trail and memory; `init` warns if they're ignored. Approved product drafts go to a committed path from project config.
 
 **Status vocabulary.**
 - `passed`

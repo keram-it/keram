@@ -18,6 +18,7 @@ STATUSES = ("passed", "failed", "not_applicable", "not_executed", "blocked", "ne
 NEEDS_REASON = ("not_applicable", "not_executed", "blocked", "failed")
 DEPTHS = ("lightweight", "standard", "complex")
 RUN_STATUSES = ("active", "paused", "done", "stopped")
+DECISIONS = ("ACCEPT", "PARTIAL", "DISCUSS", "REJECT", "ALREADY_RESOLVED")
 PASS, FAIL, HUMAN = 0, 1, 2
 MAX_HASH_BYTES = 5 * 1024 * 1024
 _RANK = {PASS: 0, HUMAN: 1, FAIL: 2}
@@ -260,6 +261,8 @@ def eval_gate(state, stage_id, gdef, env):
 
     if kind == "coverage":
         return eval_coverage(state, key, rec)
+    if kind == "ledger":
+        return eval_ledger(state, key, rec, gdef.get("require", ["decision"]))
     if kind == "ac":
         return eval_ac(state, key, rec, env)
 
@@ -321,6 +324,43 @@ def eval_ac(state, key, rec, env):
         return PASS, f"{key}: {len(acs)} acceptance criteria verified"
     suffix = "; the user must accept the gaps (approve ac-gaps)" if worst == HUMAN else ""
     return worst, f"{key}: " + "; ".join(notes) + suffix
+
+
+def eval_ledger(state, key, rec, require):
+    """Every review thread has a decision with a reason (and, when required, a drafted reply).
+    ACCEPT and PARTIAL name the change; escalated items need the user's approval."""
+    if rec and rec["status"] == "not_applicable":
+        if not rec.get("reason"):
+            return FAIL, f"{key}: not_applicable needs a reason"
+        return PASS, f"{key}: not applicable ({rec['reason']})"
+    items = state.get("items", [])
+    if not items:
+        return FAIL, f"{key}: no review threads recorded"
+    worst, notes = PASS, []
+    for it in items:
+        d = it.get("decision")
+        if d not in DECISIONS:
+            worst = FAIL
+            notes.append(f"{it['id']} has no decision")
+            continue
+        if not it.get("reason"):
+            worst = FAIL
+            notes.append(f"{it['id']} {d} without a reason")
+        if d in ("ACCEPT", "PARTIAL") and not it.get("change"):
+            worst = FAIL
+            notes.append(f"{it['id']} {d} without the change it made (--change)")
+        if "reply" in require and not it.get("reply"):
+            worst = FAIL
+            notes.append(f"{it['id']} has no drafted reply")
+        if it.get("escalate") and not has_approval(state, f"item:{it['id']}"):
+            worst = worse(worst, HUMAN)
+            notes.append(f"{it['id']} escalated ({it['escalate']}); needs the user's decision")
+    if worst == PASS:
+        counts = {}
+        for it in items:
+            counts[it["decision"]] = counts.get(it["decision"], 0) + 1
+        return PASS, f"{key}: {len(items)} threads: " + ", ".join(f"{k} {v}" for k, v in sorted(counts.items()))
+    return worst, f"{key}: " + "; ".join(notes)
 
 
 def eval_coverage(state, key, rec):
@@ -411,9 +451,46 @@ def cmd_init(args, ctx):
         f.write(WORK_MD.format(run_id=run_id, workflow=args.workflow, depth=args.depth))
     ignored = git(ctx["cwd"], "check-ignore", "-q", run_dir) is not None
     print(run_dir)
-    if not ignored and git(ctx["cwd"], "rev-parse", "--git-dir") is not None:
-        print(f"note: {os.path.relpath(os.path.join(ctx['root'], 'tasks'), ctx['cwd'])}/ is not gitignored; "
-              "propose adding it to the user", file=sys.stderr)
+    if ignored:
+        print(f"note: {os.path.relpath(os.path.join(ctx['root'], 'tasks'), ctx['cwd'])}/ is gitignored here, so this "
+              "run's decisions and evidence won't be kept as an audit trail; tell the user (ADR-0015)", file=sys.stderr)
+
+
+RECALL_SECTIONS = ("## Decisions", "## Open questions", "## Epic context", "## Review log")
+
+
+def recall_rows(run_dir):
+    """Yield (source, line) for table rows and bullets in the remembered sections of a run."""
+    work = os.path.join(run_dir, "work.md")
+    if os.path.isfile(work):
+        section = None
+        for line in open(work, encoding="utf-8", errors="replace"):
+            if line.startswith("## "):
+                section = line.strip() if line.strip() in RECALL_SECTIONS else None
+                continue
+            text = line.strip()
+            if section and text and not re.match(r"^\|?\s*[-:| ]+\|?$", text) and not text.startswith("| ID ") \
+                    and not text.startswith("| D-n ") and not text.startswith("| Q-n ") and not text.startswith("| Round "):
+                yield section[3:], text
+    summary = os.path.join(run_dir, "summary.md")
+    if os.path.isfile(summary):
+        for line in open(summary, encoding="utf-8", errors="replace"):
+            if line.strip() and not line.startswith("#"):
+                yield "Summary", line.strip()
+
+
+def cmd_recall(args, ctx):
+    terms = [t.lower() for t in args.terms]
+    out = []
+    for d in all_runs(ctx["root"]):
+        s = load(d)
+        for section, text in recall_rows(d):
+            if args.section and section.lower() != args.section.lower():
+                continue
+            if all(t in text.lower() for t in terms):
+                out.append({"run": s["run_id"], "workflow": s["workflow"], "status": s["status"],
+                            "section": section, "text": text[:400]})
+    print(json.dumps(out[-args.limit:], indent=2))
 
 
 def cmd_find(args, ctx):
@@ -446,6 +523,9 @@ def cmd_show(args, ctx):
                 print(f"    [{['ok', 'FAIL', 'USER'][code]}] {msg}")
     for a in s.get("acceptance_criteria", []):
         print(f"  {a['id']:<8} {a.get('level', 'own'):<6} {a.get('status', '-'):<13} {a.get('parent') or a.get('covered_by') or ''} {a.get('reason') or ''}")
+    for it in s.get("items", []):
+        flags = (" escalated" if it.get("escalate") else "") + (" reply" if it.get("reply") else "")
+        print(f"  {it['id']:<6} {it.get('decision', '-'):<17} {it.get('text') or ''}{flags}")
 
 
 def evidence_from(args, ctx):
@@ -506,6 +586,32 @@ def cmd_ac(args, ctx):
         a.setdefault("evidence", []).append(ev)
     save(d, s)
     print(f"{a['id']}: {a.get('status', 'recorded')}")
+
+
+def cmd_item(args, ctx):
+    d = run_dir_of(ctx, args.run)
+    s = load(d)
+    items = s.setdefault("items", [])
+    it = next((x for x in items if x["id"] == args.id), None)
+    if args.action == "add":
+        if it:
+            die(f"{args.id} already exists")
+        it = {"id": args.id, "ref": args.ref, "text": args.text}
+        items.append(it)
+    elif it is None:
+        die(f"no item {args.id}")
+    if args.decision:
+        it["decision"] = args.decision
+    for field in ("reason", "change", "escalate", "text", "ref"):
+        if getattr(args, field):
+            it[field] = getattr(args, field)
+    if args.reply_file:
+        path = os.path.join(ctx["cwd"], args.reply_file)
+        if not os.path.isfile(path):
+            die(f"reply file not found: {args.reply_file}")
+        it["reply"] = args.reply_file
+    save(d, s)
+    print(f"{it['id']}: {it.get('decision', 'recorded')}")
 
 
 def cmd_source(args, ctx):
@@ -670,6 +776,11 @@ def main(argv=None):
     q.add_argument("handle", nargs="?")
     q.add_argument("--all", action="store_true", help="include done and stopped runs")
 
+    q = sub.add_parser("recall", help="search decisions, open questions, epic context, review logs and summaries of all runs")
+    q.add_argument("terms", nargs="+", help="every term must appear (case-insensitive)")
+    q.add_argument("--section", help="Decisions | Open questions | Epic context | Review log | Summary")
+    q.add_argument("--limit", type=int, default=40)
+
     q = sub.add_parser("show", help="human-readable run status")
     q.add_argument("run")
 
@@ -692,6 +803,14 @@ def main(argv=None):
     q.add_argument("--ref", help="where the criterion is defined (issue key, file)")
     q.add_argument("--status", choices=("passed", "failed", "not_executed", "blocked", "not_applicable"))
     evidence_args(q)
+
+    q = sub.add_parser("item", help="add or update a review thread in the PR feedback ledger")
+    q.add_argument("run"); q.add_argument("action", choices=("add", "set")); q.add_argument("id")
+    q.add_argument("--ref", help="thread id or URL"); q.add_argument("--text", help="short summary of the comment")
+    q.add_argument("--decision", choices=DECISIONS)
+    q.add_argument("--reason"); q.add_argument("--change", help="file:line or commit that addresses it")
+    q.add_argument("--escalate", help="why the user must decide (conflict, requirement or architecture change)")
+    q.add_argument("--reply-file", dest="reply_file", help="path to the drafted reply")
 
     q = sub.add_parser("source", help="record (or update) a requirement source after init, e.g. text:<run folder>/input.md")
     q.add_argument("run"); q.add_argument("spec")

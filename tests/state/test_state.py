@@ -82,25 +82,25 @@ class RootResolution(unittest.TestCase):
 
 
 class InitAndFind(unittest.TestCase):
-    def test_init_layout_and_gitignore_note(self):
+    def test_init_layout(self):
         r = Repo()
         code, out, err = r.run("init", "--workflow", "develop", "--slug", "login-fix", "--depth", "lightweight",
                                "--date", "2026-12-20")
         self.assertEqual(code, 0)
-        # stdout is exactly the run dir, so `run=$(keram-state init ...)` works; the note goes to stderr
+        # stdout is exactly the run dir, so `run=$(keram-state init ...)` works
         run_dir = out.strip()
         self.assertEqual(run_dir, os.path.join(r.dir, ".agents", "tasks", "development", "2026-12-20-login-fix"))
-        self.assertIn("not gitignored", err)
+        self.assertEqual(err, "")  # run folders are meant to be committed (ADR-0015): nothing to warn about
         s = r.state(run_dir)
         self.assertEqual(s["stage"], "discover")
         self.assertTrue(os.path.isfile(os.path.join(run_dir, "work.md")))
 
-    def test_no_note_when_ignored(self):
+    def test_warns_when_runs_are_ignored(self):
         r = Repo()
         r.write(".gitignore", ".agents/tasks/\n")
         code, _, err = r.run("init", "--workflow", "develop", "--slug", "x", "--depth", "standard")
         self.assertEqual(code, 0)
-        self.assertNotIn("not gitignored", err)
+        self.assertIn("won't be kept as an audit trail", err)
 
     def test_init_refuses_duplicate_and_bad_input(self):
         r = Repo()
@@ -143,6 +143,36 @@ class InitAndFind(unittest.TestCase):
                        "--source", "url:https://x/doc?id=5=etag1").strip()
         src = r.state(run_dir)["sources"][0]
         self.assertEqual((src["ref"], src["fingerprint"]), ("https://x/doc?id=5", "etag1"))
+
+
+class Recall(unittest.TestCase):
+    def test_recall_across_runs_and_sections(self):
+        r = Repo()
+        a = r.ok("init", "--workflow", "create-epic", "--slug", "pause", "--depth", "standard", "--date", "2026-12-01").strip()
+        b = r.ok("init", "--workflow", "develop", "--slug", "refunds", "--depth", "standard", "--date", "2026-12-10").strip()
+        with open(os.path.join(a, "work.md")) as f:
+            text = f.read()
+        text = text.replace("|---|---|---|---|\n", "|---|---|---|---|\n| D-1 | Partly paused periods are charged in full | no proration | user, 2026-12-01 |\n", 1)
+        with open(os.path.join(a, "work.md"), "w") as f:
+            f.write(text)
+        with open(os.path.join(b, "work.md")) as f:
+            text = f.read()
+        text = text.replace("## Open questions", "## Open questions\n\n| Q-1 | NON-BLOCKING | Refund proration for annual plans? | AC-3 | open |")
+        with open(os.path.join(b, "work.md"), "w") as f:
+            f.write(text)
+        with open(os.path.join(b, "summary.md"), "w") as f:
+            f.write("# Refunds\nSupport can refund a charged period; proration is out of scope.\n")
+        hits = json.loads(r.ok("recall", "proration"))
+        self.assertEqual({(h["run"], h["section"]) for h in hits},
+                         {("2026-12-01-pause", "Decisions"), ("2026-12-10-refunds", "Open questions"), ("2026-12-10-refunds", "Summary")})
+        only = json.loads(r.ok("recall", "proration", "--section", "Decisions"))
+        self.assertEqual([h["run"] for h in only], ["2026-12-01-pause"])
+        self.assertEqual(json.loads(r.ok("recall", "paused", "refund")), [])  # every term must match one row
+
+    def test_recall_skips_table_headers(self):
+        r = Repo()
+        r.ok("init", "--workflow", "develop", "--slug", "x", "--depth", "standard")
+        self.assertEqual(json.loads(r.ok("recall", "Decision")), [])
 
 
 class Gates(unittest.TestCase):
@@ -299,6 +329,51 @@ class Coverage(unittest.TestCase):
         code, rep = r.check(run_dir, "approve")
         self.assertEqual(code, FAIL)
         self.assertIn("without a user approval", " ".join(rep["gates"]))
+
+
+class Ledger(unittest.TestCase):
+    def setUp(self):
+        self.r = Repo()
+        self.run = self.r.ok("init", "--workflow", "address-pr-feedback", "--slug", "pr-42", "--depth", "standard").strip()
+
+    def test_no_threads_fails(self):
+        code, rep = self.r.check(self.run, "decide")
+        self.assertEqual(code, FAIL)
+        self.assertIn("no review threads", " ".join(rep["gates"]))
+
+    def test_decisions_need_reason_and_change(self):
+        self.r.ok("item", self.run, "add", "T-1", "--ref", "PRRT_1", "--text", "null check")
+        self.r.ok("item", self.run, "add", "T-2", "--ref", "PRRT_2", "--text", "rename")
+        self.r.ok("item", self.run, "set", "T-1", "--decision", "ACCEPT", "--reason", "real NPE")
+        self.r.ok("item", self.run, "set", "T-2", "--decision", "REJECT")
+        code, rep = self.r.check(self.run, "decide")
+        text = " ".join(rep["gates"])
+        self.assertEqual(code, FAIL)
+        self.assertIn("T-1 ACCEPT without the change", text)
+        self.assertIn("T-2 REJECT without a reason", text)
+        self.r.ok("item", self.run, "set", "T-1", "--change", "src/a.py:12")
+        self.r.ok("item", self.run, "set", "T-2", "--reason", "name matches the domain term")
+        self.assertEqual(self.r.check(self.run, "decide")[0], PASS)
+
+    def test_escalation_needs_user(self):
+        self.r.ok("item", self.run, "add", "T-1", "--decision", "DISCUSS", "--reason", "changes the API contract",
+                  "--escalate", "architecture change")
+        self.assertEqual(self.r.check(self.run, "decide")[0], HUMAN)
+        self.r.ok("approve", self.run, "item:T-1")
+        self.assertEqual(self.r.check(self.run, "decide")[0], PASS)
+
+    def test_replies_required_at_reply_stage(self):
+        self.r.ok("item", self.run, "add", "T-1", "--decision", "ALREADY_RESOLVED", "--reason", "fixed in abc123")
+        code, rep = self.r.check(self.run, "reply")
+        self.assertIn("T-1 has no drafted reply", " ".join(rep["gates"]))
+        rel = os.path.relpath(os.path.join(self.run, "replies", "T-1.md"), self.r.dir)
+        self.r.write(rel, "Fixed in abc123.\n")
+        self.r.ok("item", self.run, "set", "T-1", "--reply-file", rel)
+        self.assertEqual(self.r.check(self.run, "reply")[0], PASS)
+
+    def test_bad_decision_rejected(self):
+        self.r.ok("item", self.run, "add", "T-1")
+        self.assertNotEqual(self.r.run("item", self.run, "set", "T-1", "--decision", "MAYBE")[0], 0)
 
 
 class RetriesAndResume(unittest.TestCase):

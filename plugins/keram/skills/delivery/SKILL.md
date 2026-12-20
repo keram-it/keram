@@ -1,6 +1,6 @@
 ---
 name: delivery
-description: Hub of Keram's delivery workflows behind develop (and, later, review-pr and address-pr-feedback). Defines stages, gates, depth, run state, the review and repair loop, verification and guardrails. Entered only through those workflows.
+description: Hub of Keram's delivery workflows behind develop, review-pr and address-pr-feedback. Defines stages, gates, depth, run state, the review and repair loop, verification and guardrails. Entered only through those workflows.
 disable-model-invocation: true
 ---
 
@@ -9,6 +9,15 @@ disable-model-invocation: true
 Turns a requested change (an issue key, pasted requirements, or a plain description) into implemented, reviewed and functionally verified code, with a report a reviewer and a tester can act on. It never commits, pushes or writes to the tracker without the user's go-ahead for that action.
 
 `H` means this hub's directory and `P` the plugin root; the entry skill that sent you here gives both as absolute paths. `keram-state` means `python3 "P/scripts/keram-state"`.
+
+## Workflows
+| Workflow | What it does | Stages and references |
+|---|---|---|
+| develop | implement a feature, fix or refactor | §Stages and gates below |
+| review-pr | review an existing pull request without changing it | fetch → review → report: `H/references/pr.md` §review-pr |
+| address-pr-feedback | work through unresolved review comments | fetch → decide → apply → verify → reply → publish: `H/references/pr.md` §address-pr-feedback |
+
+The PR workflows reuse develop's references where the work is the same: reviewers from `H/references/review.md`, changes and checks from `H/references/implement.md`, verification from `H/references/verify.md`. GitHub access: `P/adapters/github.md`.
 
 ## Kinds of change
 Decided in discover, from the request and the code:
@@ -46,7 +55,8 @@ Proposed by the router or in discover, using `P/policies/depth.md`. Discover may
 The never-skipped list in `P/policies/depth.md` applies at every depth.
 
 ## Run state
-- Start every run with `keram-state init --workflow develop --slug <slug> --depth <depth> --source git:<base branch> [--source jira:<KEY>=<updated>]`. Pasted requirements are saved after init and registered with `keram-state source <run> text:<path>`. On a resume (`--run`), use `keram-state resume <run> [--source …]` first and act on what it reports.
+- **The run folder is the audit trail and the memory** (ADR-0015). It's committed with the work, so record decisions, questions, review outcomes and evidence there as you go; later runs find them with `keram-state recall`.
+- Start every run with `keram-state init --workflow <workflow> --slug <slug> --depth <depth> --source git:<base branch> [--source jira:<KEY>=<updated>]`. Pasted requirements are saved after init and registered with `keram-state source <run> text:<path>`. On a resume (`--run`), use `keram-state resume <run> [--source …]` first and act on what it reports.
 - Acceptance criteria live in the state (`keram-state ac … add AC-n`), so verification can be checked per criterion.
 - Retry loops: `repair` (fix and re-check after review findings, limit 2) and `review` (re-review rounds, limit 2). `keram-state retry` exits 2 past the limit: stop and ask the user. Each extra round they allow is `keram-state retry <run> <loop> --grant`.
 

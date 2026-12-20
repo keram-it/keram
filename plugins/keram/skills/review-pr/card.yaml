@@ -1,0 +1,17 @@
+name: review-pr
+version: 0.1.0
+status: experimental
+role: entry
+purpose: Entry point for the delivery hub's review-pr workflow.
+inputs:
+  - see argument-hint in SKILL.md
+outputs:
+  - see skills/delivery/card.yaml and references/pr.md
+verification:
+  - evals/pr-* and evals/route-*
+limitations:
+  - Behaviour lives in skills/delivery; this file only starts it.
+  - GitHub only (gh CLI); other hosts work from pasted or exported comments.
+sources:
+  - "ADR-0012"
+metrics: {}

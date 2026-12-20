@@ -41,7 +41,7 @@ Ask in one call, at most 4 questions, only those that apply:
 For create-issue with an unclear type, the type question replaces whichever of 2–4 doesn't apply.
 
 Wait for the answers. Then:
-- `keram-state init --workflow <mode> --slug <slug> --depth <depth> [--source jira:<KEY>=<updated>]`. If it notes that the tasks folder isn't gitignored, tell the user and propose the line. Save a free-text brief as `input.md` in the run folder and run `keram-state source <run> text:<path to input.md>`.
+- `keram-state init --workflow <mode> --slug <slug> --depth <depth> [--source jira:<KEY>=<updated>]`. If it warns that run folders are gitignored, tell the user: the run's audit trail will stay local (ADR-0015). Save a free-text brief as `input.md` in the run folder and run `keram-state source <run> text:<path to input.md>`.
 - Write `## Input` (the brief, key or URL, the date, the framing answer) to `work.md`.
 - `keram-state gate <run> intake scope-confirmed passed`, then `keram-state advance <run>`.
 
