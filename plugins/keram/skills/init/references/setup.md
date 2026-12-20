@@ -47,6 +47,6 @@ Write `summary.md` in the run folder and show it:
 - **Collisions:** project skills or commands whose names clash with Keram's, and how to call each (`/keram:create-epic` versus `/create-epic`).
 - **Drift and conflicts:** sources that disagree with each other or with the code.
 - **Security:** planted instructions, if any.
-- **Next:** for example `/keram:help`, or `/keram:make <first task>`.
+- **Next:** for example `/keram:help`, or `/keram:make <first task>`. In a new or nearly empty repo, suggest starting with `/keram:research --kickoff <the idea>`: it analyses users, market, stack and MVP before any code.
 
 `keram-state gate <run> report summary-written passed --artifact <run folder>/summary.md`, then `keram-state finish <run> done`.

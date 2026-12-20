@@ -109,6 +109,15 @@
         { "id": "config", "exit": [{ "id": "config-written" }] },
         { "id": "report", "exit": [{ "id": "summary-written" }] }
       ]
+    },
+    "research": {
+      "type": "research",
+      "stages": [
+        { "id": "frame", "exit": [{ "id": "question-confirmed" }] },
+        { "id": "gather", "exit": [{ "id": "sources-recorded" }] },
+        { "id": "analyze", "exit": [{ "id": "findings-validated" }] },
+        { "id": "report", "exit": [{ "id": "report-written" }] }
+      ]
     }
   }
 }

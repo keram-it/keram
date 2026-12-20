@@ -13,7 +13,7 @@ PLUGIN = os.path.join(ROOT, "plugins", "keram")
 
 ROUTER = {"make"}
 HUBS = {"product", "delivery"}
-ENTRIES = {"create-epic", "split-epic", "refine-epic", "create-issue", "develop", "review-pr", "address-pr-feedback", "init"}
+ENTRIES = {"create-epic", "split-epic", "refine-epic", "create-issue", "develop", "review-pr", "address-pr-feedback", "init", "research"}
 COMMANDS = {"help"}
 WORD_BUDGET = {"router": 400, "hub": 1500, "entry": 300, "command": 300, "skill": 1500}
 ALWAYS_ON_BUDGET_TOKENS = 2000

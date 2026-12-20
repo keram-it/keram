@@ -57,7 +57,7 @@ debugging:
   fallback: inline
 
 research:
-  purpose: external docs, library versions, prior art
+  purpose: external docs, library versions, prior art (the engine under keram:research and product research)
   providers: [builtin:deep-research]
   fallback: WebSearch/WebFetch with sources cited
 

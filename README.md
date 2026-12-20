@@ -21,12 +21,13 @@ This also installs `keram-ecc-agents`: two agents from [Everything Claude Code](
 ```
 
 
-Then, in each repo: `/keram:init` once, and `/keram:help` to see what's available.
+Then, in each repo: `/keram:init` once, and `/keram:help` to see what's available. Starting a new project? `/keram:research --kickoff <your idea>` first.
 
 ## What you get
 
 | Piece | Where | Turn off |
 |---|---|---|
+| `/keram:research <question>` or `--kickoff <idea>`: cited research, options and a recommendation; kickoff analyses a new project (users, market, stack, architecture, risks, MVP, first epics) | `plugins/keram/skills/research/` | don't call it |
 | `/keram:init`: set Keram up in a repo (detects .maister, .agents, CLAUDE.md/AGENTS.md, Spec Kit, Agent OS, OpenSpec, BMAD, ADRs, Jira rules…; refreshes docs; writes config; imports decisions) | `plugins/keram/skills/init/` | don't call it |
 | `/keram:help [--detail <name>]`: every command, briefly or in detail (generated from the skills) | `plugins/keram/skills/help/`, `scripts/keram-help` | — |
 | `/keram:make <request>`: routes to a workflow at the right depth | `plugins/keram/skills/make/` | don't call it |

@@ -15,7 +15,7 @@ import sys
 
 PLUGIN = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 GROUPS = [
-    ("Start here", ["make", "help", "init"]),
+    ("Start here", ["make", "help", "init", "research"]),
     ("Product: idea to backlog", ["create-epic", "split-epic", "refine-epic", "create-issue"]),
     ("Delivery: code and pull requests", ["develop", "review-pr", "address-pr-feedback"]),
     ("Project docs and review", ["onboard", "review"]),
@@ -25,6 +25,7 @@ EXAMPLES = {
     "make": "/keram:make Create an epic for social login",
     "help": "/keram:help --detail develop",
     "init": "/keram:init",
+    "research": "/keram:research --kickoff A habit tracker for families with shared goals",
     "create-epic": "/keram:create-epic Let customers pause their subscription",
     "split-epic": "/keram:split-epic PAY-10",
     "refine-epic": "/keram:refine-epic EPIC-123",

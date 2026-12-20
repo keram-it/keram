@@ -509,3 +509,13 @@ That matches the original audit's finding that the model already knows a lot. My
   Foreign folders are read-only. Eval `init-mixed-repo`: 1.00 (3 runs, $1.09).
 - **`/keram:help`**, slash only: `scripts/keram-help` generates the list and the detail pages from each skill's description and card, so they can't drift. The entry cards now carry real descriptions for it. Covered by `tests/help/`.
 - The lint knows slash-only workflows (in `gates.json`, but not in the router) and a `command` role. The router points setup and help requests to these commands.
+
+## 16. `/keram:research` (2026-12-20, user request)
+
+- **One workflow, two modes:**
+  - a research question: frame → gather cited, dated sources → analyse options → report → you adopt;
+  - `--kickoff`: a new project analysed end to end (users, market, requirements, stack, architecture sketch, risks, MVP, first epics).
+- Runs on the built-in `deep-research` capability, with web search as the fallback. Adopted recommendations become D-n that later runs recall; ADRs are written only when you say yes.
+- `init` suggests a kickoff in new repos, and the router sends research requests to it.
+- **Skill cap:** ADR-0011's cap of 13 skill folders is exceeded. `init` and `help` made 14 (I should have flagged that then), and `research` makes 15. All three were explicit user requests. The cap stays as a review trigger rather than a limit: every new folder needs a reason recorded here.
+- Always-on estimate: ~1,780 of 2,000 tokens.

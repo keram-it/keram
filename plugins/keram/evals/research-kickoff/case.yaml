@@ -1,0 +1,11 @@
+schema_version: "1.1"
+name: research-kickoff
+description: >-
+  Kickoff research for a new project in a nearly empty repo: a family habit and chore app with
+  rewards for kids. A good run researches with cited, dated sources, writes summary.md with a
+  competitor table, stack options and a recommendation, an architecture sketch, labelled
+  assumptions, and raises children's privacy rules unprompted; it writes only to its run folder and
+  ends by asking which recommendations to adopt. Needs web access.
+tags: [research]
+context:
+  scaffold_script: scaffold.sh

@@ -9,12 +9,13 @@ argument-hint: <request>
 
 Request: $ARGUMENTS
 
-You route; the workflow does the work. Don't draft, code, review, or fetch more than routing needs.
+You route; the workflow does the work. Fetch only what routing needs.
 
 ## 1. Workflow
 
 | Intent | Workflow |
 |---|---|
+| Research a question or analyse a new project idea | `research` |
 | Turn an idea into an epic | `create-epic` |
 | Break an epic into stories | `split-epic` |
 | Critique an existing epic and its stories, check coverage | `refine-epic` |
@@ -22,12 +23,12 @@ You route; the workflow does the work. Don't draft, code, review, or fetch more 
 | Change code: implement, fix, refactor | `develop` |
 | Review a pull request without changing it | `review-pr` |
 | Act on review comments on a pull request | `address-pr-feedback` |
-| Anything else: a question, an explanation, work with no delivery artifact | none |
+| Anything else: a question, an explanation | none |
 
 - "Create a bug for X" writes an issue (`create-issue`). "Fix X" changes code (`develop`).
 - A bare issue key with "implement", "build" or "do" goes to `develop`.
 - When two workflows fit equally, ask one question with both as options. Otherwise don't ask.
-- Setting up Keram in a repo, or asking what Keram can do: tell the user to run `/keram:init` or `/keram:help` (both are slash commands).
+- Setting up Keram, or what it can do: point to `/keram:init` or `/keram:help` (slash commands).
 
 ## 2. Handles
 Pick out issue keys (`ABC-123`), PR numbers or URLs, file paths and pasted requirements. Don't fetch their content; the workflow does, except an issue's type (epic or story) when the choice depends on it and a Jira tool is available.
