@@ -1,6 +1,7 @@
 ---
 name: review-pr
 description: Review an existing GitHub pull request without changing it: requirements, correctness, security, tests and conventions, with a verdict and validated findings. Posts nothing unless asked. Use when asked to review a pull request, PR number or URL.
+disable-model-invocation: true
 argument-hint: <PR number | URL> [--depth …] [--run <id>]
 ---
 

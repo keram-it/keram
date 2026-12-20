@@ -1,6 +1,7 @@
 ---
 name: address-pr-feedback
 description: Work through unresolved pull request review comments: decide accept, partial, discuss, reject or already resolved for each, apply and test the accepted changes, and draft replies for approval before anything is posted. Use when asked to address or respond to PR review comments.
+disable-model-invocation: true
 argument-hint: <PR number | URL | exported comments file> [--depth …] [--run <id>]
 ---
 

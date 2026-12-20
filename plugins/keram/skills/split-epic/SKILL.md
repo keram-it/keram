@@ -1,6 +1,7 @@
 ---
 name: split-epic
 description: Split an approved epic into vertically sliced INVEST stories with traceable acceptance criteria and a coverage matrix proving every epic criterion is covered. Use when asked to split, break down or decompose an epic into stories.
+disable-model-invocation: true
 argument-hint: <epic key | local epic slug> [--depth …] [--run <id>]
 ---
 

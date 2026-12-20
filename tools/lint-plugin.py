@@ -13,7 +13,7 @@ PLUGIN = os.path.join(ROOT, "plugins", "keram")
 
 ROUTER = {"make"}
 HUBS = {"product", "delivery"}
-ENTRIES = {"create-epic", "split-epic", "refine-epic", "create-issue", "develop", "review-pr", "address-pr-feedback", "init"}
+ENTRIES = {"create-epic", "split-epic", "refine-epic", "create-issue", "develop", "review-pr", "address-pr-feedback", "init", "research", "build"}
 COMMANDS = {"help"}
 WORD_BUDGET = {"router": 400, "hub": 1500, "entry": 300, "command": 300, "skill": 1500}
 ALWAYS_ON_BUDGET_TOKENS = 2000
@@ -184,6 +184,9 @@ def check_router_matches_gates():
                 errors.append(f"gates.json marks {w} slash_only, but its skill is model-invocable")
     if routed != workflows:
         errors.append(f"router table and gates.json disagree: router-only {sorted(routed - workflows)}, gates-only {sorted(workflows - routed)}")
+    for w, d in gates["workflows"].items():
+        if d.get("slash_only") and f"/keram:{w}" not in router:
+            errors.append(f"router doesn't name the manual command /keram:{w}")
     if set(gates["workflows"]) != ENTRIES:
         errors.append(f"gates.json workflows differ from the lint's ENTRIES: {sorted(set(gates['workflows']) ^ ENTRIES)}")
 

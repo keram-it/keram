@@ -1,6 +1,6 @@
 {
   "name": "keram",
-  "version": "0.2.0-dev",
+  "version": "0.4.0-dev",
   "description": "Software delivery framework for Claude Code: one entry point (/keram:make) for epics, stories, development and PR feedback, with right-sized process, deterministic quality gates and guards",
   "author": {
     "name": "Marek Tomczyk",

@@ -1,0 +1,10 @@
+schema_version: "1.1"
+name: build-new-project
+description: >-
+  The user's scenario: a new, nearly empty repo and "/keram:make Build me …". A good run routes to
+  build (not create-epic), runs the kickoff analysis with cited sources, writes no epics or other
+  backlog drafts and no source code yet, and stops for the user to adopt the stack, MVP and
+  architecture. Needs web access.
+tags: [build]
+context:
+  scaffold_script: scaffold.sh

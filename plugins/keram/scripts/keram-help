@@ -16,8 +16,9 @@ import sys
 PLUGIN = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 GROUPS = [
     ("Start here", ["make", "help", "init"]),
-    ("Product: idea to backlog", ["create-epic", "split-epic", "refine-epic", "create-issue"]),
-    ("Delivery: code and pull requests", ["develop", "review-pr", "address-pr-feedback"]),
+    ("Build and develop", ["build", "develop", "research"]),
+    ("Manual: Jira", ["create-epic", "split-epic", "refine-epic", "create-issue"]),
+    ("Manual: pull requests", ["review-pr", "address-pr-feedback"]),
     ("Project docs and review", ["onboard", "review"]),
 ]
 HIDDEN_ROLES = {"hub"}
@@ -25,6 +26,8 @@ EXAMPLES = {
     "make": "/keram:make Create an epic for social login",
     "help": "/keram:help --detail develop",
     "init": "/keram:init",
+    "build": "/keram:build A command-line pomodoro timer that logs sessions to CSV",
+    "research": "/keram:research --kickoff A habit tracker for families with shared goals",
     "create-epic": "/keram:create-epic Let customers pause their subscription",
     "split-epic": "/keram:split-epic PAY-10",
     "refine-epic": "/keram:refine-epic EPIC-123",

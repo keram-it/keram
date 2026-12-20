@@ -13,6 +13,7 @@ Turns a requested change (an issue key, pasted requirements, or a plain descript
 ## Workflows
 | Workflow | What it does | Stages and references |
 |---|---|---|
+| build | a new product from an idea: analyse, plan slices, scaffold, develop each slice, verify | `H/references/build.md` |
 | develop | implement a feature, fix or refactor | §Stages and gates below |
 | review-pr | review an existing pull request without changing it | fetch → review → report: `H/references/pr.md` §review-pr |
 | address-pr-feedback | work through unresolved review comments | fetch → decide → apply → verify → reply → publish: `H/references/pr.md` §address-pr-feedback |

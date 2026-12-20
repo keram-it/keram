@@ -7,10 +7,12 @@
     "approval": "passed needs a user approval for the named action",
     "ac": "every acceptance criterion passed with current evidence; not_executed or blocked ones need the user's approval (ac-gaps)",
     "coverage": "every parent-level acceptance criterion is covered by a child criterion or a cross-story verification",
+    "children": "every linked child run (a build's slices) is done; a stopped one needs the user's approval (child:<run>)",
     "ledger": "every PR review thread has a decision with a reason (ACCEPT/PARTIAL also the change; 'reply' requires a drafted reply); escalated threads need the user's approval"
   },
   "workflows": {
     "create-epic": {
+      "slash_only": true,
       "type": "epic",
       "stages": [
         { "id": "intake", "exit": [{ "id": "scope-confirmed" }] },
@@ -23,6 +25,7 @@
       ]
     },
     "create-issue": {
+      "slash_only": true,
       "type": "issue",
       "stages": [
         { "id": "intake", "exit": [{ "id": "scope-confirmed" }] },
@@ -35,6 +38,7 @@
       ]
     },
     "split-epic": {
+      "slash_only": true,
       "type": "epic",
       "stages": [
         { "id": "intake", "exit": [{ "id": "scope-confirmed" }] },
@@ -47,6 +51,7 @@
       ]
     },
     "refine-epic": {
+      "slash_only": true,
       "type": "epic",
       "stages": [
         { "id": "intake", "exit": [{ "id": "scope-confirmed" }] },
@@ -78,6 +83,7 @@
       ]
     },
     "review-pr": {
+      "slash_only": true,
       "type": "pr-review",
       "stages": [
         { "id": "fetch", "exit": [{ "id": "pr-loaded" }] },
@@ -86,6 +92,7 @@
       ]
     },
     "address-pr-feedback": {
+      "slash_only": true,
       "type": "pr-feedback",
       "stages": [
         { "id": "fetch", "exit": [{ "id": "threads-loaded" }] },
@@ -108,6 +115,36 @@
         { "id": "import", "exit": [{ "id": "memory-imported" }] },
         { "id": "config", "exit": [{ "id": "config-written" }] },
         { "id": "report", "exit": [{ "id": "summary-written" }] }
+      ]
+    },
+    "research": {
+      "type": "research",
+      "stages": [
+        { "id": "frame", "exit": [{ "id": "question-confirmed" }] },
+        { "id": "gather", "exit": [{ "id": "sources-recorded" }] },
+        { "id": "analyze", "exit": [{ "id": "findings-validated" }] },
+        { "id": "report", "exit": [{ "id": "report-written" }] }
+      ]
+    },
+    "build": {
+      "type": "build",
+      "stages": [
+        { "id": "analyse", "exit": [{ "id": "analysis-adopted", "kind": "approval", "action": "adopt-analysis" }] },
+        { "id": "plan", "exit": [
+          { "id": "slices-approved", "kind": "approval", "action": "approve-slices" },
+          { "id": "coverage", "kind": "coverage" }
+        ] },
+        { "id": "scaffold", "exit": [
+          { "id": "build", "kind": "evidence" },
+          { "id": "tests", "kind": "evidence" },
+          { "id": "lint", "kind": "evidence" }
+        ] },
+        { "id": "slices", "exit": [{ "id": "all-slices-done", "kind": "children" }] },
+        { "id": "verify", "exit": [
+          { "id": "requirements-verified" },
+          { "id": "regression", "kind": "evidence" }
+        ] },
+        { "id": "finalize", "exit": [{ "id": "summary-written" }] }
       ]
     }
   }

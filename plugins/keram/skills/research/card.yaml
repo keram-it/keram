@@ -1,0 +1,28 @@
+name: research
+version: 0.1.0
+status: experimental
+role: entry
+purpose: >-
+  Frame the question (constraints, earlier decisions via recall) → gather cited, dated sources
+  (deep-research or web search; parallel sub-questions at standard and complex) → analyse
+  realistic options with trade-offs and verify the claims that matter → report with a
+  recommendation → you adopt what you agree with (recorded as decisions, optional ADR).
+  --kickoff runs this for a whole new project idea: users, market, requirements, stack,
+  architecture sketch, risks, MVP and first epics.
+inputs:
+  - "a research question, or a project idea with --kickoff"
+  - "--depth lightweight|standard|complex (kickoff defaults to complex)"
+  - "--run <id> to resume"
+outputs:
+  - "summary.md in the run folder: answer, options table, recommendation, cited facts, assumptions, next steps"
+  - "research/<topic>.md notes with sources"
+  - "adopted recommendations as decisions (D-n) that later workflows recall; ADRs only if you say yes"
+verification:
+  - "evals/research-*, trigger-research, route-research"
+limitations:
+  - "Needs web access for anything beyond the repo; without it, says so and answers from the repo and model knowledge, labelled as such"
+  - "Facts that go stale (versions, prices, limits) are dated; re-check them before relying on an old report"
+  - "Writes only to its run folder"
+sources:
+  - "Claude Code built-in deep-research (used as the engine), Maister research workflow (idea of question → plan → gather → synthesise), no text copied"
+metrics: {}
