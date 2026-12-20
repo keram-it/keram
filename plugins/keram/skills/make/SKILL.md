@@ -18,16 +18,17 @@ You route; the workflow does the work. Fetch only what routing needs.
 | Build a new product, app or tool from an idea, end to end | `build` |
 | Change code in this project: implement, fix, refactor | `develop` |
 | Research a question, compare options, analyse an idea without building | `research` |
+| Jira work (epics, stories, issues) or pull requests (review, comments) | manual command, below |
 | Anything else: a question, an explanation | none |
 
-- "Build / create / make me an app that…" with no existing code to change, or a whole product, goes to `build`. A change to an existing codebase goes to `develop`.
+- "Build / make me an app that…", or a whole product, goes to `build`, even if it also mentions Jira or PR skills. A change to an existing codebase goes to `develop`.
 - A bare issue key with "implement", "build" or "do" goes to `develop`.
 - When two fit equally, ask one question with both as options. Otherwise don't ask.
 
-**Manual commands** (the user runs them; no workflow starts them). If the request clearly asks for one, print the route line and reply with the exact command, filled in: `/keram:create-epic` (epic from an idea), `/keram:split-epic` (epic into stories), `/keram:refine-epic` (critique an epic), `/keram:create-issue` (story, task, bug or spike), `/keram:review-pr` (review a PR), `/keram:address-pr-feedback` (act on PR comments), `/keram:init` (set up Keram), `/keram:help` (what Keram can do).
+**Manual commands** (only the user starts them). Print the route line and reply with the exact command, filled in; don't do the work: `/keram:create-epic` (epic from an idea), `/keram:split-epic` (epic into stories), `/keram:refine-epic` (critique an epic), `/keram:create-issue` (story, task, bug or spike), `/keram:review-pr` (review a PR), `/keram:address-pr-feedback` (act on PR comments), `/keram:init` (set up Keram), `/keram:help` (what Keram can do).
 
 ## 2. Handles
-Pick out issue keys (`ABC-123`), PR numbers or URLs, file paths and pasted requirements. Don't fetch their content; the workflow does.
+Pick out issue keys, PR numbers or URLs, file paths and pasted requirements. Don't fetch their content.
 
 ## 3. Resume
 For each handle, run `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/keram-state" find <handle>`. If an active or paused run of the chosen workflow exists, ask once: resume it, or start a new run.

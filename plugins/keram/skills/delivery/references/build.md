@@ -4,6 +4,12 @@
 
 **Out of scope:** Jira and pull requests. Build never creates epics, stories or issues, never opens or reviews PRs, and never posts anywhere. Those are manual commands the user runs themselves. The plan lives in the run folder.
 
+**When the request asks for more than build does:**
+- **Jira or PR skills named in the request** (create-epic, split-epic, refine-epic, create-issue, review-pr, address-pr-feedback): don't run them. The slice plan in step 2 holds the vertically sliced stories with acceptance criteria locally. In the final message, name the manual commands the user can run to put them into Jira.
+- **Skills, agents or tools the request names that aren't available** (for example a reverse-engineering skill): say so once, early, and say what you'll use instead (the `research` capability, official docs). Never act as if an unavailable tool ran.
+- **Document locations and phases the request specifies** (for example `docs/research/<topic>/`, `docs/adr/`, a phase roadmap): honour them. Write those documents where asked, as well as the run folder's summary, and plan slices within the user's phases unless research shows a dependency that forces another order (then say why).
+- **Very large requests:** the MVP in step 1 is the first slice set; the rest of the user's roadmap becomes later slice sets, planned when the MVP is done.
+
 `keram-state` means `python3 "P/scripts/keram-state"`. Start: `keram-state init --workflow build --slug <product> --depth complex` (or resume with `--run`).
 
 ## 1. Analyse (gate: you adopt the analysis)

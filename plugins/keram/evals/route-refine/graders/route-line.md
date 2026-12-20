@@ -1,6 +1,6 @@
 ---
 type: regex
-pattern: 'Route:\W*refine-epic\b'
+pattern: 'Route:\W*(/?keram:)?refine-epic\b'
 target: trace
 weight: 3
 ---
