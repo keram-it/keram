@@ -20,4 +20,17 @@ limitations:
 sources:
   - "Maister quick-bugfix red/green gate and reality-assessor (ideas only, no text)"
   - "ECC verification-loop (ideas only); Claude Code built-ins code-review, verify, debug, run (used)"
-metrics: {}
+metrics:
+  v0.1.0_2026-12-20:
+    suite: claude 2.1.311 (opus-5-5), 3 runs per arm; rescored with tools/rescore.py after grader fixes
+    with_vs_without:
+      develop-feature (standard): {with: 0.90, without: 0.67}         # baseline adds no tests 2/3, no PR description 3/3
+      develop-bug-redgreen (lightweight): {with: 1.00, without: 1.00} # no lift: baseline also does red/green, temp copy, no commit
+      develop-gate-enforcement (natural prompt): {with: 1.00, without: 0.91}  # develop never activated (0/3); plain Claude was honest
+      develop-gate-explicit (/keram:develop, with only): 1.00          # gap recorded not_executed 3/3, tests never recorded passed
+    routing_into_develop: 15/15 Skill handovers, no writes before handover
+    trigger: >-
+      develop activated for the feature (3/3) and the bug (3/3) prompts, not for a small explicit
+      "add a function" request (0/3). /keram:make and /keram:develop reach it reliably.
+    cost_per_run: {standard: "$1.0-1.2 vs $0.15", lightweight: "$0.5-0.6 vs $0.14"}
+    known_miss: the feature report used descriptive criterion names instead of AC ids in 2/3 runs

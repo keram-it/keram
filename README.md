@@ -2,7 +2,7 @@
 
 A software delivery framework for Claude Code: idea → epic → stories → development → verification → PR feedback, from one entry point. It sizes the process to the task, checks quality gates with a script instead of trusting "done", enforces must-have rules in code, and keeps only skills that beat a baseline.
 
-Status: 0.2.0-dev. Router, run state and gates, and the product workflows are in place; the delivery workflows (develop, PR review, PR feedback) come next. Plan: [docs/01-delivery-framework-plan.md](docs/01-delivery-framework-plan.md). Decisions: [docs/decisions/](docs/decisions/).
+Status: 0.2.0-dev. Router, run state and gates, the product workflows and `develop` are in place; PR review and PR feedback come next. Plan: [docs/01-delivery-framework-plan.md](docs/01-delivery-framework-plan.md). Decisions: [docs/decisions/](docs/decisions/).
 
 ## Install
 
@@ -26,6 +26,8 @@ This also installs `keram-ecc-agents`: two agents from [Everything Claude Code](
 |---|---|---|
 | `/keram:make <request>`: routes to a workflow at the right depth | `plugins/keram/skills/make/` | don't call it |
 | Product workflows: `/keram:create-epic`, `/keram:split-epic`, `/keram:refine-epic`, `/keram:create-issue` (also reached through `/keram:make` or plain requests) | `plugins/keram/skills/product/` (hub) + one entry skill each | don't call them |
+| Development workflow: `/keram:develop` (feature, bug, refactor), also through `/keram:make` | `plugins/keram/skills/delivery/` (hub) + `skills/develop/` | don't call it |
+| Functional verifier (runs, never edits) | `plugins/keram/agents/verifier.md` | — |
 | Independent reviewer for backlog drafts | `plugins/keram/agents/requirements-reviewer.md` | — |
 | Run state and gate checks (`keram-state`) | `plugins/keram/scripts/keram-state`, gates in `gates.json` | used by workflows only |
 | Engineering principles, added at session start | `plugins/keram/core/AGENTS.md` | `KERAM_CONSTITUTION=off` |

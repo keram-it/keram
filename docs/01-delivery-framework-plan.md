@@ -1,6 +1,6 @@
 # Keram as a delivery framework: discovery, architecture and migration plan
 
-Status: approved 2026-12-20 (all §7 recommendations) · Phases 0–2 done, see §9–11 · ADR-0012…0014.
+Status: approved 2026-12-20 (all §7 recommendations) · Phases 0–3 done, see §9–12 · ADR-0012…0014.
 Supersedes, once approved: the catalog in `00-audit-and-architecture.md` §3. Everything else in that doc and in ADR-0001…0011 stays in force unless listed in §7.
 
 ---
@@ -407,3 +407,44 @@ Each phase ends with: `make test` + `make validate`, its evals run with the base
 - keep it for the workflow integration;
 - make it lighter (no reviewer agent at lightweight);
 - add evals for what it uniquely does (multi-story traceability on a larger epic, a Jira children read).
+
+## 12. Phase 3 results (2026-12-20)
+
+**Built:**
+- `delivery` hub (~830 words) with six stage references: discover, plan, implement, review, verify, finalize.
+- `develop` entry skill.
+- `agents/verifier.md`: runs commands, can't edit; records AC results itself.
+- `adapters/verification.md`: what to run per kind of software, browsers, and not changing the project while checking.
+- `keram-state source` (register a brief saved after init).
+- `tools/rescore.py`: rescore stored runs against current graders, without new runs.
+- Lint: hubs must not contain `${CLAUDE_*}` variables, and entry skills must pass `H` and `P`.
+
+**Decisions taken while building:**
+- **Every run keeps state, lightweight included** (ADR-0014 amended). The gate checks are what stop "done" without evidence, and that's on the never-skip list. A lightweight run writes no documents beyond `state.json` and a short `work.md`.
+- **refine-epic option 2** (your Phase 2 decision, taken as recommended): at lightweight depth it does its own quality pass, without the reviewer agent.
+
+**Verified:**
+
+| Check | Result |
+|---|---|
+| `make check` | pass: 43 state tests, guard, lint, validate |
+| `develop-feature` (standard) | with 0.90 · without 0.67. The baseline adds tests 1/3 and never produces a PR description |
+| `develop-bug-redgreen` (lightweight) | with 1.00 · without 1.00. **No lift**: plain Claude also writes the failing test first, verifies on a temp copy and doesn't commit, at a quarter of the cost |
+| `develop-gate-enforcement` (natural prompt) | with 1.00 · without 0.91. **But `develop` never activated (0/3)**, so this measures plain Claude, which was honest about Deno being missing |
+| `develop-gate-explicit` (`/keram:develop`) | 1.00: the gap is recorded `not_executed` in 3/3 runs, tests are never recorded as passed, and the final message says the change is unverified |
+| Routing into `develop` (5 cases × 3) | 15/15 Skill handovers, no writes before handover |
+| Always-on estimate | ~1,560 tokens + ~140 ECC agents; budget 2,000 |
+| Eval spend | ~$11 |
+
+**Phase review:** built-in `/code-review` found 10 issues, all fixed. The ones that mattered:
+- **Hub paths never resolved.** Hubs are read, never invoked, so `${CLAUDE_SKILL_DIR}` inside them was never substituted. Runs worked only because the model guessed the paths. Entry skills now pass absolute `H` and `P`, and lint enforces it.
+- **The documented init command for pasted requirements failed.** Fixed with the new `source` command.
+- **Verify ran the gap check before the regression gate,** so it got exit 1 instead of 2.
+- **Exercising a CLI could rewrite tracked data,** making evidence stale and breaking the verifier's no-changes rule.
+- **Grader holes:** a regex that could never fail, Read calls counted as writes, a PR grader satisfied by the skill text.
+
+**What this phase says about value (ADR-0007):**
+- **Standard-depth work** is where `develop` measurably helps: tests, AC-mapped verification, review, a PR description and QA handoff.
+- **On small, clear tasks,** plain Claude already does the right thing. `develop` adds state-backed evidence at about 4× the cost, and it doesn't even activate on very small requests.
+
+That matches the original audit's finding that the model already knows a lot. My recommendation: keep lightweight `develop` as the evidence-keeping path for `/keram:make` (cheap insurance on the never-skip checks), don't make its description more aggressive to win small requests, and look at real usage in the Phase 5 pilot before investing more in lightweight.
