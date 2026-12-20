@@ -1,6 +1,6 @@
 # Keram as a delivery framework: discovery, architecture and migration plan
 
-Status: approved 2026-12-20 (all §7 recommendations) · Phase 0 done, see §9 · ADR-0012…0014.
+Status: approved 2026-12-20 (all §7 recommendations) · Phases 0–1 done, see §9–10 · ADR-0012…0014.
 Supersedes, once approved: the catalog in `00-audit-and-architecture.md` §3. Everything else in that doc and in ADR-0001…0011 stays in force unless listed in §7.
 
 ---
@@ -325,3 +325,36 @@ Each phase ends with: `make test` + `make validate`, its evals run with the base
 - **ECC:** two plugins (`keram-ecc-skills`, `keram-ecc-agents`), because skills and agents are sibling directories and the repo root can't be used.
 
 **Records:** ADR-0012 (delivery framework), ADR-0013 (curated ECC subset), ADR-0014 (state and gates).
+
+## 10. Phase 1 results (2026-12-20)
+
+**Built:**
+- `scripts/keram-state` with `gates.json` for all 7 workflows: 29 behaviour tests in `tests/state/`.
+- `policies/` (depth, decisions, evidence).
+- `adapters/capabilities.yaml`.
+- `/keram:make` router (383 words).
+- `keram-ecc-agents` marketplace entry.
+- `tools/lint-plugin.py`, wired into `make check`.
+- 21 routing eval cases.
+
+**Verified:**
+
+| Check | Result |
+|---|---|
+| `make check` (guard corpus, state tests, lint, `plugin validate --strict`) | pass |
+| Lint catches planted violations (all-caps MUST, a dependency in `plugin.json`, a router/gates mismatch) | 3/3 caught |
+| Clean-profile install: `marketplace add` + `install keram@keram` | installs `keram` 0.2.0-dev **+ `keram-ecc-agents` 2.2.3+794513a** automatically; SHA recorded |
+| Routing eval, 21 cases × 3 runs ($7.12) | **62/63 runs pass every grader**. One miss: the `Route:` line was skipped once (fix-bug run 2) |
+| Always-on estimate | ~830 tokens (constitution ~590) + ~140 for the 2 ECC agents; budget 2,000 |
+
+**What changed while building:**
+- **Dependencies go on the marketplace entry, not `plugin.json`.** A `plugin.json` dependency that isn't installed stops the plugin from loading under `--plugin-dir`, and so in every eval. The lint enforces this (ADR-0013).
+- **ECC admission was stricter than the plan.** Only 2 agents passed (`pr-test-analyzer`, `silent-failure-hunter`), so `keram-ecc-skills` doesn't exist yet. `tdd-workflow`, `architecture-decision-records`, `security-reviewer` and `verification-loop` were rejected, with reasons in the ADR-0013 admissions log.
+- **State and gates are JSON** (stdlib-only script; ADR-0014 amended).
+- **Stale evidence:** evidence carries a working-tree fingerprint, so any later edit invalidates it. This also handles code changes during a pause.
+- **Eval lessons:**
+  - `claude plugin eval` gates Bash, Write and Edit unless `--allow-tools` is passed. Without them, the no-write graders pass vacuously.
+  - Traces are deleted after a run unless `--keep-temp` is set. Keep them, so failures can be read and graders rescored offline.
+- **Evals can't see `keram-ecc-agents`:** they load the plugin directory without its dependencies, so those capabilities run on their fallback in evals.
+
+**Not done in Phase 1 (by design):** the workflows themselves. Until they exist, the router says "`keram:<workflow>` isn't built yet" and stops, and the handover graders accept that.

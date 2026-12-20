@@ -39,7 +39,7 @@ Workflows span sessions and must be resumable and inspectable. Neither "the mode
 
 **Change during pause.** `sources` records Jira `updated`, git `HEAD` and base, and a hash of pasted input. `keram-state resume` compares them:
 - requirements changed → reopen requirements and mark dependent decisions stale
-- code changed → re-discover the touched paths; evidence older than the change becomes `not_executed`
+- code changed → re-discover the touched paths. Evidence is tied to a fingerprint of the working tree (HEAD + diff + untracked files, excluding the Keram root), so evidence recorded before any later edit no longer counts and `check` fails until the check is re-run
 
 **Retries.** The review/repair loop stops after 2 rounds by default, then escalates to the user.
 

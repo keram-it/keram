@@ -1,8 +1,8 @@
 # keram
 
-Evidence-driven AI engineering workflows for Claude Code. It sizes the process to the task, enforces must-have rules in code, and keeps only skills that beat a baseline.
+A software delivery framework for Claude Code: idea → epic → stories → development → verification → PR feedback, from one entry point. It sizes the process to the task, checks quality gates with a script instead of trusting "done", enforces must-have rules in code, and keeps only skills that beat a baseline.
 
-Status: 0.1.0, skeleton. Principles and the command guard work; skills come next. Design: [docs/00-audit-and-architecture.md](docs/00-audit-and-architecture.md). Decisions: [docs/decisions/](docs/decisions/).
+Status: 0.2.0-dev. Foundation in place (router, run state and gates, policies, capability map); the product and delivery workflows come next. Plan: [docs/01-delivery-framework-plan.md](docs/01-delivery-framework-plan.md). Decisions: [docs/decisions/](docs/decisions/).
 
 ## Install
 
@@ -11,7 +11,7 @@ Status: 0.1.0, skeleton. Principles and the command guard work; skills come next
 /plugin install keram@keram
 ```
 
-Restart Claude Code after installing. To offer it to everyone working in a repo, commit this to the repo's `.claude/settings.json`:
+This also installs `keram-ecc-agents`: two agents from [Everything Claude Code](https://github.com/affaan-m/everything-claude-code), pinned to one commit, nothing else from ECC ([ADR-0013](docs/decisions/0013-ecc-curated-subset.md)). Restart Claude Code after installing. To offer it to everyone working in a repo, commit this to the repo's `.claude/settings.json`:
 
 ```json
 {
@@ -24,6 +24,8 @@ Restart Claude Code after installing. To offer it to everyone working in a repo,
 
 | Piece | Where | Turn off |
 |---|---|---|
+| `/keram:make <request>`: routes to a workflow at the right depth | `plugins/keram/skills/make/` | don't call it |
+| Run state and gate checks (`keram-state`) | `plugins/keram/scripts/keram-state`, gates in `gates.json` | used by workflows only |
 | Engineering principles, added at session start | `plugins/keram/core/AGENTS.md` | `KERAM_CONSTITUTION=off` |
 | Command guard for the main agent and all subagents | `plugins/keram/hooks/guard.py`, rules in `policy.json` | `KERAM_GUARD=off`, or per rule: `KERAM_GUARD_OFF_RULES=git-discard-changes,...` |
 
@@ -58,7 +60,8 @@ Heredoc bodies may cause a rare false positive. For hard isolation use Claude Co
 ## Develop
 
 ```
-make test        # guard corpus (stdlib python3)
+make test        # guard corpus + keram-state tests (stdlib python3)
+make lint        # budgets, wording, capability map, router vs gates.json
 make validate    # claude plugin validate --strict
 ```
 
