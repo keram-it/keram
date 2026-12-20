@@ -497,3 +497,15 @@ That matches the original audit's finding that the model already knows a lot. My
 | Apollo dry run (`refine-epic`, real epic, offline clone) | Followed apollo's rules; found 4 real issues, one across epics; changed nothing. See `docs/pilot-apollo.md` |
 
 **Not done, waiting for the user:** installing Keram in the real apollo checkout (local scope), adding `.agents/config.yml` there, and running the two-week pilot. The guide is `docs/pilot-apollo.md`.
+
+## 15. `/keram:init` and `/keram:help` (2026-12-20, user request)
+
+- **`/keram:init`**, slash only: detect existing agent and spec material (`skills/init/references/sources.md`: Maister, Keram, instruction files, Claude Code project skills, tracker rules, Agent OS, Spec Kit, Kiro, OpenSpec, BMAD, Task Master, ADRs), then:
+  - refresh docs through `onboard`;
+  - import decisions and constraints with citations into an init run, so `recall` works from the first task;
+  - ask once before writing `.agents/config.yml`;
+  - report collisions, drift and planted instructions.
+
+  Foreign folders are read-only. Eval `init-mixed-repo`: 1.00 (3 runs, $1.09).
+- **`/keram:help`**, slash only: `scripts/keram-help` generates the list and the detail pages from each skill's description and card, so they can't drift. The entry cards now carry real descriptions for it. Covered by `tests/help/`.
+- The lint knows slash-only workflows (in `gates.json`, but not in the router) and a `command` role. The router points setup and help requests to these commands.
