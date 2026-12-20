@@ -12,7 +12,7 @@ Workflows span sessions and must be resumable and inspectable. Neither "the mode
 - Lightweight runs create no folder unless paused.
 
 **Files.**
-- `state.yaml`: machine-owned. It holds workflow, depth, stage, gate statuses, retry counters, sources with fingerprints, and the trace. It is never Maister's `orchestrator-state.yml`.
+- `state.json`: machine-owned. It holds workflow, depth, stage, gate statuses, retry counters, sources with fingerprints, and the trace. It is never Maister's `orchestrator-state.yml`.
 - `work.md`: human-readable. It holds decisions (D-n), open questions (Q-n), the review log and the PR comment ledger.
 - Other artifacts only when the depth needs them.
 
@@ -27,7 +27,7 @@ Workflows span sessions and must be resumable and inspectable. Neither "the mode
 - `needs_approval`
 
 **Gates.**
-- `plugins/keram/gates.yaml` lists entry and exit criteria per workflow stage, each marked mandatory or depth-dependent.
+- `plugins/keram/gates.json` lists entry and exit criteria per workflow stage, each marked mandatory or depth-dependent.
 - `scripts/keram-state check <stage>` (stdlib Python, no network) exits non-zero when:
   - a mandatory gate isn't `passed`/`not_applicable`
   - an acceptance criterion has no evidence
@@ -35,7 +35,7 @@ Workflows span sessions and must be resumable and inspectable. Neither "the mode
   - a reason is missing
   - a retry limit is exceeded
 
-**Traceability.** `trace` links epic AC → story AC → files/commits → evidence (command, exit code, artifact path, time). It stores ids and pointers, not copies of source text.
+**Traceability.** The trace links epic AC → story AC → files/commits → evidence (command, exit code, artifact path, time). It stores ids and pointers, not copies of source text.
 
 **Change during pause.** `sources` records Jira `updated`, git `HEAD` and base, and a hash of pasted input. `keram-state resume` compares them:
 - requirements changed → reopen requirements and mark dependent decisions stale
@@ -48,4 +48,5 @@ Workflows span sessions and must be resumable and inspectable. Neither "the mode
 ## Consequences
 - Resume works from cold context; the script, not the model, decides whether a stage may close.
 - The script is a new piece of code with its own unit tests (`tests/state/`).
-- Apollo's `jira/work/<slug>/work.md` maps onto `work.md`; its `## Runs` table becomes `state.yaml`.
+- Apollo's `jira/work/<slug>/work.md` maps onto `work.md`; its `## Runs` table becomes `state.json`.
+- JSON, not YAML, for `state.json` and `gates.json` (changed 2026-12-20 while building Phase 1): the script is stdlib-only, and Python's stdlib has no YAML parser. Both files are machine-owned; people read them through `keram-state show`.

@@ -1,0 +1,102 @@
+{
+  "schema": 1,
+  "limits": { "repair": 2, "review": 2 },
+  "gate_kinds": {
+    "plain": "status recorded by the workflow; passed needs no evidence",
+    "evidence": "passed needs a command with exit code 0, or an artifact, recorded on the current working tree",
+    "approval": "passed needs a user approval for the named action",
+    "ac": "every acceptance criterion passed with current evidence; not_executed or blocked ones need the user's approval (ac-gaps)",
+    "coverage": "every parent-level acceptance criterion is covered by a child criterion or a cross-story verification"
+  },
+  "workflows": {
+    "create-epic": {
+      "type": "epic",
+      "stages": [
+        { "id": "intake", "exit": [{ "id": "scope-confirmed" }] },
+        { "id": "research", "exit": [{ "id": "sources-recorded" }] },
+        { "id": "decide", "exit": [{ "id": "blocking-questions-resolved" }] },
+        { "id": "draft", "exit": [{ "id": "draft-written" }] },
+        { "id": "review", "exit": [{ "id": "no-blocking-findings" }] },
+        { "id": "approve", "exit": [{ "id": "user-approved", "kind": "approval", "action": "approve-draft" }] },
+        { "id": "publish", "exit": [{ "id": "published", "kind": "approval", "action": "publish" }] }
+      ]
+    },
+    "create-issue": {
+      "type": "issue",
+      "stages": [
+        { "id": "intake", "exit": [{ "id": "scope-confirmed" }] },
+        { "id": "research", "exit": [{ "id": "sources-recorded" }] },
+        { "id": "decide", "exit": [{ "id": "blocking-questions-resolved" }] },
+        { "id": "draft", "exit": [{ "id": "draft-written" }] },
+        { "id": "review", "exit": [{ "id": "no-blocking-findings" }] },
+        { "id": "approve", "exit": [{ "id": "user-approved", "kind": "approval", "action": "approve-draft" }] },
+        { "id": "publish", "exit": [{ "id": "published", "kind": "approval", "action": "publish" }] }
+      ]
+    },
+    "split-epic": {
+      "type": "epic",
+      "stages": [
+        { "id": "intake", "exit": [{ "id": "scope-confirmed" }] },
+        { "id": "research", "exit": [{ "id": "sources-recorded" }] },
+        { "id": "decide", "exit": [{ "id": "blocking-questions-resolved" }] },
+        { "id": "split", "exit": [{ "id": "split-approved", "kind": "approval", "action": "approve-split" }, { "id": "coverage", "kind": "coverage" }] },
+        { "id": "review", "exit": [{ "id": "no-blocking-findings" }] },
+        { "id": "approve", "exit": [{ "id": "user-approved", "kind": "approval", "action": "approve-draft" }] },
+        { "id": "publish", "exit": [{ "id": "published", "kind": "approval", "action": "publish" }] }
+      ]
+    },
+    "refine-epic": {
+      "type": "epic",
+      "stages": [
+        { "id": "intake", "exit": [{ "id": "scope-confirmed" }] },
+        { "id": "research", "exit": [{ "id": "sources-recorded" }] },
+        { "id": "review", "exit": [{ "id": "findings-recorded" }, { "id": "coverage", "kind": "coverage" }] },
+        { "id": "approve", "exit": [{ "id": "user-approved", "kind": "approval", "action": "approve-changes" }] },
+        { "id": "publish", "exit": [{ "id": "published", "kind": "approval", "action": "publish" }] }
+      ]
+    },
+    "develop": {
+      "type": "development",
+      "stages": [
+        { "id": "discover", "exit": [{ "id": "requirements-understood" }, { "id": "blocking-questions-resolved" }] },
+        { "id": "plan", "depths": ["standard", "complex"], "exit": [
+          { "id": "plan-recorded" },
+          { "id": "plan-approved", "kind": "approval", "action": "approve-plan", "depths": ["complex"] }
+        ] },
+        { "id": "implement", "exit": [
+          { "id": "build", "kind": "evidence" },
+          { "id": "tests", "kind": "evidence" },
+          { "id": "lint", "kind": "evidence" }
+        ] },
+        { "id": "review", "exit": [{ "id": "no-blocking-findings" }] },
+        { "id": "verify", "exit": [
+          { "id": "acceptance-criteria", "kind": "ac" },
+          { "id": "regression", "kind": "evidence" }
+        ] },
+        { "id": "finalize", "exit": [{ "id": "summary-written" }] }
+      ]
+    },
+    "review-pr": {
+      "type": "pr-review",
+      "stages": [
+        { "id": "fetch", "exit": [{ "id": "pr-loaded" }] },
+        { "id": "review", "exit": [{ "id": "findings-consolidated" }] },
+        { "id": "report", "exit": [{ "id": "report-written" }] }
+      ]
+    },
+    "address-pr-feedback": {
+      "type": "pr-feedback",
+      "stages": [
+        { "id": "fetch", "exit": [{ "id": "threads-loaded" }] },
+        { "id": "decide", "exit": [{ "id": "every-thread-decided" }] },
+        { "id": "apply", "exit": [
+          { "id": "build", "kind": "evidence" },
+          { "id": "tests", "kind": "evidence" }
+        ] },
+        { "id": "verify", "exit": [{ "id": "regression", "kind": "evidence" }] },
+        { "id": "reply", "exit": [{ "id": "replies-drafted" }] },
+        { "id": "publish", "exit": [{ "id": "published", "kind": "approval", "action": "publish-replies" }] }
+      ]
+    }
+  }
+}
