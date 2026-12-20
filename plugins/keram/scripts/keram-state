@@ -346,7 +346,7 @@ def eval_ledger(state, key, rec, require):
         if not it.get("reason"):
             worst = FAIL
             notes.append(f"{it['id']} {d} without a reason")
-        if d in ("ACCEPT", "PARTIAL") and not it.get("change"):
+        if "change" in require and d in ("ACCEPT", "PARTIAL") and not it.get("change"):
             worst = FAIL
             notes.append(f"{it['id']} {d} without the change it made (--change)")
         if "reply" in require and not it.get("reply"):
@@ -463,15 +463,25 @@ def recall_rows(run_dir):
     """Yield (source, line) for table rows and bullets in the remembered sections of a run."""
     work = os.path.join(run_dir, "work.md")
     if os.path.isfile(work):
-        section = None
+        section, pending = None, None
         for line in open(work, encoding="utf-8", errors="replace"):
             if line.startswith("## "):
+                if section and pending:
+                    yield section[3:], pending
                 section = line.strip() if line.strip() in RECALL_SECTIONS else None
+                pending = None
                 continue
             text = line.strip()
-            if section and text and not re.match(r"^\|?\s*[-:| ]+\|?$", text) and not text.startswith("| ID ") \
-                    and not text.startswith("| D-n ") and not text.startswith("| Q-n ") and not text.startswith("| Round "):
-                yield section[3:], text
+            if not section:
+                continue
+            if re.match(r"^\|?\s*:?-{2,}[-:| ]*\|?$", text):
+                pending = None  # the line before a separator is a table header
+                continue
+            if pending:
+                yield section[3:], pending
+            pending = text or None
+        if section and pending:
+            yield section[3:], pending
     summary = os.path.join(run_dir, "summary.md")
     if os.path.isfile(summary):
         for line in open(summary, encoding="utf-8", errors="replace"):
@@ -480,6 +490,8 @@ def recall_rows(run_dir):
 
 
 def cmd_recall(args, ctx):
+    if args.limit <= 0:
+        die("--limit must be positive")
     terms = [t.lower() for t in args.terms]
     out = []
     for d in all_runs(ctx["root"]):
@@ -600,6 +612,18 @@ def cmd_item(args, ctx):
         items.append(it)
     elif it is None:
         die(f"no item {args.id}")
+    changed = (args.decision and args.decision != it.get("decision")) or \
+        (args.escalate and args.escalate != it.get("escalate"))
+    if args.decision and args.decision != it.get("decision"):
+        for stale in ("change", "reply"):
+            it.pop(stale, None)
+        if not args.escalate:
+            it.pop("escalate", None)
+    if changed:
+        before = len(s.get("approvals", []))
+        s["approvals"] = [a for a in s.get("approvals", []) if a["action"] != f"item:{it['id']}"]
+        if len(s["approvals"]) < before:
+            print(f"note: {it['id']} changed; its earlier approval no longer counts", file=sys.stderr)
     if args.decision:
         it["decision"] = args.decision
     for field in ("reason", "change", "escalate", "text", "ref"):

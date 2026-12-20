@@ -13,6 +13,7 @@ Override per rule with KERAM_GUARD_OFF_RULES=rule-a,rule-b.
 
 import json
 import os
+import re
 import shlex
 import subprocess
 import sys
@@ -235,23 +236,50 @@ def check_push(opts, cwd, protected):
 
 
 GH_WRITE = {
-    "pr": {"comment", "review", "merge", "create", "edit", "close", "reopen", "ready", "lock", "unlock"},
+    "pr": {"comment", "review", "merge", "create", "edit", "close", "reopen", "ready", "lock", "unlock", "update-branch"},
     "issue": {"comment", "create", "edit", "close", "reopen", "delete", "transfer", "lock", "unlock", "pin", "unpin"},
-    "release": {"create", "delete", "edit", "upload"},
-    "repo": {"create", "delete", "edit", "rename", "archive", "unarchive", "fork"},
+    "release": {"create", "delete", "edit", "upload", "delete-asset"},
+    "repo": {"create", "delete", "edit", "rename", "archive", "unarchive", "fork", "sync", "deploy-key"},
+    "workflow": {"run", "enable", "disable"},
+    "run": {"cancel", "rerun", "delete"},
+    "secret": {"set", "delete"},
+    "variable": {"set", "delete"},
+    "label": {"create", "edit", "delete", "clone"},
+    "gist": {"create", "edit", "delete", "rename"},
+    "cache": {"delete"},
+    "ruleset": {"create", "edit", "delete"},
 }
+GH_RULE = {"pr": "gh-pr-write", "issue": "gh-issue-write"}
+# gh flags that take a value, so the value isn't mistaken for a subcommand or endpoint
+GH_VALUE_FLAGS = {"-R", "--repo", "-H", "--header", "-X", "--method", "-q", "--jq", "-t", "--template",
+                  "-f", "-F", "--field", "--raw-field", "--input", "-p", "--preview", "--hostname",
+                  "-b", "--body", "-F", "--body-file", "-B", "--base", "--head", "-T", "--title", "-l", "--label",
+                  "-a", "--assignee", "-m", "--milestone", "-r", "--reviewer", "--cache", "-w", "--web"}
+GH_VALUE_FLAGS -= {"-w", "--web"}  # boolean
 GH_API_FIELDS = {"-f", "-F", "--field", "--raw-field", "--input"}
+
+
+def gh_positionals(args):
+    words, i = [], 0
+    while i < len(args):
+        a = args[i]
+        if a in GH_VALUE_FLAGS:
+            i += 2
+            continue
+        if not a.startswith("-"):
+            words.append(a)
+        i += 1
+    return words
 
 
 def check_gh(args):
     """Outward GitHub writes: comments, reviews, merges, issue and repo changes, mutating API calls."""
-    words = [a for a in args if not a.startswith("-")]
+    words = gh_positionals(args)
     if not words:
         return []
     group = words[0]
     if group in GH_WRITE and len(words) > 1 and words[1] in GH_WRITE[group]:
-        rule = {"pr": "gh-pr-write", "issue": "gh-issue-write"}.get(group, "gh-repo-write")
-        return [(rule, f"`gh {group} {words[1]}` writes to GitHub where others see it")]
+        return [(GH_RULE.get(group, "gh-repo-write"), f"`gh {group} {words[1]}` writes to GitHub where others see it")]
     if group == "api":
         method = None
         for i, a in enumerate(args):
@@ -266,6 +294,8 @@ def check_gh(args):
         if endpoint == "graphql":
             if any("mutation" in a for a in args):
                 return [("gh-api-write", "a GraphQL mutation writes to GitHub")]
+            if any(a.startswith("--input") for a in args) or any(re.search(r"(^|=)@", a) for a in args):
+                return [("gh-api-write", "a GraphQL query read from a file can't be checked for mutations")]
             return []
         if method in ("POST", "PATCH", "PUT", "DELETE") or (method is None and has_fields):
             return [("gh-api-write", f"`gh api` {method or 'POST (fields given)'} writes to GitHub")]

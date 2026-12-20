@@ -13,6 +13,8 @@ Use capabilities (`P/adapters/capabilities.yaml`), not a reviewer per perspectiv
 | `error-handling-review` | the change adds or alters error handling, retries, IO or concurrency | error handling, silent failures, observability of failures |
 | production readiness (inline checklist) | complex | config, migrations and rollback, logging and metrics, performance at expected load |
 
+**A reviewer's answer is input for you, not the end of the run.** `keram:review` and the built-in reviews write a user-facing verdict; take their findings into §3 and carry on through verify and finalize. Never end your turn on a reviewer's output.
+
 Standard: `code-review` plus the one or two others the risk calls for. Run independent reviewers in parallel (one message) when there are several. Give each the diff range (`git diff <base>...` plus uncommitted changes), the acceptance criteria, and the run's `plan.md`.
 
 ## 2. Requirements compliance (you, deterministic)

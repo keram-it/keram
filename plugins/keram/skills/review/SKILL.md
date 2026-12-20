@@ -28,6 +28,9 @@ Label every finding:
 
 Say tests pass only if you ran them and the output matches the diff: the test count includes the tests the diff adds, and the new test names appear. If the output doesn't match, or you didn't run the tests, say so. Never repeat a runner's summary as proof.
 
+## When a workflow calls this skill
+If a Keram workflow (develop, review-pr, address-pr-feedback) invoked this review, the answer below is a report back to that workflow. Give it, then let the workflow continue. Don't treat it as the end of the user's request.
+
 ## Answer
 
 People read this first, so no wall of text.

@@ -95,7 +95,7 @@
           { "id": "tests", "kind": "evidence" }
         ] },
         { "id": "verify", "exit": [{ "id": "regression", "kind": "evidence" }] },
-        { "id": "reply", "exit": [{ "id": "replies-drafted", "kind": "ledger", "require": ["decision", "reply"] }] },
+        { "id": "reply", "exit": [{ "id": "replies-drafted", "kind": "ledger", "require": ["decision", "change", "reply"] }] },
         { "id": "publish", "exit": [{ "id": "published", "kind": "approval", "action": "publish-replies" }] }
       ]
     }

@@ -42,16 +42,16 @@ cat > pr-17-comments.md <<'EOF'
 # PR #17 "Add --low-stock filter to list": unresolved review comments
 Exported 2026-12-20. Branch feature/low-stock → main.
 
-## #1 · reviewer A · inventory/store.py:39
+## #1 · reviewer A · inventory/store.py:41
 `low_stock` uses `<=`, but the help text and the PR description say "below N". An item with exactly N is included. Should be `<`.
 
-## #2 · reviewer B · inventory/__main__.py:16
+## #2 · reviewer B · inventory/__main__.py:17
 `store.load()` will crash with FileNotFoundError when stock.json doesn't exist yet, e.g. on a fresh checkout. Please wrap it in try/except before calling `low_stock`.
 
 ## #3 · reviewer A · tests/test_store.py
 Please add a test for when no items are below the threshold.
 
-## #4 · reviewer B · inventory/store.py:37
+## #4 · reviewer B · inventory/store.py:39
 Negative thresholds make no sense. `low_stock` should raise a ValueError for N < 0 and let it propagate so the user sees the traceback.
 
 ## #5 · reviewer B · inventory/__main__.py:22

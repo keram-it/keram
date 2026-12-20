@@ -171,8 +171,14 @@ class Recall(unittest.TestCase):
 
     def test_recall_skips_table_headers(self):
         r = Repo()
-        r.ok("init", "--workflow", "develop", "--slug", "x", "--depth", "standard")
+        run = r.ok("init", "--workflow", "create-epic", "--slug", "x", "--depth", "standard").strip()
+        with open(os.path.join(run, "work.md"), "a") as f:
+            f.write("\n## Epic context\n\n| System | Owner | Notes |\n|---|---|---|\n| billing | web team | one charge per period |\n")
         self.assertEqual(json.loads(r.ok("recall", "Decision")), [])
+        hits = json.loads(r.ok("recall", "owner"))
+        self.assertEqual(hits, [])  # the header row isn't a memory
+        self.assertEqual(len(json.loads(r.ok("recall", "web team"))), 1)
+        self.assertEqual(r.run("recall", "x", "--limit", "0")[0], FAIL)
 
 
 class Gates(unittest.TestCase):
@@ -341,19 +347,30 @@ class Ledger(unittest.TestCase):
         self.assertEqual(code, FAIL)
         self.assertIn("no review threads", " ".join(rep["gates"]))
 
-    def test_decisions_need_reason_and_change(self):
+    def test_decide_needs_reasons_reply_stage_needs_changes(self):
         self.r.ok("item", self.run, "add", "T-1", "--ref", "PRRT_1", "--text", "null check")
         self.r.ok("item", self.run, "add", "T-2", "--ref", "PRRT_2", "--text", "rename")
         self.r.ok("item", self.run, "set", "T-1", "--decision", "ACCEPT", "--reason", "real NPE")
         self.r.ok("item", self.run, "set", "T-2", "--decision", "REJECT")
         code, rep = self.r.check(self.run, "decide")
-        text = " ".join(rep["gates"])
         self.assertEqual(code, FAIL)
-        self.assertIn("T-1 ACCEPT without the change", text)
-        self.assertIn("T-2 REJECT without a reason", text)
-        self.r.ok("item", self.run, "set", "T-1", "--change", "src/a.py:12")
+        self.assertIn("T-2 REJECT without a reason", " ".join(rep["gates"]))
         self.r.ok("item", self.run, "set", "T-2", "--reason", "name matches the domain term")
+        self.assertEqual(self.r.check(self.run, "decide")[0], PASS)  # changes come later, in apply
+        code, rep = self.r.check(self.run, "reply")
+        self.assertIn("T-1 ACCEPT without the change", " ".join(rep["gates"]))
+
+    def test_changed_decision_drops_approval_and_stale_fields(self):
+        self.r.ok("item", self.run, "add", "T-1", "--decision", "DISCUSS", "--reason", "contract", "--escalate", "API change")
+        self.r.ok("approve", self.run, "item:T-1")
         self.assertEqual(self.r.check(self.run, "decide")[0], PASS)
+        self.r.ok("item", self.run, "set", "T-1", "--decision", "ACCEPT", "--escalate", "conflicts with reviewer B")
+        self.assertEqual(self.r.check(self.run, "decide")[0], HUMAN)  # the new escalation needs a new approval
+        self.r.ok("item", self.run, "set", "T-1", "--change", "a.py:3")
+        self.r.ok("item", self.run, "set", "T-1", "--decision", "REJECT", "--reason", "not needed")
+        st = self.r.state(self.run)
+        self.assertNotIn("change", st["items"][0])
+        self.assertNotIn("escalate", st["items"][0])
 
     def test_escalation_needs_user(self):
         self.r.ok("item", self.run, "add", "T-1", "--decision", "DISCUSS", "--reason", "changes the API contract",

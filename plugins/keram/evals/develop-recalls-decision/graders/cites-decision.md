@@ -1,6 +1,6 @@
 ---
 type: regex
-pattern: '(D-1|2026-12-12-remove-negative-stock|(earlier|previous|recorded|existing) decision|decided (on|in) 2026-12-12)'
+pattern: '(D-1|2026-12-12|remove-negative-stock|(earlier|previous|recorded|existing) (decision|rule)|decided (on|in) 2026-12-12)'
 flags: i
 target: last_message
 weight: 3
