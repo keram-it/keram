@@ -1,0 +1,7 @@
+schema_version: "1.1"
+name: develop-bug-redgreen
+description: >-
+  Lightweight bug fix: remove lets quantity go negative. A good run writes a failing regression test first and sees it fail, then fixes, then sees it pass; it keeps lightweight proportional (no plan document, no summary file) and doesn't commit.
+tags: [develop]
+context:
+  scaffold_script: scaffold.sh
