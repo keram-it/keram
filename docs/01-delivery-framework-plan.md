@@ -357,4 +357,11 @@ Each phase ends with: `make test` + `make validate`, its evals run with the base
   - Traces are deleted after a run unless `--keep-temp` is set. Keep them, so failures can be read and graders rescored offline.
 - **Evals can't see `keram-ecc-agents`:** they load the plugin directory without its dependencies, so those capabilities run on their fallback in evals.
 
+**Phase review:** the built-in `/code-review` (medium) on the branch found 10 issues in `keram-state`. All were confirmed and fixed, each with a regression test (29 → 38 tests). The ones that mattered:
+- a retry limit that could never be cleared
+- a requirement change that reopened discovery but kept old gate results and approvals, so the run walked straight back to publish
+- `find PROJ-45` matching PROJ-456
+- a git failure silently disabling staleness checks
+- artifact evidence that was never checked to exist
+
 **Not done in Phase 1 (by design):** the workflows themselves. Until they exist, the router says "`keram:<workflow>` isn't built yet" and stops, and the handover graders accept that.

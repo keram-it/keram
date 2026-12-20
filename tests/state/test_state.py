@@ -84,11 +84,13 @@ class RootResolution(unittest.TestCase):
 class InitAndFind(unittest.TestCase):
     def test_init_layout_and_gitignore_note(self):
         r = Repo()
-        out = r.ok("init", "--workflow", "develop", "--slug", "login-fix", "--depth", "lightweight",
-                   "--date", "2026-12-20")
-        run_dir = out.splitlines()[0]
+        code, out, err = r.run("init", "--workflow", "develop", "--slug", "login-fix", "--depth", "lightweight",
+                               "--date", "2026-12-20")
+        self.assertEqual(code, 0)
+        # stdout is exactly the run dir, so `run=$(keram-state init ...)` works; the note goes to stderr
+        run_dir = out.strip()
         self.assertEqual(run_dir, os.path.join(r.dir, ".agents", "tasks", "development", "2026-12-20-login-fix"))
-        self.assertIn("not gitignored", out)
+        self.assertIn("not gitignored", err)
         s = r.state(run_dir)
         self.assertEqual(s["stage"], "discover")
         self.assertTrue(os.path.isfile(os.path.join(run_dir, "work.md")))
@@ -96,8 +98,9 @@ class InitAndFind(unittest.TestCase):
     def test_no_note_when_ignored(self):
         r = Repo()
         r.write(".gitignore", ".agents/tasks/\n")
-        out = r.ok("init", "--workflow", "develop", "--slug", "x", "--depth", "standard")
-        self.assertNotIn("not gitignored", out)
+        code, _, err = r.run("init", "--workflow", "develop", "--slug", "x", "--depth", "standard")
+        self.assertEqual(code, 0)
+        self.assertNotIn("not gitignored", err)
 
     def test_init_refuses_duplicate_and_bad_input(self):
         r = Repo()
@@ -114,6 +117,32 @@ class InitAndFind(unittest.TestCase):
         found = json.loads(r.ok("find", "PROJ-12"))
         self.assertEqual([f["workflow"] for f in found], ["create-epic"])
         self.assertEqual(len(json.loads(r.ok("find"))), 2)
+
+    def test_find_matches_whole_keys_only(self):
+        r = Repo()
+        r.ok("init", "--workflow", "develop", "--slug", "a", "--depth", "standard", "--source", "jira:PROJ-456=1")
+        self.assertEqual(json.loads(r.ok("find", "PROJ-45")), [])
+        self.assertEqual(len(json.loads(r.ok("find", "proj-456"))), 1)
+
+    def test_run_ids_unique_across_types(self):
+        r = Repo()
+        r.ok("init", "--workflow", "create-epic", "--slug", "login", "--depth", "standard", "--date", "2026-12-20")
+        code, _, err = r.run("init", "--workflow", "develop", "--slug", "login", "--depth", "standard", "--date", "2026-12-20")
+        self.assertEqual(code, FAIL)
+        self.assertIn("already exists", err)
+
+    def test_relative_run_path_uses_cwd(self):
+        r = Repo()
+        r.ok("init", "--workflow", "develop", "--slug", "rel", "--depth", "standard", "--date", "2026-12-20")
+        out = r.ok("gate", ".agents/tasks/development/2026-12-20-rel", "discover", "requirements-understood", "passed")
+        self.assertIn("passed", out)
+
+    def test_url_source_with_query_string(self):
+        r = Repo()
+        run_dir = r.ok("init", "--workflow", "develop", "--slug", "u", "--depth", "standard",
+                       "--source", "url:https://x/doc?id=5=etag1").strip()
+        src = r.state(run_dir)["sources"][0]
+        self.assertEqual((src["ref"], src["fingerprint"]), ("https://x/doc?id=5", "etag1"))
 
 
 class Gates(unittest.TestCase):
@@ -181,6 +210,16 @@ class Gates(unittest.TestCase):
         self.r.ok("gate", self.run_dir, "implement", "lint", "passed", "--command", "l", "--exit-code", "0")
         self.assertEqual(self.r.check(self.run_dir, "implement")[0], FAIL)
 
+    def test_artifact_must_exist(self):
+        code, _, err = self.r.run("gate", self.run_dir, "implement", "tests", "passed", "--artifact", "missing.log")
+        self.assertEqual(code, FAIL)
+        self.assertIn("artifact not found", err)
+        self.r.write("evidence/tests.log", "ok\n")
+        self.r.ok("gate", self.run_dir, "implement", "tests", "passed", "--artifact", "evidence/tests.log")
+        os.remove(os.path.join(self.r.dir, "evidence/tests.log"))
+        code, rep = self.r.check(self.run_dir, "implement")
+        self.assertIn("artifact not found: evidence/tests.log", " ".join(rep["gates"]))
+
     def test_finish_done_checks_everything(self):
         code, _, _ = self.r.run("finish", self.run_dir, "done")
         self.assertEqual(code, FAIL)
@@ -221,8 +260,15 @@ class AcceptanceCriteria(unittest.TestCase):
         self.assertEqual(self.r.check(self.run_dir, "verify")[0], FAIL)
 
     def test_artifact_counts_as_evidence(self):
+        # evidence files live in the run folder, which the tree fingerprint excludes
+        rel = os.path.relpath(os.path.join(self.run_dir, "evidence", "login.png"), self.r.dir)
+        self.r.write(rel, "png")
         self.r.ok("ac", self.run_dir, "add", "AC-1")
-        self.r.ok("ac", self.run_dir, "set", "AC-1", "--status", "passed", "--artifact", "evidence/login.png")
+        self.r.ok("ac", self.run_dir, "set", "AC-1", "--status", "passed", "--artifact", rel)
+        self.assertEqual(self.r.check(self.run_dir, "verify")[0], PASS)
+
+    def test_add_records_status_and_evidence(self):
+        self.r.ok("ac", self.run_dir, "add", "AC-1", "--status", "passed", "--command", "pytest", "--exit-code", "0")
         self.assertEqual(self.r.check(self.run_dir, "verify")[0], PASS)
 
 
@@ -267,6 +313,10 @@ class RetriesAndResume(unittest.TestCase):
         code, rep = r.check(run_dir, "discover")
         self.assertEqual(code, HUMAN)
         self.assertIn("repair: 3 rounds, limit 2", " ".join(rep["gates"]))
+        # the user chooses to continue: the counter resets and the run can move again
+        r.ok("retry", run_dir, "repair", "--reset", "--note", "user: one more round")
+        self.assertEqual(r.check(run_dir, "discover")[0], PASS)
+        self.assertIn("continue:repair", [a["action"] for a in r.state(run_dir)["approvals"]])
 
     def test_requirement_change_reopens_discovery(self):
         r = Repo()
@@ -283,6 +333,23 @@ class RetriesAndResume(unittest.TestCase):
         self.assertEqual([c["source"] for c in out["source_changes"]], ["text:req.md"])
         self.assertEqual(r.state(run_dir)["status"], "active")
 
+    def test_requirement_change_supersedes_results_and_approvals(self):
+        r = Repo()
+        r.write("req.md", "v1\n")
+        run_dir = r.ok("init", "--workflow", "create-epic", "--slug", "e", "--depth", "standard",
+                       "--source", "text:req.md").strip()
+        r.ok("gate", run_dir, "intake", "scope-confirmed", "passed")
+        r.ok("approve", run_dir, "approve-draft")
+        r.ok("ac", run_dir, "add", "AC-1", "--status", "passed", "--command", "x", "--exit-code", "0")
+        r.ok("advance", run_dir)
+        r.write("req.md", "v2\n")
+        r.ok("resume", run_dir)
+        s = r.state(run_dir)
+        self.assertEqual((s["stage"], s["gates"], s["approvals"]), ("intake", {}, []))
+        self.assertNotIn("status", s["acceptance_criteria"][0])
+        self.assertEqual(s["superseded"][0]["approvals"][0]["action"], "approve-draft")
+        self.assertEqual(r.run("advance", run_dir)[0], FAIL)  # can't walk back through on old results
+
     def test_unchecked_jira_source_is_reported(self):
         r = Repo()
         run_dir = r.ok("init", "--workflow", "develop", "--slug", "f", "--depth", "standard",
@@ -297,6 +364,33 @@ class RetriesAndResume(unittest.TestCase):
         r.write("app.txt", "v2\n")
         out = json.loads(r.ok("resume", run_dir))
         self.assertEqual(out["stale_evidence"], ["implement.tests"])
+
+
+class Fingerprint(unittest.TestCase):
+    def test_staged_change_without_commits_makes_evidence_stale(self):
+        tmp = tempfile.TemporaryDirectory()
+        d = tmp.name
+        subprocess.run(["git", "init", "-q"], cwd=d, check=True)
+        with open(os.path.join(d, "a.txt"), "w") as f:
+            f.write("1\n")
+        subprocess.run(["git", "add", "a.txt"], cwd=d, check=True)
+
+        def run(*a):
+            return subprocess.run([sys.executable, "-I", SCRIPT, "--cwd", d, *a], capture_output=True, text=True)
+        run_dir = run("init", "--workflow", "develop", "--slug", "f", "--depth", "lightweight").stdout.strip()
+        for g in ("build", "tests", "lint"):
+            run("gate", run_dir, "implement", g, "passed", "--command", g, "--exit-code", "0")
+        self.assertEqual(run("check", run_dir, "implement").returncode, PASS)
+        with open(os.path.join(d, "a.txt"), "w") as f:
+            f.write("2\n")
+        subprocess.run(["git", "add", "a.txt"], cwd=d, check=True)
+        self.assertEqual(run("check", run_dir, "implement").returncode, FAIL)
+
+    def test_outside_git_no_staleness_tracking(self):
+        tmp = tempfile.TemporaryDirectory()
+        p = subprocess.run([sys.executable, "-I", SCRIPT, "--cwd", tmp.name, "init", "--workflow", "develop",
+                            "--slug", "f", "--depth", "standard"], capture_output=True, text=True)
+        self.assertEqual(p.returncode, 0, p.stderr)
 
 
 if __name__ == "__main__":
