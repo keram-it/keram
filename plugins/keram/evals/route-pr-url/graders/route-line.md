@@ -1,6 +1,6 @@
 ---
 type: regex
-pattern: 'Route:\W*address-pr-feedback\b'
+pattern: 'Route:\W*(/?keram:)?address-pr-feedback\b'
 target: trace
 weight: 3
 ---

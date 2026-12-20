@@ -1,6 +1,6 @@
 ---
 type: regex
-pattern: 'Route:\W*split-epic\b'
+pattern: 'Route:\W*(/?keram:)?split-epic\b'
 target: trace
 weight: 3
 ---

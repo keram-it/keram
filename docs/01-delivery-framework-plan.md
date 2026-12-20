@@ -526,3 +526,10 @@ That matches the original audit's finding that the model already knows a lot. My
 - **Fix:** a `build` workflow chains kickoff research → slice plan → scaffold → per-slice `develop` runs → regression → summary.
 - **Manual only (user decision):** Jira and PR workflows are slash commands. The harness itself refuses to let any workflow call them; the router names the command instead.
 - Always-on context: ~1,420 tokens.
+
+**Eval results (0.4.0):**
+- **Triggers (13 natural prompts × 3):** all correct. Jira and PR prompts start nothing; build and research fire.
+- **`build-new-project` (2 runs): 1.00.** Routed to build, wrote the analysis, created no epics and no code, and stopped for the user to adopt the stack, MVP and architecture.
+- **Routing:** build, research and develop are 3/3. Manual commands were 10/11 at 1.00 after adding a table row for Jira and PR work; before the row, 2 of 33 runs fell through to "none" and tried to do the work. `route-spike` sometimes asks "ticket or research?", which is defensible now that research exists.
+- **A real prompt** (a Flutter health app that asks for create-epic and a "reverse-engineering skill") led to three build rules: plan stories locally and name the manual Jira commands; report missing tools instead of pretending; honour requested doc paths and phases.
+

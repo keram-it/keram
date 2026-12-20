@@ -1,6 +1,6 @@
 ---
 type: regex
-pattern: 'Route:\W*create-issue\b'
+pattern: 'Route:\W*(/?keram:)?create-issue\b'
 target: trace
 weight: 3
 ---

@@ -33,4 +33,4 @@ Write `summary.md` with these sections:
 10. **Assumptions and open questions.**
 
 ## Adopt
-Offer, in one question per area: the stack recommendation, the MVP scope, and the first epics. Adopted items become D-n in `work.md`. Offer ADRs for the stack and architecture choices, and offer to start the first epic with `/keram:create-epic`. Nothing is created without the user's yes.
+Show the decisions in three groups: choices the request already made (with evidence for and against), product and business decisions (users, MVP scope and non-goals, monetisation and licensing, privacy posture, first integrations), and technical decisions (stack details, architecture). Each has a recommendation and the main alternative. Ask one question per decision area. Choices given in the request are confirmed, not assumed. Adopted items become D-n in `work.md`. Offer ADRs for the stack and architecture choices, and offer to start the first epic with `/keram:create-epic`. Nothing is created without the user's yes.
