@@ -70,5 +70,5 @@ requirements-review:
 functional-verification:
   purpose: exercise the behaviour against acceptance criteria with fresh context
   providers: [keram-agent:verifier]
-  status: planned (Phase 3)
-  fallback: inline, recorded through keram-state with real evidence
+  note: subagent type keram:verifier; it records AC results in the run state itself
+  fallback: inline, recorded through keram-state with real evidence (say so in the report)

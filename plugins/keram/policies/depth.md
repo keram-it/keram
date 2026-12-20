@@ -15,7 +15,7 @@ Every run has one depth: `lightweight`, `standard` or `complex`. Pick the lowest
 
 | | lightweight | standard | complex |
 |---|---|---|---|
-| Run state | none unless paused | `keram-state` run folder | run folder |
+| Run state | `keram-state` run: evidence and gates only, no documents | run folder with plan and notes | run folder |
 | Planning | inline, no document | short plan in the run folder; approval only if risky | options and trade-offs; the user approves the plan |
 | Agents | none | up to 3 | as needed, each with a stated reason |
 | Review | `keram:review` | `keram:review` + one capability matched to the risk | all matching review capabilities, production readiness |

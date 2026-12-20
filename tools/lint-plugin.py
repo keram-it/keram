@@ -174,8 +174,8 @@ def check_router_matches_gates():
 
 
 def check_path_references():
-    """`H/<path>` (the product hub) and `P/<path>` (plugin root) cited in plugin markdown must exist."""
-    hub = os.path.join(PLUGIN, "skills", "product")
+    """`H/<path>` (the citing skill's own directory) and `P/<path>` (plugin root) cited in plugin markdown
+    must exist. `H` outside a skill is an error."""
     for sub in ("skills", "policies", "agents", "adapters"):
         for dirpath, _, files in os.walk(os.path.join(PLUGIN, sub)):
             for f in files:
@@ -184,6 +184,11 @@ def check_path_references():
                 path = os.path.join(dirpath, f)
                 for i, line in enumerate(open(path), 1):
                     for base, rel in re.findall(r"`(H|P)/([A-Za-z0-9_./-]+?)/?(?:#[^`]*)?`", line):
+                        parts = os.path.relpath(path, PLUGIN).split(os.sep)
+                        if base == "H" and parts[0] != "skills":
+                            errors.append(f"{os.path.relpath(path, PLUGIN)}:{i}: H/ is only meaningful inside a skill")
+                            continue
+                        hub = os.path.join(PLUGIN, "skills", parts[1]) if parts[0] == "skills" else PLUGIN
                         target = os.path.join(hub if base == "H" else PLUGIN, rel)
                         if not os.path.exists(target):
                             errors.append(f"{os.path.relpath(path, PLUGIN)}:{i}: cites {base}/{rel}, which doesn't exist")

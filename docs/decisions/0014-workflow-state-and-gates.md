@@ -9,7 +9,7 @@ Workflows span sessions and must be resumable and inspectable. Neither "the mode
 ## Decision
 **Location.** A run folder at `<root>/tasks/<type>/<YYYY-MM-DD-slug>/` (ADR-0009 layout).
 - `<type>` is one of `epic`, `issue`, `development`, `pr-review` or `pr-feedback`.
-- Lightweight runs create no folder unless paused.
+- Every run creates its folder, lightweight included (changed 2026-12-20, Phase 3). The gate checks are what stop "done" being claimed without evidence, and that mustn't be skipped for small tasks. A lightweight run writes only `state.json` and a short `work.md`, with no plan or other documents.
 
 **Files.**
 - `state.json`: machine-owned. It holds workflow, depth, stage, gate statuses, retry counters, sources with fingerprints, and the trace. It is never Maister's `orchestrator-state.yml`.

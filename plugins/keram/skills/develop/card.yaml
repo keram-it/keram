@@ -1,0 +1,16 @@
+name: develop
+version: 0.1.0
+status: experimental
+role: entry
+purpose: Entry point for the delivery hub's develop workflow (feature, bug, refactor).
+inputs:
+  - issue key, pasted requirements or description; --depth; --run
+outputs:
+  - see skills/delivery/card.yaml
+verification:
+  - evals/develop-* and evals/route-*
+limitations:
+  - Behaviour lives in skills/delivery; this file only starts it.
+sources:
+  - "ADR-0012"
+metrics: {}

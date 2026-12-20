@@ -1,0 +1,23 @@
+name: delivery
+version: 0.1.0
+status: experimental
+role: hub
+purpose: >-
+  Stages, gates, depth, run state, review/repair loop and verification for develop (and later
+  review-pr, address-pr-feedback). Not invoked directly.
+inputs:
+  - request from an entry skill (--depth, --run)
+outputs:
+  - code and tests in the working tree (never committed without approval)
+  - run folder with state.json (gates, AC evidence), work.md, plan.md (standard+), summary.md
+verification:
+  - evals/develop-* (claude plugin eval)
+  - keram-state gates for workflow develop (gates.json)
+limitations:
+  - Complex depth paths (production readiness, end-to-end) are written but evaluated in Phase 5.
+  - Functional verification depends on what the environment can run; gaps are reported, not hidden.
+  - Review capabilities from keram-ecc-agents aren't loaded in evals; their fallbacks run there.
+sources:
+  - "Maister quick-bugfix red/green gate and reality-assessor (ideas only, no text)"
+  - "ECC verification-loop (ideas only); Claude Code built-ins code-review, verify, debug, run (used)"
+metrics: {}
