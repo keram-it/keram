@@ -542,4 +542,4 @@ That matches the original audit's finding that the model already knows a lot. My
 - **Docs:** visual first, including an interactive `docs/index.html`.
 - **Going back:** `keram-state reopen` returns to any stage, superseding later results and approvals.
 - Slices are implemented inside the build run, no longer as separate develop runs, because review and testing now cover the whole codebase.
-
+- Eval `build-new-project` (2 runs, $0.81): 1.00. Stage 1 ends with `product-summary.md` (R-1…R-6, out of scope, choices, assumptions) and stops for confirmation; no architecture, plan, code or epics before it.
