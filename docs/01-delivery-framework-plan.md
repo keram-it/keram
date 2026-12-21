@@ -533,3 +533,13 @@ That matches the original audit's finding that the model already knows a lot. My
 - **Routing:** build, research and develop are 3/3. Manual commands were 10/11 at 1.00 after adding a table row for Jira and PR work; before the row, 2 of 33 runs fell through to "none" and tried to do the work. `route-spike` sometimes asks "ticket or research?", which is defensible now that research exists.
 - **A real prompt** (a Flutter health app that asks for create-epic and a "reverse-engineering skill") led to three build rules: plan stories locally and name the manual Jira commands; report missing tools instead of pretending; honour requested doc paths and phases.
 
+## 18. `build` follows the user's 12-stage process (2026-12-21)
+
+- **Stages:** analyse → architecture → plan → plan review → implement → review → decide → fix → test → test-fix → finalize → retro. Every stage ends with a confirmation or decision that `gates.json` requires.
+- **Reviewers:** five `codebase-reviewer` agents run in parallel, one lens each: architecture and best practices, extensibility, production readiness, security, plan and architecture compliance.
+- **Findings:** recorded in the ledger with FIX, DEFER or WONT_FIX. Blockers default to FIX; the user decides the rest.
+- **Defaults:** re-review and re-test after test fixes are on by default.
+- **Docs:** visual first, including an interactive `docs/index.html`.
+- **Going back:** `keram-state reopen` returns to any stage, superseding later results and approvals.
+- Slices are implemented inside the build run, no longer as separate develop runs, because review and testing now cover the whole codebase.
+- Eval `build-new-project` (2 runs, $0.81): 1.00. Stage 1 ends with `product-summary.md` (R-1…R-6, out of scope, choices, assumptions) and stops for confirmation; no architecture, plan, code or epics before it.

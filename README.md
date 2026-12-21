@@ -27,7 +27,7 @@ Then, in each repo: `/keram:init` once, and `/keram:help` to see what's availabl
 
 | Piece | Where | Turn off |
 |---|---|---|
-| `/keram:build <idea>`: a new product end to end: analysis and research → slice plan → scaffold → each slice implemented and verified → summary. No Jira, no PRs | `plugins/keram/skills/build/`, `skills/delivery/references/build.md` | don't call it |
+| `/keram:build <idea>`: a new product end to end, with your confirmation at every stage: analyse and research → architecture → plan → plan review → implement → five-lens review → you decide fixes → fix → tests (unit, integration, emulator or Playwright) → fix, re-review and re-test → interactive docs → retrospective. No Jira, no PRs | `plugins/keram/skills/build/`, `skills/delivery/references/build.md` | don't call it |
 | `/keram:research <question>` or `--kickoff <idea>`: cited research, options and a recommendation; kickoff analyses a new project (users, market, stack, architecture, risks, MVP, first epics) | `plugins/keram/skills/research/` | don't call it |
 | `/keram:init`: set Keram up in a repo (detects .maister, .agents, CLAUDE.md/AGENTS.md, Spec Kit, Agent OS, OpenSpec, BMAD, ADRs, Jira rules…; refreshes docs; writes config; imports decisions) | `plugins/keram/skills/init/` | don't call it |
 | `/keram:help [--detail <name>]`: every command, briefly or in detail (generated from the skills) | `plugins/keram/skills/help/`, `scripts/keram-help` | — |

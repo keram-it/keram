@@ -67,6 +67,12 @@ requirements-review:
   note: subagent type keram:requirements-reviewer; a fresh one per round
   fallback: a fresh general-purpose agent given agents/requirements-reviewer.md as its instructions; never review inline
 
+codebase-review:
+  purpose: whole-codebase review through one lens (architecture, extensibility, production readiness, security, plan compliance)
+  providers: [keram-agent:codebase-reviewer]
+  note: build runs five in parallel; see skills/delivery/references/build-review.md
+  fallback: a fresh general-purpose agent given agents/codebase-reviewer.md; never review inline
+
 functional-verification:
   purpose: exercise the behaviour against acceptance criteria with fresh context
   providers: [keram-agent:verifier]

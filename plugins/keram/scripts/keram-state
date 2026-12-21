@@ -18,7 +18,9 @@ STATUSES = ("passed", "failed", "not_applicable", "not_executed", "blocked", "ne
 NEEDS_REASON = ("not_applicable", "not_executed", "blocked", "failed")
 DEPTHS = ("lightweight", "standard", "complex")
 RUN_STATUSES = ("active", "paused", "done", "stopped")
-DECISIONS = ("ACCEPT", "PARTIAL", "DISCUSS", "REJECT", "ALREADY_RESOLVED")
+DECISIONS = ("ACCEPT", "PARTIAL", "DISCUSS", "REJECT", "ALREADY_RESOLVED",  # PR review threads
+             "FIX", "DEFER", "WONT_FIX")  # build review and test findings
+NEEDS_CHANGE = ("ACCEPT", "PARTIAL", "FIX")
 PASS, FAIL, HUMAN = 0, 1, 2
 MAX_HASH_BYTES = 5 * 1024 * 1024
 _RANK = {PASS: 0, HUMAN: 1, FAIL: 2}
@@ -226,7 +228,7 @@ def stage_defs(state, gates):
 
 
 def env_of(ctx):
-    return {"cwd": ctx["cwd"], "root": ctx["root"], "tree": tree_fingerprint(ctx["cwd"], ctx["root"])}
+    return {"cwd": ctx["cwd"], "tree": tree_fingerprint(ctx["cwd"], ctx["root"])}
 
 
 def evidence_ok(ev, env):
@@ -263,8 +265,6 @@ def eval_gate(state, stage_id, gdef, env):
         return eval_coverage(state, key, rec)
     if kind == "ledger":
         return eval_ledger(state, key, rec, gdef.get("require", ["decision"]))
-    if kind == "children":
-        return eval_children(state, key, env)
     if kind == "ac":
         return eval_ac(state, key, rec, env)
 
@@ -348,7 +348,7 @@ def eval_ledger(state, key, rec, require):
         if not it.get("reason"):
             worst = FAIL
             notes.append(f"{it['id']} {d} without a reason")
-        if "change" in require and d in ("ACCEPT", "PARTIAL") and not it.get("change"):
+        if "change" in require and d in NEEDS_CHANGE and not it.get("change"):
             worst = FAIL
             notes.append(f"{it['id']} {d} without the change it made (--change)")
         if "reply" in require and not it.get("reply"):
@@ -362,34 +362,6 @@ def eval_ledger(state, key, rec, require):
         for it in items:
             counts[it["decision"]] = counts.get(it["decision"], 0) + 1
         return PASS, f"{key}: {len(items)} threads: " + ", ".join(f"{k} {v}" for k, v in sorted(counts.items()))
-    return worst, f"{key}: " + "; ".join(notes)
-
-
-def eval_children(state, key, env):
-    """Every child run (a build's slices) is done; a stopped one needs the user's acceptance."""
-    children = state.get("children", [])
-    if not children:
-        return FAIL, f"{key}: no slice runs recorded"
-    worst, notes = PASS, []
-    for c in children:
-        found = [d for d in all_runs(env["root"]) if os.path.basename(d) == c["run"]]
-        if not found:
-            worst = FAIL
-            notes.append(f"{c['label']} ({c['run']}) not found")
-            continue
-        st = load(found[0])["status"]
-        if st == "done":
-            continue
-        if st == "stopped" and has_approval(state, f"child:{c['run']}"):
-            continue
-        if st == "stopped":
-            worst = worse(worst, HUMAN)
-            notes.append(f"{c['label']} stopped; the user must accept it (approve child:{c['run']})")
-        else:
-            worst = FAIL
-            notes.append(f"{c['label']} is {st}")
-    if worst == PASS:
-        return PASS, f"{key}: {len(children)} slice runs done"
     return worst, f"{key}: " + "; ".join(notes)
 
 
@@ -565,9 +537,6 @@ def cmd_show(args, ctx):
                 print(f"    [{['ok', 'FAIL', 'USER'][code]}] {msg}")
     for a in s.get("acceptance_criteria", []):
         print(f"  {a['id']:<8} {a.get('level', 'own'):<6} {a.get('status', '-'):<13} {a.get('parent') or a.get('covered_by') or ''} {a.get('reason') or ''}")
-    for c in s.get("children", []):
-        cd = [x for x in all_runs(ctx["root"]) if os.path.basename(x) == c["run"]]
-        print(f"  {c['label']:<6} {load(cd[0])['status'] if cd else 'missing':<8} {c['run']}")
     for it in s.get("items", []):
         flags = (" escalated" if it.get("escalate") else "") + (" reply" if it.get("reply") else "")
         print(f"  {it['id']:<6} {it.get('decision', '-'):<17} {it.get('text') or ''}{flags}")
@@ -671,18 +640,6 @@ def cmd_item(args, ctx):
     print(f"{it['id']}: {it.get('decision', 'recorded')}")
 
 
-def cmd_child(args, ctx):
-    d = run_dir_of(ctx, args.run)
-    s = load(d)
-    if not [x for x in all_runs(ctx["root"]) if os.path.basename(x) == args.child]:
-        die(f"child run not found: {args.child}")
-    kids = s.setdefault("children", [])
-    if not any(k["run"] == args.child for k in kids):
-        kids.append({"run": args.child, "label": args.label or args.child})
-    save(d, s)
-    print(f"{args.label or args.child}: {args.child}")
-
-
 def cmd_source(args, ctx):
     d = run_dir_of(ctx, args.run)
     s = load(d)
@@ -773,6 +730,30 @@ def cmd_finish(args, ctx):
         s["status_reason"] = args.reason
     save(d, s)
     print(f"{s['run_id']}: {args.status}")
+
+
+def cmd_reopen(args, ctx):
+    """Go back to a stage: its results and every later stage's results and approvals are superseded."""
+    d = run_dir_of(ctx, args.run)
+    s = load(d)
+    gates = load_gates()
+    names = [x["id"] for x in stage_defs(s, gates)]
+    if args.stage not in names:
+        die(f"stage {args.stage} is not part of {s['workflow']}; stages: {', '.join(names)}")
+    later = names[names.index(args.stage):]
+    actions = {g["action"] for st in stage_defs(s, gates) if st["id"] in later for g in st["exit"] if g.get("action")}
+    actions |= {f"gate:{st}.{g}" for st in later for g in s["gates"].get(st, {})}
+    s.setdefault("superseded", []).append({
+        "at": now(), "reason": f"reopened at {args.stage}: {args.reason}",
+        "gates": {st: s["gates"][st] for st in later if st in s["gates"]},
+        "approvals": [a for a in s.get("approvals", []) if a["action"] in actions],
+    })
+    s["gates"] = {st: g for st, g in s["gates"].items() if st not in later}
+    s["approvals"] = [a for a in s.get("approvals", []) if a["action"] not in actions]
+    s["stages_done"] = [st for st in s["stages_done"] if st not in later]
+    s["stage"], s["status"] = args.stage, "active"
+    save(d, s)
+    print(json.dumps({"run": s["run_id"], "stage": args.stage, "superseded_stages": later}, indent=2))
 
 
 def cmd_resume(args, ctx):
@@ -881,10 +862,6 @@ def main(argv=None):
     q.add_argument("--escalate", help="why the user must decide (conflict, requirement or architecture change)")
     q.add_argument("--reply-file", dest="reply_file", help="path to the drafted reply")
 
-    q = sub.add_parser("child", help="link a slice run (a develop run) to its build run")
-    q.add_argument("run"); q.add_argument("action", choices=("add",)); q.add_argument("child")
-    q.add_argument("--label", help="e.g. S1")
-
     q = sub.add_parser("source", help="record (or update) a requirement source after init, e.g. text:<run folder>/input.md")
     q.add_argument("run"); q.add_argument("spec")
 
@@ -905,6 +882,9 @@ def main(argv=None):
 
     q = sub.add_parser("finish", help="mark a run paused, stopped or done (done checks every stage)")
     q.add_argument("run"); q.add_argument("status", choices=("paused", "stopped", "done")); q.add_argument("--reason")
+
+    q = sub.add_parser("reopen", help="go back to a stage; its and later stages' results and approvals are superseded")
+    q.add_argument("run"); q.add_argument("stage"); q.add_argument("--reason", required=True)
 
     q = sub.add_parser("resume", help="compare sources and code with the recorded state")
     q.add_argument("run"); q.add_argument("--source", action="append")
