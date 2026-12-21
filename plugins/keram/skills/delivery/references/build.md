@@ -1,67 +1,114 @@
-# Build: from an idea to working, verified software
+# Build: from an idea to working, reviewed, tested and documented software
 
-**Goal:** the product the user described exists, runs, and is verified slice by slice against agreed requirements, with every decision and check on record.
+The user keeps full control: every stage ends with something they confirm or decide, and `keram-state advance` refuses to move on without it. Ask clarifying questions at any stage when the answer changes what you'd do (`P/policies/decisions.md`, at most 4 per call, each with a recommendation). A standing instruction to use your recommendations covers only small choices, never a stage's confirmation or a finding decision.
 
-**Out of scope:** Jira and pull requests. Build never creates epics, stories or issues, never opens or reviews PRs, and never posts anywhere. Those are manual commands the user runs themselves. The plan lives in the run folder.
+**Out of scope:** Jira and pull requests. Never run create-epic, split-epic, refine-epic, create-issue, review-pr or address-pr-feedback; they're manual commands. If the request asks for them, plan the stories locally, and name the commands in the final message.
 
-**When the request asks for more than build does:**
-- **Jira or PR skills named in the request** (create-epic, split-epic, refine-epic, create-issue, review-pr, address-pr-feedback): don't run them. The slice plan in step 2 holds the vertically sliced stories with acceptance criteria locally. In the final message, name the manual commands the user can run to put them into Jira.
-- **Skills, agents or tools the request names that aren't available** (for example a reverse-engineering skill): say so once, early, and say what you'll use instead (the `research` capability, official docs). Never act as if an unavailable tool ran.
-- **Document locations and phases the request specifies** (for example `docs/research/<topic>/`, `docs/adr/`, a phase roadmap): honour them. Write those documents where asked, as well as the run folder's summary, and plan slices within the user's phases unless research shows a dependency that forces another order (then say why).
-- **Very large requests:** the MVP in step 1 is the first slice set; the rest of the user's roadmap becomes later slice sets, planned when the MVP is done.
+**Requests that name more than Keram has:** if the request asks for a skill or tool that isn't available (for example a reverse-engineering skill), say so in stage 1 and say what you'll use instead. Never act as if it ran. Write documents where the request asks (for example `docs/research/…`, `docs/adr/`), and plan within the user's phases unless research shows a dependency that forces another order.
 
-`keram-state` means `python3 "P/scripts/keram-state"`. Start: `keram-state init --workflow build --slug <product> --depth complex` (or resume with `--run`).
+`keram-state` means `python3 "P/scripts/keram-state"`. Start: `keram-state init --workflow build --slug <product> --depth complex`. Resume with `--run`; go back to any stage with `keram-state reopen <run> <stage> --reason "…"`.
 
-## 1. Analyse, then the decisions gate
-Follow `P/skills/research/references/research.md` and `P/skills/research/references/kickoff.md` inside this run: frame, gather cited sources, then analyse users, market, requirements, stack options, architecture sketch, risks and MVP. Write `summary.md` as kickoff describes. Choices the request already makes (a stack, a platform, "no backend") are researched too: what supports them and what speaks against them.
+| # | Stage | Reference | Ends with |
+|---|---|---|---|
+| 1 | analyse | §1 | you confirm the product summary |
+| 2 | architecture | §2 | you confirm the architecture |
+| 3 | plan | §3 | you confirm the plan |
+| 4 | plan-review | §4 | gaps resolved or accepted |
+| 5 | implement | §5 | build, tests and lint ran |
+| 6–7 | review | `H/references/build-review.md` | you decide every finding |
+| 8 | fix | §8 | fixes recorded; re-review done |
+| 9 | test | `H/references/build-test.md` | you decide every test finding |
+| 10 | test-fix | §10 | fixes; re-review and re-test (on by default) |
+| 11 | finalize | `H/references/build-docs.md` | interactive docs written |
+| 12 | retro | §12 | your feedback recorded |
 
-Then present the **decisions gate** and wait. Nothing is planned, scaffolded or built before the user has decided. Show a table per group, each row with your recommendation, the main alternative and the reason:
-1. **Given in the request:** every choice the user already stated (stack, platforms, storage, backend or no backend, languages…), with what research found for or against it. The user confirms or changes each. Never treat a stated choice as final without showing it, and never reopen one without evidence.
-2. **Product and business:** target users, MVP scope and explicit non-goals, monetisation and licensing (including licences of data or assets the product would use), privacy and data posture, and which integrations or external dependencies come first.
-3. **Technical:** the stack details still open (frameworks, state management, persistence, packaging, test tooling) and the architecture.
+## 1. Analyse and research
+- Follow `P/skills/research/references/research.md` and `P/skills/research/references/kickoff.md` inside this run: frame, gather cited sources, then analyse users, market, requirements, constraints, risks and options. Research the choices the request already makes too, for and against.
+- Ask clarifying questions where the input is ambiguous and the answer matters.
+- Write `product-summary.md` (one screen, quick to confirm):
+  - **What we're building**, and for whom (3 sentences).
+  - **MVP scope:** R-1, R-2, … as observable outcomes.
+  - **Out of scope** for the MVP.
+  - **Choices from your request,** each confirmed or flagged with evidence.
+  - **Product and business decisions** taken, or still open.
+  - **Assumptions.**
+  - **Open questions.**
+- Ask: **Confirm, this is what we build (Recommended)** / Change it (the user says what) / Stop. On confirmation: record decisions as D-n, then `keram-state approve <run> confirm-product`, `keram-state gate <run> analyse product-confirmed passed`, advance.
 
-Ask in as few calls as the question budget allows (at most 4 questions per call), recommendations first. Decisions the user leaves to you are recorded as D-n with source "user, delegated"; a standing instruction to use your recommendations covers only small choices, never this gate. Record every decision as D-n, then `keram-state approve <run> adopt-analysis` and `keram-state gate <run> analyse analysis-adopted passed`. Advance.
+## 2. Architecture
+- Ask how it should be built where the choice is significant: stack details still open, module boundaries, storage and sync, integration approach, offline behaviour, security model. Give options with trade-offs, recommendation first.
+- Write `architecture.md`:
+  - C4 context and container diagrams (Mermaid);
+  - the module and package layout;
+  - the data model (ER diagram);
+  - one sequence diagram per key flow;
+  - extension points;
+  - cross-cutting concerns (errors, logging, security, localisation, accessibility);
+  - a decisions table (D-n).
 
-## 2. Plan the slices (gate: you approve the plan)
-- **MVP requirements:** number them R-1, R-2… from the adopted MVP scope. Record each: `keram-state ac <run> add R-n --level parent --text "<short>"`.
-- **Vertical slices,** per `P/skills/product/rules/slicing.md` (vertical, INVEST, increments, coverage). The first slice is the thinnest end-to-end path a user can try. Each slice has 3–6 acceptance criteria that trace to R-n: record them with `keram-state ac <run> add S<k>-AC-<m> --level child --parent R-n`.
-- **Scaffold first:** the plan starts with the project skeleton, then the slices in delivery order.
-- Write `plan.md`: architecture (Mermaid), the slice table (slice · goal · ACs → R-n · depends on), the verification approach per slice, and the risks.
-- `keram-state check <run> plan` must show full coverage before you ask. Then ask: Approve the plan (Recommended) / Revise / Stop. On approval: `keram-state approve <run> approve-slices` and `keram-state gate <run> plan slices-approved passed`. Advance.
+  Offer ADRs for the significant decisions, in the repo's ADR folder.
+- Ask: **Confirm, this is how it's built (Recommended)** / Change it / Stop. Then `approve confirm-architecture`, gate `architecture architecture-confirmed passed`, advance.
 
-## 3. Scaffold
-Create the project skeleton for the adopted stack, using the stack's own generator where one exists: dependency manifest, source layout, a test runner, a linter or formatter, a `README` with how to build, run and test, and `.gitignore`. Add a minimal CI file only if the user wants one.
-- Run build, tests (a trivial passing test is fine) and lint, and record each: `keram-state gate <run> scaffold <build|tests|lint> passed --command "<cmd>" --exit-code 0`. A tool that can't be installed here is `blocked` with the reason, and the user decides.
-- Run the `onboard` skill once, so the project docs (`AGENTS.md` or `.agents/docs`) record the commands and conventions every slice will follow.
+## 3. Plan
+- Record each requirement: `keram-state ac <run> add R-n --level parent --text "…"`.
+- Slice the work vertically, per `P/skills/product/rules/slicing.md`. Slice 0 is the scaffold: the project skeleton, with build, test and lint working. Each later slice has 3–6 acceptance criteria tracing to R-n: `keram-state ac <run> add S<k>-AC-<m> --level child --parent R-n`.
+- Write `plan.md`: a slice table (slice · goal · ACs → R-n · depends on · test approach), the testing strategy per level, the order and milestones, and the risks.
+- `keram-state check <run> plan` must show full coverage. Ask questions if slicing raises any. Then ask: **Confirm the plan (Recommended)** / Change it / Stop. Then `approve confirm-plan`, gate `plan plan-confirmed passed`, advance.
 
-Advance.
+## 4. Plan review
+Compare `plan.md` and `architecture.md` with the original request, `product-summary.md`, the assumptions and the decisions:
+- every request requirement maps to an R-n, or is explicitly out of scope;
+- every R-n has slices and a test approach;
+- the architecture supports every R-n and the choices from the request;
+- assumptions are still plausible after the research;
+- risks have mitigations;
+- nothing in the plan contradicts a decision.
 
-## 4. Build the slices
-For each slice, in order:
-1. Invoke the `develop` skill (Skill tool, `keram:develop`) with args: `--slice-of <build-run> --slice S<k> --depth standard`, plus the slice's goal and acceptance criteria from `plan.md`. Develop runs its own stages (discover, plan, implement, review, verify, finalize) in its own run, with its own evidence.
-2. Link it: `keram-state child <build-run> add <develop-run> --label S<k>`.
-3. When develop returns, read its result: done, done with accepted gaps, or stopped.
+List each gap with its proposed fix and ask how to resolve it (at most 4 per call). Apply the answers to the plan or architecture; a change to a confirmed document is shown to the user again. Then `keram-state gate <run> plan-review gaps-resolved passed`, or `needs_approval` listing the gaps the user accepted, followed by `keram-state approve <run> gate:plan-review.gaps-resolved`. Advance.
 
-**Rhythm:**
-- After the first slice, check in: what works, how to try it, and anything the plan should change. Then continue unless the user objects.
-- After that, continue slice after slice. Stop and ask only for a blocking question, a gate that needs the user, or a slice that stops.
-- A requirement change mid-build updates `plan.md` and the R-n/AC records, and the user approves the revised plan.
+## 5. Implement
+Build slice 0 (the scaffold), then each slice in order, following `H/references/implement.md`: incremental, tests with or before the code, project conventions, and checks recorded as they run. Ask when something the plan didn't settle matters. Record each slice AC's test-level result: `keram-state ac <run> set S<k>-AC-<m> --status passed --command "<test cmd>" --exit-code 0` (or `failed` / `blocked` with the reason).
 
-When every slice is done (or stopped and accepted by the user with `keram-state approve <build-run> child:<run>`): `keram-state advance <run>`.
+After slice 0, run the `onboard` skill once, so `AGENTS.md` or `.agents/docs` records the commands and conventions. After slice 1, show the user what works and how to try it, and continue unless they object.
 
-## 5. Verify the whole
-- Run the full test suite, build and lint on the final code, and record `keram-state gate <run> verify regression passed --command … --exit-code 0`.
-- Walk every R-n: which slice ACs and evidence cover it. Run the end-to-end user path from slice 1 once more on the final code. Record `keram-state gate <run> verify requirements-verified passed` (or `needs_approval` listing the gaps, then the user decides). Advance.
+When every slice is in, record `slices-implemented`, plus `build`, `tests` and `lint` with commands and exit codes, then advance.
 
-## 6. Finalize
-Write the build's `summary.md` (append to the analysis summary under `## Build result`):
+## 6–7. Review and decide
+Follow `H/references/build-review.md`: five reviewers in parallel, consolidation, and the decision table. The user decides every finding; blockers default to FIX. Gates: `review reviewers-ran passed`, then `findings-decided` passes once every finding has a decision. Advance.
+
+## 8. Fix and re-review
+Fix the FIX findings, updating tests, and record each change: `keram-state item <run> set F-<n> --change "<file:line or summary>"`. Re-run the affected tests and record `fix tests`. Then re-review per `build-review.md` §Re-review; new findings go through the decision table. When nothing decided FIX is open: `fix re-review passed`, advance.
+
+## 9. Test
+Follow `H/references/build-test.md`: every level the environment allows, evidence per requirement, findings prioritised with recommended fixes. The user decides, including whether to re-review and re-test after the fixes (both default yes).
+
+## 10. Fix, re-review, re-test
+Fix the FIX test findings and record the changes. Then, per the user's choices:
+- **re-review** with the affected lenses plus lens C, then `test-fix re-review passed`, or `not_applicable --reason "user turned re-review off"`;
+- **re-test** with the full suite (and end to end where it ran before), then `test-fix re-test passed --command … --exit-code 0`, or `not_applicable` with the reason.
+
+New findings go back through the decision table. Advance.
+
+## 11. Finalize
+Follow `H/references/build-docs.md`: README, architecture with C4, sequence, ER and class diagrams, ADRs, a user guide with screenshots, a testing report, and the interactive `docs/index.html`. Ask the user to look at the page. Gate `finalize docs-written passed --artifact docs/index.html`. Then append `## Build result` to `summary.md`:
 - what was built;
 - how to run it;
-- each R-n with its status and evidence (from the slice runs);
-- decisions D-n;
-- known limitations and risks;
-- what to build next.
+- each R-n with status and evidence;
+- decisions;
+- known limitations;
+- the deferred findings.
 
-`keram-state gate <run> finalize summary-written passed --artifact <run folder>/summary.md`, then `keram-state finish <run> done`.
+Gate `finalize summary-written passed --artifact <run folder>/summary.md`, advance.
 
-Final message: the outcome, how to try it, the requirements table, and what wasn't verified. Offer to commit. Nothing is committed, pushed or published without the user's go-ahead.
+## 12. Retrospective
+Ask about the result, in one call:
+1. **Product:** does it match what you wanted? (Yes / Mostly / No)
+2. **Architecture and code:** are you happy with how it's built?
+3. **Revisit a stage:** none, or which one (analyse, architecture, plan, implement, review, test, docs)?
+4. **Anything to change** about the project's assumptions, or about this workflow?
+
+Record the answers in `work.md` `## Retrospective`. Based on them:
+- recommend concrete changes, to project assumptions (with their impact) or to the workflow (for example a gate to add or drop, or a default to flip);
+- if the user picks a stage to revisit, run `keram-state reopen <run> <stage> --reason "<their answer>"` and continue from there.
+
+Otherwise, `keram-state gate <run> retro feedback-recorded passed` and `keram-state finish <run> done`. Offer to commit. Nothing is committed, pushed or published without the user's go-ahead. If the request asked for Jira items, name the manual commands (`/keram:create-epic`, `/keram:split-epic`) the user can run with `plan.md` as input.

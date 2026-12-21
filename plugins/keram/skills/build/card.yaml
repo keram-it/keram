@@ -1,25 +1,31 @@
 name: build
-version: 0.1.0
+version: 0.2.0
 status: experimental
 role: entry
 purpose: >-
-  Analyse (kickoff research; you adopt stack, MVP and architecture) → plan vertical slices with
-  requirements coverage (you approve) → scaffold with build, test and lint checks → each slice as a
-  develop run with tests, review and functional verification → full regression and requirements
-  check → summary with how to run it.
+  Twelve stages, each ending with something you confirm or decide: analyse and research
+  (you confirm the product summary) → architecture (you confirm it) → plan (you confirm it) →
+  plan review against your input and assumptions (gaps resolved with you) → implement slice by
+  slice with tests → five parallel reviewers (architecture and best practices, extensibility,
+  production readiness, security, plan and architecture compliance) → you decide each finding
+  (blockers default to fix) → fix and re-review → tests at every level the environment allows
+  (unit, integration, emulator or Playwright end to end) → you decide → fix, re-review and re-test
+  (both on by default) → interactive docs (diagrams, UML, screenshots) → retrospective, with the
+  option to go back to any stage.
 inputs:
-  - "an idea for a new product, app or tool"
+  - "an idea for a new product, app or tool (a short line or a long brief)"
   - "--run <id> to resume"
 outputs:
-  - "working, tested code in the repo (not committed without your go-ahead)"
-  - "build run folder: summary.md (analysis and result), plan.md, R-n requirements with coverage"
-  - "one develop run per slice with its own evidence, linked to the build run"
+  - "working, reviewed, tested code (never committed without your go-ahead)"
+  - "product-summary.md, architecture.md, plan.md, summary.md in the build run folder"
+  - "docs/: README, architecture with diagrams, ADRs, user guide with screenshots, testing report, interactive docs/index.html"
+  - "a ledger of every review and test finding with your decision"
 verification:
-  - "evals/build-*, route-build"
+  - "evals/build-*, route-build; tests/state (BuildFlow)"
 limitations:
-  - "Never creates Jira items or pull requests; those are manual commands"
-  - "Asks you at three points: the decisions gate after the analysis (choices from your request to confirm, product and business decisions, technical decisions), approving the slice plan, and after the first slice"
-  - "Long builds cost accordingly: every slice is a full standard-depth develop run"
+  - "Never runs Jira or PR commands; those are manual"
+  - "End-to-end testing depends on what the machine has (emulators, simulators, browsers); missing ones are reported, never faked"
+  - "A full run is long and costly: five reviewers per round plus tests"
 sources:
-  - "ADR-0012; composes research (kickoff), the product slicing rules, onboard and develop"
+  - "The user's 12-stage process (2026-12-21); composes research (kickoff), slicing rules, implement and onboard"
 metrics: {}

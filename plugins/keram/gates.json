@@ -7,7 +7,6 @@
     "approval": "passed needs a user approval for the named action",
     "ac": "every acceptance criterion passed with current evidence; not_executed or blocked ones need the user's approval (ac-gaps)",
     "coverage": "every parent-level acceptance criterion is covered by a child criterion or a cross-story verification",
-    "children": "every linked child run (a build's slices) is done; a stopped one needs the user's approval (child:<run>)",
     "ledger": "every PR review thread has a decision with a reason (ACCEPT/PARTIAL also the change; 'reply' requires a drafted reply); escalated threads need the user's approval"
   },
   "workflows": {
@@ -129,22 +128,44 @@
     "build": {
       "type": "build",
       "stages": [
-        { "id": "analyse", "exit": [{ "id": "analysis-adopted", "kind": "approval", "action": "adopt-analysis" }] },
+        { "id": "analyse", "exit": [{ "id": "product-confirmed", "kind": "approval", "action": "confirm-product" }] },
+        { "id": "architecture", "exit": [{ "id": "architecture-confirmed", "kind": "approval", "action": "confirm-architecture" }] },
         { "id": "plan", "exit": [
-          { "id": "slices-approved", "kind": "approval", "action": "approve-slices" },
+          { "id": "plan-confirmed", "kind": "approval", "action": "confirm-plan" },
           { "id": "coverage", "kind": "coverage" }
         ] },
-        { "id": "scaffold", "exit": [
+        { "id": "plan-review", "exit": [{ "id": "gaps-resolved" }] },
+        { "id": "implement", "exit": [
+          { "id": "slices-implemented" },
           { "id": "build", "kind": "evidence" },
           { "id": "tests", "kind": "evidence" },
           { "id": "lint", "kind": "evidence" }
         ] },
-        { "id": "slices", "exit": [{ "id": "all-slices-done", "kind": "children" }] },
-        { "id": "verify", "exit": [
-          { "id": "requirements-verified" },
-          { "id": "regression", "kind": "evidence" }
+        { "id": "review", "exit": [
+          { "id": "reviewers-ran" },
+          { "id": "findings-decided", "kind": "ledger", "require": ["decision"] }
         ] },
-        { "id": "finalize", "exit": [{ "id": "summary-written" }] }
+        { "id": "fix", "exit": [
+          { "id": "fixes-applied", "kind": "ledger", "require": ["decision", "change"] },
+          { "id": "tests", "kind": "evidence" },
+          { "id": "re-review" }
+        ] },
+        { "id": "test", "exit": [
+          { "id": "test-suite", "kind": "evidence" },
+          { "id": "end-to-end", "kind": "evidence" },
+          { "id": "requirements-verified" },
+          { "id": "test-findings-decided", "kind": "ledger", "require": ["decision"] }
+        ] },
+        { "id": "test-fix", "exit": [
+          { "id": "fixes-applied", "kind": "ledger", "require": ["decision", "change"] },
+          { "id": "re-review" },
+          { "id": "re-test", "kind": "evidence" }
+        ] },
+        { "id": "finalize", "exit": [
+          { "id": "docs-written" },
+          { "id": "summary-written" }
+        ] },
+        { "id": "retro", "exit": [{ "id": "feedback-recorded" }] }
       ]
     }
   }

@@ -43,8 +43,5 @@ Statuses come from the run state (`keram-state show <run>`), never from memory.
 - `keram-state gate <run> finalize summary-written passed --artifact <run folder>/summary.md` (lightweight: `--reason "summary in final message"` and status `not_applicable` instead).
 - `keram-state finish <run> done`. It re-checks every stage; if it refuses, say why.
 
-## 4. A slice of a build
-When `--slice-of <build-run>` was given, finish the run as above, then return a short result to the build: done or not, the AC table and what wasn't verified. Skip the commit and PR offers; the build continues.
-
-## 5. Final message
+## 4. Final message
 Lead with the outcome: done, done with accepted gaps, or not done, and why. Then the AC table, what wasn't verified, the suggested pull request title and description, and the path to `summary.md`. Offer the next steps: commit, push, open the pull request, update the issue. **Do none of them without the user's go-ahead for that action.**

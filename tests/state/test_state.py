@@ -393,35 +393,47 @@ class Ledger(unittest.TestCase):
         self.assertNotEqual(self.r.run("item", self.run, "set", "T-1", "--decision", "MAYBE")[0], 0)
 
 
-class BuildChildren(unittest.TestCase):
-    def test_build_waits_for_its_slices(self):
-        r = Repo()
-        b = r.ok("init", "--workflow", "build", "--slug", "app", "--depth", "complex").strip()
-        code, rep = r.check(b, "slices")
-        self.assertEqual(code, FAIL)
-        self.assertIn("no slice runs recorded", " ".join(rep["gates"]))
-        s1 = r.ok("init", "--workflow", "develop", "--slug", "app-s1", "--depth", "standard").strip()
-        s2 = r.ok("init", "--workflow", "develop", "--slug", "app-s2", "--depth", "standard").strip()
-        r.ok("child", b, "add", os.path.basename(s1), "--label", "S1")
-        r.ok("child", b, "add", os.path.basename(s2), "--label", "S2")
-        code, rep = r.check(b, "slices")
-        self.assertEqual(code, FAIL)
-        self.assertIn("S1 is active", " ".join(rep["gates"]))
-        r.ok("finish", s2, "stopped", "--reason", "deferred by the user")
-        with open(os.path.join(s1, "state.json")) as f:
-            st = json.load(f)
-        st["status"] = "done"
-        with open(os.path.join(s1, "state.json"), "w") as f:
-            json.dump(st, f)
-        code, rep = r.check(b, "slices")
-        self.assertEqual(code, HUMAN)
-        r.ok("approve", b, "child:" + os.path.basename(s2))
-        self.assertEqual(r.check(b, "slices")[0], PASS)
+class BuildFlow(unittest.TestCase):
+    def setUp(self):
+        self.r = Repo()
+        self.b = self.r.ok("init", "--workflow", "build", "--slug", "app", "--depth", "complex").strip()
 
-    def test_child_must_exist(self):
-        r = Repo()
-        b = r.ok("init", "--workflow", "build", "--slug", "app", "--depth", "complex").strip()
-        self.assertEqual(r.run("child", b, "add", "2026-01-01-nope")[0], FAIL)
+    def confirm(self, stage, gate, action):
+        self.r.ok("approve", self.b, action)
+        self.r.ok("gate", self.b, stage, gate, "passed")
+        self.r.ok("advance", self.b)
+
+    def test_each_summary_needs_the_users_confirmation(self):
+        self.r.ok("gate", self.b, "analyse", "product-confirmed", "passed")
+        code, rep = self.r.check(self.b, "analyse")
+        self.assertEqual(code, FAIL)
+        self.assertIn("without a user approval for 'confirm-product'", " ".join(rep["gates"]))
+        self.confirm("analyse", "product-confirmed", "confirm-product")
+        self.assertEqual(self.r.state(self.b)["stage"], "architecture")
+
+    def test_reopen_supersedes_later_results_and_approvals(self):
+        self.confirm("analyse", "product-confirmed", "confirm-product")
+        self.confirm("architecture", "architecture-confirmed", "confirm-architecture")
+        out = json.loads(self.r.ok("reopen", self.b, "architecture", "--reason", "user wants a backend after all"))
+        self.assertEqual(out["superseded_stages"][0], "architecture")
+        st = self.r.state(self.b)
+        self.assertEqual(st["stage"], "architecture")
+        self.assertEqual([a["action"] for a in st["approvals"]], ["confirm-product"])  # earlier approval kept
+        self.assertNotIn("architecture", st["gates"])
+        self.assertEqual(self.r.run("advance", self.b)[0], FAIL)  # must be confirmed again
+
+    def test_review_findings_need_decisions_then_changes(self):
+        self.r.ok("item", self.b, "add", "F-1", "--text", "SQL built by string concatenation")
+        self.r.ok("item", self.b, "add", "F-2", "--text", "rename helper")
+        self.r.ok("item", self.b, "set", "F-1", "--decision", "FIX", "--reason", "blocker: injection")
+        self.r.ok("item", self.b, "set", "F-2", "--decision", "DEFER", "--reason", "nice to have; user deferred")
+        self.r.ok("gate", self.b, "review", "reviewers-ran", "passed")
+        self.assertEqual(self.r.check(self.b, "review")[0], PASS)
+        code, rep = self.r.check(self.b, "fix")
+        self.assertIn("F-1 FIX without the change", " ".join(rep["gates"]))
+
+    def test_reopen_rejects_unknown_stage(self):
+        self.assertEqual(self.r.run("reopen", self.b, "nope", "--reason", "x")[0], FAIL)
 
 
 class RetriesAndResume(unittest.TestCase):
