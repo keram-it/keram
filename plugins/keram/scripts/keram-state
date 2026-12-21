@@ -383,6 +383,8 @@ def limit_for(gates, loop, state):
     """Rounds allowed for a loop: the base limit (one number, or one per depth) plus one round per
     user grant (approval 'extra:<loop>'). None means the loop has no limit."""
     limit = gates["limits"].get(loop)
+    if limit is None and loop.startswith("revise-"):
+        limit = gates["limits"].get("revise")
     if isinstance(limit, dict):
         if state["depth"] not in limit:
             die(f"gates.json limits.{loop} has no entry for depth {state['depth']}")
@@ -649,10 +651,42 @@ def cmd_source(args, ctx):
     print(f"source {src['kind']}:{src['ref']} = {src['fingerprint']}")
 
 
+REFUSAL = re.compile(r"^\W*(no|nope|stop|revise|change|cancel|wait|not yet|nie|stop|zmie|anuluj|popraw)\b", re.I)
+
+
+def take_answer(run_dir, state, purpose):
+    """The user's answer that authorises this approval (ADR-0017): the newest answer recorded by the
+    hooks since the previous approval, and not a refusal. KERAM_APPROVALS=trust (set by the user)
+    skips the check for headless or CI use."""
+    if os.environ.get("KERAM_APPROVALS") == "trust":
+        return {"source": "trusted", "text": "KERAM_APPROVALS=trust"}
+    since = max([a.get("answer_at", "") for a in state.get("approvals", [])] + [""])
+    path = os.path.join(run_dir, "answers.jsonl")
+    answers = []
+    if os.path.isfile(path):
+        with open(path, encoding="utf-8") as f:
+            for line in f:
+                try:
+                    answers.append(json.loads(line))
+                except json.JSONDecodeError:
+                    continue
+    fresh = [a for a in answers if a.get("at", "") > since]
+    if not fresh:
+        die(f"no answer from the user since the last approval, so '{purpose}' can't be recorded. Ask the user, "
+            "and record the approval after they answer (answers are captured by Keram's hooks).", HUMAN)
+    latest = fresh[-1]
+    if REFUSAL.match(latest.get("text", "")):
+        die(f"the user's latest answer reads as a refusal or a change request: \"{latest['text'][:120]}\". "
+            f"Don't record '{purpose}'; act on what they said.", HUMAN)
+    return latest
+
+
 def cmd_approve(args, ctx):
     d = run_dir_of(ctx, args.run)
     s = load(d)
-    s.setdefault("approvals", []).append({"action": args.action, "note": args.note, "at": now()})
+    answer = take_answer(d, s, args.action)
+    s.setdefault("approvals", []).append({"action": args.action, "note": args.note, "at": now(),
+                                          "answer_at": answer.get("at", now()), "answer": answer.get("text", "")[:300]})
     save(d, s)
     print(f"approved: {args.action}")
 
@@ -661,7 +695,9 @@ def cmd_retry(args, ctx):
     d = run_dir_of(ctx, args.run)
     s = load(d)
     if args.grant:
-        s.setdefault("approvals", []).append({"action": f"extra:{args.loop}", "note": args.note, "at": now()})
+        answer = take_answer(d, s, f"extra:{args.loop}")
+        s.setdefault("approvals", []).append({"action": f"extra:{args.loop}", "note": args.note, "at": now(),
+                                              "answer_at": answer.get("at", now()), "answer": answer.get("text", "")[:300]})
         save(d, s)
         print(f"{args.loop}: one extra round allowed by the user (limit now {limit_for(load_gates(), args.loop, s)})")
         return

@@ -14,6 +14,8 @@ import unittest
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 SCRIPT = os.path.join(ROOT, "plugins", "keram", "scripts", "keram-state")
+ANSWERS_HOOK = os.path.join(ROOT, "plugins", "keram", "hooks", "answers.py")
+RESUME_HOOK = os.path.join(ROOT, "plugins", "keram", "hooks", "resume.py")
 PASS, FAIL, HUMAN = 0, 1, 2
 
 
@@ -37,9 +39,13 @@ class Repo:
         with open(path, "w") as f:
             f.write(text)
 
-    def run(self, *args):
+    def run(self, *args, strict=False):
+        env = dict(os.environ)
+        env.pop("KERAM_APPROVALS", None)
+        if not strict:  # most tests exercise other behaviour; Approvals tests run strict
+            env["KERAM_APPROVALS"] = "trust"
         p = subprocess.run([sys.executable, "-I", SCRIPT, "--cwd", self.dir, *args],
-                           capture_output=True, text=True)
+                           capture_output=True, text=True, env=env)
         return p.returncode, p.stdout, p.stderr
 
     def ok(self, *args):
@@ -143,6 +149,62 @@ class InitAndFind(unittest.TestCase):
                        "--source", "url:https://x/doc?id=5=etag1").strip()
         src = r.state(run_dir)["sources"][0]
         self.assertEqual((src["ref"], src["fingerprint"]), ("https://x/doc?id=5", "etag1"))
+
+
+def hook(script, payload):
+    return subprocess.run([sys.executable, "-I", script], input=json.dumps(payload), capture_output=True, text=True)
+
+
+class Approvals(unittest.TestCase):
+    """ADR-0017: an approval needs an answer the hooks recorded from the user."""
+
+    def setUp(self):
+        self.r = Repo()
+        self.run = self.r.ok("init", "--workflow", "create-epic", "--slug", "e", "--depth", "standard").strip()
+
+    def say(self, text):
+        hook(ANSWERS_HOOK, {"hook_event_name": "UserPromptSubmit", "cwd": self.r.dir, "prompt": text})
+
+    def test_no_answer_no_approval(self):
+        code, _, err = self.r.run("approve", self.run, "approve-draft", strict=True)
+        self.assertEqual(code, HUMAN)
+        self.assertIn("no answer from the user", err)
+
+    def test_one_answer_authorises_one_approval(self):
+        self.say("Approve, looks good")
+        self.assertEqual(self.r.run("approve", self.run, "approve-draft", strict=True)[0], PASS)
+        self.assertEqual(self.r.run("approve", self.run, "publish", strict=True)[0], HUMAN)
+        st = self.r.state(self.run)
+        self.assertEqual(st["approvals"][0]["answer"], "Approve, looks good")
+
+    def test_refusal_is_respected(self):
+        self.say("No, change the title first")
+        code, _, err = self.r.run("approve", self.run, "approve-draft", strict=True)
+        self.assertEqual(code, HUMAN)
+        self.assertIn("refusal", err)
+
+    def test_question_answers_count_declines_dont(self):
+        hook(ANSWERS_HOOK, {"hook_event_name": "PostToolUse", "tool_name": "AskUserQuestion", "cwd": self.r.dir,
+                            "tool_response": "User declined to answer questions"})
+        self.assertEqual(self.r.run("approve", self.run, "approve-draft", strict=True)[0], HUMAN)
+        hook(ANSWERS_HOOK, {"hook_event_name": "PostToolUse", "tool_name": "AskUserQuestion", "cwd": self.r.dir,
+                            "tool_response": {"answers": {"Approve the draft?": "Approve (Recommended)"}}})
+        self.assertEqual(self.r.run("approve", self.run, "approve-draft", strict=True)[0], PASS)
+
+    def test_grant_needs_an_answer_too(self):
+        self.assertEqual(self.r.run("retry", self.run, "draft-review", "--grant", strict=True)[0], HUMAN)
+        self.say("yes, one more round")
+        self.assertEqual(self.r.run("retry", self.run, "draft-review", "--grant", strict=True)[0], PASS)
+
+    def test_answers_go_only_to_active_runs(self):
+        self.r.ok("finish", self.run, "paused")
+        self.say("approve")
+        self.assertFalse(os.path.exists(os.path.join(self.run, "answers.jsonl")))
+
+    def test_resume_hook_reports_the_stage(self):
+        out = hook(RESUME_HOOK, {"hook_event_name": "SessionStart", "source": "compact", "cwd": self.r.dir}).stdout
+        self.assertIn("stage intake", out)
+        self.assertIn("intake.scope-confirmed: not recorded", out)
 
 
 class Recall(unittest.TestCase):

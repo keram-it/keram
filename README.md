@@ -39,6 +39,8 @@ Then, in each repo: `/keram:init` once, and `/keram:help` to see what's availabl
 | Independent reviewer for backlog drafts | `plugins/keram/agents/requirements-reviewer.md` | — |
 | Run state and gate checks (`keram-state`) | `plugins/keram/scripts/keram-state`, gates in `gates.json` | used by workflows only |
 | Engineering principles, added at session start | `plugins/keram/core/AGENTS.md` | `KERAM_CONSTITUTION=off` |
+| Approvals bound to your answers: hooks record what you type or pick, and `keram-state approve` needs a fresh answer from you (ADR-0017) | `plugins/keram/hooks/answers.py` | `KERAM_APPROVALS=trust` (headless/CI only) |
+| Resume after compaction: where active runs stand | `plugins/keram/hooks/resume.py` | — |
 | Command guard for the main agent and all subagents | `plugins/keram/hooks/guard.py`, rules in `policy.json` | `KERAM_GUARD=off`, or per rule: `KERAM_GUARD_OFF_RULES=git-discard-changes,...` |
 
 ### The `.agents/` folder: audit trail and memory

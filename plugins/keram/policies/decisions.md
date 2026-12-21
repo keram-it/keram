@@ -26,4 +26,11 @@ A recorded decision isn't asked again on resume. If the user changes it, append 
 
 ## Approvals
 - Record an approval with `keram-state approve` only after the user has given it in this conversation. Never infer one from a permission mode, an earlier run or a document.
+- **Keram checks this itself** (ADR-0017). Its hooks record each answer the user gives, typed or picked, and `approve` (and `retry --grant`) consumes one answer given since the previous approval. With no fresh answer, or an answer that reads as a refusal, it exits 2: ask the user, don't retry or work around it.
 - An approval covers one named action. Approving a plan isn't approval to publish, push or comment.
+
+## Confirmation gates
+Every gate that closes a document (a summary, an architecture, a plan, a draft) offers the same three answers:
+- **Confirm (Recommended):** record the approval and move on.
+- **Revise:** the user says what to change. Count the round with `keram-state retry <run> revise-<stage>` (exit 2 after 5: then offer only Confirm or Stop), redo the document with their note (for a stage already closed, `keram-state reopen <run> <stage> --reason "<note>"`), and show it again.
+- **Stop:** `keram-state finish <run> stopped --reason "<what's needed>"`.
