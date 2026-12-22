@@ -201,6 +201,13 @@ class Approvals(unittest.TestCase):
         self.say("approve")
         self.assertFalse(os.path.exists(os.path.join(self.run, "answers.jsonl")))
 
+    def test_dashboard_shows_approvals_with_the_users_words(self):
+        self.say("Approve, ship it")
+        self.assertEqual(self.r.run("approve", self.run, "approve-draft", strict=True)[0], PASS)
+        page = open(os.path.join(self.run, "dashboard.html"), encoding="utf-8").read()
+        self.assertIn("Approve, ship it", page)
+        self.assertIn("intake.scope-confirmed", page)
+
     def test_resume_hook_reports_the_stage(self):
         out = hook(RESUME_HOOK, {"hook_event_name": "SessionStart", "source": "compact", "cwd": self.r.dir}).stdout
         self.assertIn("stage intake", out)

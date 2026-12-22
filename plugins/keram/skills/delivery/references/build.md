@@ -33,7 +33,8 @@ The user keeps full control: every stage ends with something they confirm or dec
   - **Product and business decisions** taken, or still open.
   - **Assumptions.**
   - **Open questions.**
-- Ask: **Confirm, this is what we build (Recommended)** / Change it (the user says what) / Stop. On confirmation: record decisions as D-n, then `keram-state approve <run> confirm-product`, `keram-state gate <run> analyse product-confirmed passed`, advance.
+- Write `product-explainer.html` per `H/references/explainer.md`.
+- Ask, giving the explainer and the run's `dashboard.html` first: **Confirm, this is what we build (Recommended)** / Revise (the user says what) / Stop (`P/policies/decisions.md` §Confirmation gates). On confirmation: record decisions as D-n, then `keram-state approve <run> confirm-product`, `keram-state gate <run> analyse product-confirmed passed`, advance.
 
 ## 2. Architecture
 - Ask how it should be built where the choice is significant: stack details still open, module boundaries, storage and sync, integration approach, offline behaviour, security model. Give options with trade-offs, recommendation first.
@@ -47,13 +48,14 @@ The user keeps full control: every stage ends with something they confirm or dec
   - a decisions table (D-n).
 
   Offer ADRs for the significant decisions, in the repo's ADR folder.
-- Ask: **Confirm, this is how it's built (Recommended)** / Change it / Stop. Then `approve confirm-architecture`, gate `architecture architecture-confirmed passed`, advance.
+- Write `architecture-explainer.html` per `H/references/explainer.md`.
+- Ask, giving the explainer first: **Confirm, this is how it's built (Recommended)** / Revise / Stop. Then `approve confirm-architecture`, gate `architecture architecture-confirmed passed`, advance.
 
 ## 3. Plan
 - Record each requirement: `keram-state ac <run> add R-n --level parent --text "…"`.
 - Slice the work vertically, per `P/skills/product/rules/slicing.md`. Slice 0 is the scaffold: the project skeleton, with build, test and lint working. Each later slice has 3–6 acceptance criteria tracing to R-n: `keram-state ac <run> add S<k>-AC-<m> --level child --parent R-n`.
 - Write `plan.md`: a slice table (slice · goal · ACs → R-n · depends on · test approach), the testing strategy per level, the order and milestones, and the risks.
-- `keram-state check <run> plan` must show full coverage. Ask questions if slicing raises any. Then ask: **Confirm the plan (Recommended)** / Change it / Stop. Then `approve confirm-plan`, gate `plan plan-confirmed passed`, advance.
+- `keram-state check <run> plan` must show full coverage. Ask questions if slicing raises any. Write `plan-explainer.html` per `H/references/explainer.md`. Then ask, giving the explainer first: **Confirm the plan (Recommended)** / Revise / Stop. Then `approve confirm-plan`, gate `plan plan-confirmed passed`, advance.
 
 ## 4. Plan review
 Compare `plan.md` and `architecture.md` with the original request, `product-summary.md`, the assumptions and the decisions:

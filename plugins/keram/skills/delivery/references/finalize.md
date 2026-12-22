@@ -39,6 +39,8 @@ Setup, steps and the expected result per criterion, especially those not verifie
 
 Statuses come from the run state (`keram-state show <run>`), never from memory.
 
+At standard and complex depth, also write `change-explainer.html` per `H/references/explainer.md`.
+
 ## 3. Close
 - `keram-state gate <run> finalize summary-written passed --artifact <run folder>/summary.md` (lightweight: `--reason "summary in final message"` and status `not_applicable` instead).
 - `keram-state finish <run> done`. It re-checks every stage; if it refuses, say why.

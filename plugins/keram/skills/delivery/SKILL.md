@@ -40,6 +40,7 @@ Decided in discover, from the request and the code:
 - **Read only the reference for the stage you're in.**
 - **Close each stage with `keram-state advance <run>`.** It refuses until that stage's gates hold. Report what it says; never restate a failure as a success.
 - **Evidence is tied to the code.** Any edit after a check makes that check stale; `advance` and `finish` fail until it's re-run. So the last verification always runs on the final code.
+- **The run's `dashboard.html`** (in its folder) is regenerated on every state change: stages, gates, your approvals, decisions, findings. Point the user to it at each gate.
 - **Statuses and evidence** follow `P/policies/evidence.md`. Decisions and approvals follow `P/policies/decisions.md`.
 
 ## Depth
