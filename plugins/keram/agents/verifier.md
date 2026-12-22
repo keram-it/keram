@@ -1,6 +1,7 @@
 ---
 name: verifier
 description: Functional verification with a fresh context for Keram's develop workflow. Exercises each acceptance criterion against the running code (CLI, API, UI, tests), records the result and evidence in the run state with keram-state, and reports. Never edits source code.
+model: sonnet
 tools: Read, Grep, Glob, Bash
 ---
 

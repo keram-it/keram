@@ -22,6 +22,9 @@ The user keeps full control: every stage ends with something they confirm or dec
 | 11 | finalize | `H/references/build-docs.md` | interactive docs written |
 | 12 | retro | §12 | your feedback recorded |
 
+## Audits
+Before stages 2 and 3 ask for confirmation, an independent `plan-auditor` agent (subagent type `keram:plan-auditor`; fallback: a general-purpose agent given `P/agents/plan-auditor.md`) audits the document against the request, `product-summary.md`, the decisions, the project profile, the research notes and the codebase. Apply each **obvious-fix**. Ask each **decision** with its options and recommendation (at most 4 per call). The confirmation question then lists what the audit fixed and what you decided, so the user confirms the audited document.
+
 ## 1. Analyse and research
 - Follow `P/skills/research/references/research.md` and `P/skills/research/references/kickoff.md` inside this run: frame, gather cited sources, then analyse users, market, requirements, constraints, risks and options. Research the choices the request already makes too, for and against.
 - Ask clarifying questions where the input is ambiguous and the answer matters.
@@ -34,7 +37,7 @@ The user keeps full control: every stage ends with something they confirm or dec
   - **Assumptions.**
   - **Open questions.**
 - Write `product-explainer.html` per `H/references/explainer.md`.
-- Ask, giving the explainer and the run's `dashboard.html` first: **Confirm, this is what we build (Recommended)** / Revise (the user says what) / Stop (`P/policies/decisions.md` §Confirmation gates). On confirmation: record decisions as D-n, then `keram-state approve <run> confirm-product`, `keram-state gate <run> analyse product-confirmed passed`, advance.
+- Ask, giving the explainer and the run's `dashboard.html` first: **Confirm, this is what we build (Recommended)** / Revise (the user says what) / Stop (`P/policies/decisions.md` §Confirmation gates). On confirmation: record decisions as D-n, write the **project profile** to `.agents/config.yml` (`project:` type, platforms, data sensitivity, release channel; create the file if needed and show the user the lines), then `keram-state approve <run> confirm-product`, `keram-state gate <run> analyse product-confirmed passed`, advance.
 
 ## 2. Architecture
 - Ask how it should be built where the choice is significant: stack details still open, module boundaries, storage and sync, integration approach, offline behaviour, security model. Give options with trade-offs, recommendation first.
@@ -48,6 +51,7 @@ The user keeps full control: every stage ends with something they confirm or dec
   - a decisions table (D-n).
 
   Offer ADRs for the significant decisions, in the repo's ADR folder.
+- **Audit before you ask:** dispatch the `plan-auditor` agent on `architecture.md` (see §Audits). Apply its obvious fixes, ask its decisions, then:
 - Write `architecture-explainer.html` per `H/references/explainer.md`.
 - Ask, giving the explainer first: **Confirm, this is how it's built (Recommended)** / Revise / Stop. Then `approve confirm-architecture`, gate `architecture architecture-confirmed passed`, advance.
 
@@ -55,7 +59,7 @@ The user keeps full control: every stage ends with something they confirm or dec
 - Record each requirement: `keram-state ac <run> add R-n --level parent --text "…"`.
 - Slice the work vertically, per `P/skills/product/rules/slicing.md`. Slice 0 is the scaffold: the project skeleton, with build, test and lint working. Each later slice has 3–6 acceptance criteria tracing to R-n: `keram-state ac <run> add S<k>-AC-<m> --level child --parent R-n`.
 - Write `plan.md`: a slice table (slice · goal · ACs → R-n · depends on · test approach), the testing strategy per level, the order and milestones, and the risks.
-- `keram-state check <run> plan` must show full coverage. Ask questions if slicing raises any. Write `plan-explainer.html` per `H/references/explainer.md`. Then ask, giving the explainer first: **Confirm the plan (Recommended)** / Revise / Stop. Then `approve confirm-plan`, gate `plan plan-confirmed passed`, advance.
+- `keram-state check <run> plan` must show full coverage. Ask questions if slicing raises any. **Audit before you ask:** dispatch the `plan-auditor` agent on `plan.md` (§Audits), apply its obvious fixes and ask its decisions. Write `plan-explainer.html` per `H/references/explainer.md`. Then ask, giving the explainer first: **Confirm the plan (Recommended)** / Revise / Stop. Then `approve confirm-plan`, gate `plan plan-confirmed passed`, advance.
 
 ## 4. Plan review
 Compare `plan.md` and `architecture.md` with the original request, `product-summary.md`, the assumptions and the decisions:

@@ -2,7 +2,7 @@
 
 ## Dispatch
 Run five `codebase-reviewer` agents (subagent type `keram:codebase-reviewer`) **in one message**, so they run in parallel. Each brief gives:
-- its lens and the lens checklist below;
+- its lens and the lens checklist below, and the **project profile** (`.agents/config.yml` `project:`): skip checks that don't apply to that type (no rate limiting for a CLI, no app-store rules for a library), and go deeper where the profile says so (sensitive data → privacy);
 - the paths of `product-summary.md`, `architecture.md` and `plan.md`, the D-n list, and the code root;
 - the round number. On a re-review, also the earlier findings for that lens and the changes made.
 

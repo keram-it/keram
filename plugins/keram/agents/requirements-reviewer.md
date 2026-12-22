@@ -1,6 +1,7 @@
 ---
 name: requirements-reviewer
 description: Read-only independent reviewer for epic, story, task, bug and spike drafts, story splits and epic refinements produced by Keram's product workflows. Runs a cold pass over the drafts, then a grounding pass against the run's research and decisions, and returns severity-tagged findings. Never edits.
+model: opus
 tools: Read, Grep, Glob
 ---
 

@@ -36,6 +36,7 @@ Propose `.agents/config.yml`, containing only keys with evidence:
 - `root:` only if neither default fits (rare).
 - `product.rules`, `product.templates`, `product.sources`, `product.checklist`, `product.output`: from tracker-rule folders found in step 1 (for example `jira/rules/`, `jira/templates/`). Never point at a folder that doesn't exist.
 - `product.tracker` and `product.jira.project` / `mapping`: from a tracker config file, or leave them out (workflows then work offline and ask at publish).
+- `project:` the **project profile**, from the code and docs: `type` (mobile-app, web-app, service, cli, library, monorepo), `platforms` (ios, android, web, macos …), `data` (none, personal, sensitive: health, finance, children), `release` (app stores, internal, package registry, server). Reviewers and testing size their checks by it. Leave out what you can't tell; a new project gets it from `build`.
 
 Show the proposed file and anything that would change in an existing one. Ask: Write it (Recommended) / Change it / Skip. On approval, write it, then `keram-state approve <run> write-config` and `keram-state gate <run> config config-written passed --artifact .agents/config.yml`. On Skip: `not_applicable --reason "user skipped configuration"`. Advance.
 

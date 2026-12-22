@@ -73,6 +73,11 @@ codebase-review:
   note: build runs five in parallel; see skills/delivery/references/build-review.md
   fallback: a fresh general-purpose agent given agents/codebase-reviewer.md; never review inline
 
+plan-audit:
+  purpose: independent audit of architecture and plan documents before the user confirms them
+  providers: [keram-agent:plan-auditor]
+  fallback: a fresh general-purpose agent given agents/plan-auditor.md; never self-audit
+
 functional-verification:
   purpose: exercise the behaviour against acceptance criteria with fresh context
   providers: [keram-agent:verifier]

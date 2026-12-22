@@ -3,6 +3,8 @@
 **Goal:** the product's behaviour is tested at every level the environment allows, each requirement has evidence, every gap is named, and the user decides what to fix.
 
 ## 1. Choose the levels
+Read the project profile (`.agents/config.yml` `project:`): its type and platforms decide which levels apply (a mobile app needs emulator or simulator end to end; a library doesn't).
+
 Use what the stack and the environment support (`P/adapters/verification.md`), and say which ran and which couldn't:
 
 | Level | Typical tools | What it proves |

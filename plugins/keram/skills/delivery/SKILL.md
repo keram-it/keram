@@ -62,6 +62,9 @@ The never-skipped list in `P/policies/depth.md` applies at every depth.
 - Acceptance criteria live in the state (`keram-state ac … add AC-n`), so verification can be checked per criterion.
 - Retry loops: `repair` (fix and re-check after review findings, limit 2) and `review` (re-review rounds, limit 2). `keram-state retry` exits 2 past the limit: stop and ask the user. Each extra round they allow is `keram-state retry <run> <loop> --grant`.
 
+## Agent models
+Keram's agents carry a default model (reviewers and auditors the strongest, the verifier a cheaper one). If `.agents/config.yml` has `agents: { <name>: { model: <sonnet|opus|haiku> } }`, pass that model when dispatching the agent.
+
 ## Capabilities
 Ask for capabilities, not tools. `P/adapters/capabilities.yaml` names the provider and fallback: `project-discovery`, `codebase-exploration`, `code-review`, `security-review`, `test-quality-review`, `error-handling-review`, `verification`, `debugging`, `functional-verification`. If a capability runs on its fallback, say so in the report. How to verify in a given environment: `P/adapters/verification.md`.
 
