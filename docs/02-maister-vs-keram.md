@@ -118,3 +118,4 @@ Each step ships with tests (`keram-state` and hooks), an eval where behaviour ch
 | 10 | `--context PATH` | build, develop, research |
 | 11 | Optional auto-fix | build-review decision table; off by default |
 
+Eval `build-new-project` after these changes (2 runs, $1.15): 1.00. Stage 1 writes `product-summary.md` and `product-explainer.html`, gives the explainer first, and stops for confirmation.
