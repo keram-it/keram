@@ -46,4 +46,8 @@ At standard and complex depth, also write `change-explainer.html` per `H/referen
 - `keram-state finish <run> done`. It re-checks every stage; if it refuses, say why.
 
 ## 4. Final message
-Lead with the outcome: done, done with accepted gaps, or not done, and why. Then the AC table, what wasn't verified, the suggested pull request title and description, and the path to `summary.md`. Offer the next steps: commit, push, open the pull request, update the issue. **Do none of them without the user's go-ahead for that action.**
+Lead with the outcome: done, done with accepted gaps, or not done, and why. Then the AC table, what wasn't verified, the suggested pull request title and description, and the path to `summary.md`. No recap of the session.
+
+Then:
+1. **Gate, not a trailing question.** Ask with AskUserQuestion which outward actions to take, naming the exact target: for example "Commit to `<branch>`?" Yes / No; once committed, "Push `<hash>` to `<branch>`?" Yes / No; then open the pull request, update the issue. **Do none of them without the user's go-ahead for that action.**
+2. **Next step.** One line: the next item from the run's plan, the project's roadmap or backlog, or the issue's parent epic, as a ready command, e.g. `Next: /keram:make add e2e tests for checkout`. If nothing is planned, propose the most useful follow-up (a gap from "Not verified and risks").

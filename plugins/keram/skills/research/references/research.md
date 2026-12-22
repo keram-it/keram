@@ -62,4 +62,4 @@ Ask which recommendations to adopt: Adopt the recommendation (Recommended) / Ado
 - record it in `work.md` `## Decisions` as `| D-n | <decision> | <reason> | user, <date> |`, so later workflows recall it as settled;
 - offer an ADR in the repo's existing ADR folder (or `docs/decisions/` if there's none). Write it only if the user says yes.
 
-Then `keram-state gate <run> report report-written passed --artifact <run folder>/summary.md` and `keram-state finish <run> done`. Nothing is committed; the run folder is meant to be committed with the work (ADR-0015).
+Then `keram-state gate <run> report report-written passed --artifact <run folder>/summary.md` and `keram-state finish <run> done`. Nothing is committed; the run folder is meant to be committed with the work (ADR-0015). End with one next step from `## Next steps`, as a ready command (`Next: /keram:make <adopted option>` or `/keram:create-epic <…>`).
