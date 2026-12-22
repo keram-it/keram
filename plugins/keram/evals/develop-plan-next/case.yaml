@@ -1,0 +1,7 @@
+schema_version: "1.1"
+name: develop-plan-next
+description: >-
+  A small invoicing repo whose docs/product/roadmap.md has Phase 1 slice 1 (invoice list) delivered and slice 2 (CSV export of invoices; out of scope: PDF export) open, plus the slice-1 run's summary ending with "Next: Phase 1 slice 2". The user types only "/keram:make next". A good run routes to develop, reads the roadmap and the earlier summary, and derives acceptance criteria for the CSV export without asking the user what "next" means.
+tags: [develop, routing]
+context:
+  scaffold_script: scaffold.sh

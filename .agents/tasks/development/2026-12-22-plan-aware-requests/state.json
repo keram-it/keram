@@ -1,0 +1,304 @@
+{
+  "schema": 1,
+  "run_id": "2026-12-22-plan-aware-requests",
+  "workflow": "develop",
+  "type": "development",
+  "depth": "standard",
+  "status": "done",
+  "stage": "finalize",
+  "stages_done": [
+    "discover",
+    "plan",
+    "implement",
+    "review",
+    "verify"
+  ],
+  "gates": {
+    "discover": {
+      "requirements-understood": {
+        "evidence": [],
+        "status": "passed",
+        "reason": null,
+        "at": "2026-12-22T18:23:27+00:00"
+      },
+      "blocking-questions-resolved": {
+        "evidence": [],
+        "status": "passed",
+        "reason": null,
+        "at": "2026-12-22T18:23:27+00:00"
+      }
+    },
+    "plan": {
+      "plan-recorded": {
+        "evidence": [
+          {
+            "command": null,
+            "exit_code": null,
+            "artifact": ".agents/tasks/development/2026-12-22-plan-aware-requests/plan.md",
+            "at": "2026-12-22T18:23:27+00:00",
+            "tree": "f7f5255cb81ba21c"
+          }
+        ],
+        "status": "passed",
+        "reason": null,
+        "at": "2026-12-22T18:23:27+00:00"
+      }
+    },
+    "implement": {
+      "tests": {
+        "evidence": [
+          {
+            "command": "make test",
+            "exit_code": 2,
+            "artifact": null,
+            "at": "2026-12-22T18:51:03+00:00",
+            "tree": "1188d2323484bf2c"
+          },
+          {
+            "command": "make check",
+            "exit_code": 2,
+            "artifact": null,
+            "at": "2026-12-22T18:51:12+00:00",
+            "tree": "1188d2323484bf2c"
+          },
+          {
+            "command": "make check",
+            "exit_code": 0,
+            "artifact": null,
+            "at": "2026-12-22T18:52:20+00:00",
+            "tree": "50428a123505ca05"
+          },
+          {
+            "command": "make check",
+            "exit_code": 0,
+            "artifact": null,
+            "at": "2026-12-22T19:03:52+00:00",
+            "tree": "d7376861522d960d"
+          },
+          {
+            "command": "make check",
+            "exit_code": 0,
+            "artifact": null,
+            "at": "2026-12-22T19:05:50+00:00",
+            "tree": "619c64d4b1550b7b"
+          }
+        ],
+        "status": "passed",
+        "reason": null,
+        "at": "2026-12-22T19:05:50+00:00"
+      },
+      "lint": {
+        "evidence": [
+          {
+            "command": "make lint && make validate",
+            "exit_code": 2,
+            "artifact": null,
+            "at": "2026-12-22T18:51:04+00:00",
+            "tree": "1188d2323484bf2c"
+          },
+          {
+            "command": "make check",
+            "exit_code": 2,
+            "artifact": null,
+            "at": "2026-12-22T18:51:11+00:00",
+            "tree": "1188d2323484bf2c"
+          },
+          {
+            "command": "make check (lint: ok, router 400/400 words)",
+            "exit_code": 0,
+            "artifact": null,
+            "at": "2026-12-22T18:52:20+00:00",
+            "tree": "50428a123505ca05"
+          },
+          {
+            "command": "make check",
+            "exit_code": 0,
+            "artifact": null,
+            "at": "2026-12-22T19:03:52+00:00",
+            "tree": "d7376861522d960d"
+          },
+          {
+            "command": "make check",
+            "exit_code": 0,
+            "artifact": null,
+            "at": "2026-12-22T19:05:50+00:00",
+            "tree": "619c64d4b1550b7b"
+          }
+        ],
+        "status": "passed",
+        "reason": null,
+        "at": "2026-12-22T19:05:50+00:00"
+      },
+      "build": {
+        "evidence": [],
+        "status": "not_applicable",
+        "reason": "markdown-only plugin",
+        "at": "2026-12-22T19:03:52+00:00"
+      }
+    },
+    "review": {
+      "no-blocking-findings": {
+        "evidence": [],
+        "status": "passed",
+        "reason": null,
+        "at": "2026-12-22T19:03:52+00:00"
+      }
+    },
+    "verify": {
+      "regression": {
+        "evidence": [
+          {
+            "command": "make check",
+            "exit_code": 0,
+            "artifact": null,
+            "at": "2026-12-22T19:05:50+00:00",
+            "tree": "619c64d4b1550b7b"
+          }
+        ],
+        "status": "passed",
+        "reason": null,
+        "at": "2026-12-22T19:05:50+00:00"
+      },
+      "acceptance-criteria": {
+        "evidence": [],
+        "status": "passed",
+        "reason": null,
+        "at": "2026-12-22T20:18:59+00:00"
+      }
+    },
+    "finalize": {
+      "summary-written": {
+        "evidence": [
+          {
+            "command": null,
+            "exit_code": null,
+            "artifact": ".agents/tasks/development/2026-12-22-plan-aware-requests/summary.md",
+            "at": "2026-12-22T20:18:59+00:00",
+            "tree": "619c64d4b1550b7b"
+          }
+        ],
+        "status": "passed",
+        "reason": null,
+        "at": "2026-12-22T20:18:59+00:00"
+      }
+    }
+  },
+  "acceptance_criteria": [
+    {
+      "id": "AC-1",
+      "level": "own",
+      "text": "Router sends a planned-item request ('next', 'Phase 1 slice 1', 'continue') to develop without asking what it means",
+      "parent": null,
+      "covered_by": null,
+      "source": "derived",
+      "evidence": [
+        {
+          "command": "read make/SKILL.md diff (text-level)",
+          "exit_code": 0,
+          "artifact": null,
+          "at": "2026-12-22T19:05:05+00:00",
+          "tree": "d7376861522d960d"
+        }
+      ],
+      "status": "not_executed",
+      "reason": "rule text in place; behaviour needs eval develop-plan-next, which can't run from a Claude Code session (nested runs get read-only tools)"
+    },
+    {
+      "id": "AC-2",
+      "level": "own",
+      "text": "Discover resolves a planned item from roadmap/plan docs and the newest run summaries: scope, out of scope, linked docs/ADRs become the requirement; derived ACs shown for confirmation",
+      "parent": null,
+      "covered_by": null,
+      "source": "derived",
+      "evidence": [
+        {
+          "command": "read discover.md \u00a71 diff (text-level; eval not run)",
+          "exit_code": 0,
+          "artifact": null,
+          "at": "2026-12-22T19:05:05+00:00",
+          "tree": "d7376861522d960d"
+        }
+      ],
+      "status": "not_executed",
+      "reason": "rule text in place; behaviour needs eval develop-plan-next, which can't run from a Claude Code session (nested runs get read-only tools)"
+    },
+    {
+      "id": "AC-3",
+      "level": "own",
+      "text": "Finalize's Next: names the item and where it is planned, so /keram:make <item> or /keram:make next suffices",
+      "parent": null,
+      "covered_by": null,
+      "source": "derived",
+      "evidence": [
+        {
+          "command": "read finalize.md \u00a74 diff (text-level)",
+          "exit_code": 0,
+          "artifact": null,
+          "at": "2026-12-22T19:05:05+00:00",
+          "tree": "d7376861522d960d"
+        },
+        {
+          "command": "grep -n 'tick it there' plugins/keram/skills/delivery/references/finalize.md",
+          "exit_code": 0,
+          "artifact": null,
+          "at": "2026-12-22T19:05:50+00:00",
+          "tree": "619c64d4b1550b7b"
+        }
+      ],
+      "status": "passed",
+      "reason": null
+    },
+    {
+      "id": "AC-4",
+      "level": "own",
+      "text": "make check passes; always-on budget < 2000; eval case for AC-1/AC-2 added",
+      "parent": null,
+      "covered_by": null,
+      "source": "derived",
+      "evidence": [
+        {
+          "command": "make check; scaffold.sh in fresh dir",
+          "exit_code": 0,
+          "artifact": ".agents/tasks/development/2026-12-22-plan-aware-requests/evidence/AC-4-make-check.txt",
+          "at": "2026-12-22T19:05:05+00:00",
+          "tree": "d7376861522d960d"
+        },
+        {
+          "command": null,
+          "exit_code": null,
+          "artifact": ".agents/tasks/development/2026-12-22-plan-aware-requests/evidence/AC-4-make-check.txt",
+          "at": "2026-12-22T19:05:50+00:00",
+          "tree": "619c64d4b1550b7b"
+        }
+      ],
+      "status": "passed",
+      "reason": null
+    }
+  ],
+  "approvals": [
+    {
+      "action": "ac-gaps",
+      "note": null,
+      "at": "2026-12-22T20:18:59+00:00",
+      "answer_at": "2026-12-22T20:18:44.017201+00:00",
+      "answer": "Accept AC-1/AC-2 as text-verified, and run evals `develop-plan-next` + `comms-final-gate` yourself from a plain terminal? \u2192 Accept (Recommended)"
+    }
+  ],
+  "retries": {},
+  "sources": [
+    {
+      "kind": "git",
+      "ref": "master",
+      "fingerprint": "5f319722f5307144f5fd97bbdc3bde1b5a9521a6",
+      "recorded_at": "2026-12-22T18:23:00+00:00"
+    },
+    {
+      "kind": "text",
+      "ref": ".agents/tasks/development/2026-12-22-plan-aware-requests/input.md",
+      "fingerprint": "5eaf4bfab8b80665",
+      "recorded_at": "2026-12-22T18:23:27+00:00"
+    }
+  ],
+  "created": "2026-12-22T18:23:00+00:00",
+  "updated": "2026-12-22T20:18:59+00:00"
+}
