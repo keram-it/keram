@@ -30,9 +30,12 @@ Show one table, blockers first:
 | ID | Severity | Lenses | Problem | Recommended | Effort |
 |---|---|---|---|---|---|
 
-Ask: **Fix blockers + recommended (Recommended)** / Fix blockers only / Choose per finding (the user names IDs and their decisions). For questions about a specific finding's fix (two reasonable fixes, a trade-off), ask them in the same call, at most 4 questions.
+Ask: **Fix blockers + recommended (Recommended)** / Fix blockers only / Choose per finding (the user names IDs and their decisions). On the first round only, also ask: **Fix obvious, low-risk findings automatically in later rounds?** Off (Recommended: you decide every finding) / On. Record the answer as a D-n. For questions about a specific finding's fix (two reasonable fixes, a trade-off), ask them in the same call, at most 4 questions.
 
 Record each decision: `keram-state item <run> set F-<n> --decision FIX|DEFER|WONT_FIX --reason "<user's choice or the accepted recommendation>"`.
+
+## Auto-fix (only if the user turned it on)
+In later rounds, a finding that has exactly one obvious fix, is low-risk and isn't a blocker may be fixed without asking: `--decision FIX --reason "auto-fix (D-n)"`. The next decision table lists every auto-fix first, so the user can still revert any of them. Never auto-fix a blocker, a security finding, or anything that changes behaviour the user agreed.
 
 ## Re-review after fixes
 Run only the lenses that raised FIX findings, plus lens C, with the earlier findings and the changes. New findings go through the same decision table. Start each round with `keram-state retry <run> review`; past the limit, ask the user whether to continue (`--grant`) or stop reviewing.

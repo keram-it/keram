@@ -57,6 +57,7 @@ Proposed by the router or in discover, using `P/policies/depth.md`. Discover may
 The never-skipped list in `P/policies/depth.md` applies at every depth.
 
 ## Run state
+- **`--context PATH`** (a file or a folder, repeatable): copy it into the run folder's `context/` right after init, register each file with `keram-state source <run> text:<path>`, and read it as background at every stage. A changed context file is reported on resume like any other requirement source.
 - **The run folder is the audit trail and the memory** (ADR-0015). It's committed with the work, so record decisions, questions, review outcomes and evidence there as you go; later runs find them with `keram-state recall`.
 - Start every run with `keram-state init --workflow <workflow> --slug <slug> --depth <depth> --source git:<base branch> [--source jira:<KEY>=<updated>]`. Pasted requirements are saved after init and registered with `keram-state source <run> text:<path>`. On a resume (`--run`), use `keram-state resume <run> [--source …]` first and act on what it reports.
 - Acceptance criteria live in the state (`keram-state ac … add AC-n`), so verification can be checked per criterion.

@@ -101,3 +101,20 @@ Each step ships with tests (`keram-state` and hooks), an eval where behaviour ch
 2. **Auto-fix (#11):** off by default (my recommendation, matches "I decide"), or on like Maister?
 3. **Mockups (#9):** worth it for your Flutter app now, or later?
 4. **Dashboard location:** in the run folder (committed with `.agents/`, recommended), or kept out of git?
+
+## 7. Implemented (2026-12-22, all four steps; your defaults: auto-fix off, dashboard committed, mockups included)
+
+| # | Mechanism | Where |
+|---|---|---|
+| 1 | Approvals bound to your answers | `hooks/answers.py` (UserPromptSubmit + PostToolUse/AskUserQuestion), `keram-state approve` / `retry --grant` consume a fresh answer; ADR-0017; tests in `tests/state` (Approvals) |
+| 2 | Confirm / Revise / Stop at every confirmation, max 5 revisions per stage | `policies/decisions.md` §Confirmation gates; `retry revise-<stage>` |
+| 3 | Run dashboard | `keram-state` writes `dashboard.html` after every state change (`keram-state dashboard <run>` to force) |
+| 4 | Explainers | `delivery/references/explainer.md`; build stages 1–3, develop finalize |
+| 5 | Post-compact resume | `hooks/resume.py` (SessionStart, matcher `compact`) |
+| 6 | Audit before you confirm | `agents/plan-auditor.md`; build stages 2–3, develop plan (complex) |
+| 7 | Project profile | `.agents/config.yml` `project:`; written by init and build; used by review and testing |
+| 8 | Model per agent | agent frontmatter defaults; override `agents.<name>.model` in config |
+| 9 | UI mockups | `delivery/references/mockups.md`; confirmed with the architecture |
+| 10 | `--context PATH` | build, develop, research |
+| 11 | Optional auto-fix | build-review decision table; off by default |
+

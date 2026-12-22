@@ -51,9 +51,10 @@ Before stages 2 and 3 ask for confirmation, an independent `plan-auditor` agent 
   - a decisions table (D-n).
 
   Offer ADRs for the significant decisions, in the repo's ADR folder.
+- **UI mockups,** when the product has a user interface: follow `H/references/mockups.md` (3–5 key screens, confirmed together with the architecture).
 - **Audit before you ask:** dispatch the `plan-auditor` agent on `architecture.md` (see §Audits). Apply its obvious fixes, ask its decisions, then:
 - Write `architecture-explainer.html` per `H/references/explainer.md`.
-- Ask, giving the explainer first: **Confirm, this is how it's built (Recommended)** / Revise / Stop. Then `approve confirm-architecture`, gate `architecture architecture-confirmed passed`, advance.
+- Ask, giving the explainer (and the mockups) first: **Confirm, this is how it's built (Recommended)** / Revise / Stop. Then `approve confirm-architecture`, gate `architecture architecture-confirmed passed`, advance.
 
 ## 3. Plan
 - Record each requirement: `keram-state ac <run> add R-n --level parent --text "…"`.
