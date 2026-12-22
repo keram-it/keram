@@ -15,7 +15,7 @@ Use capabilities (`P/adapters/capabilities.yaml`), not a reviewer per perspectiv
 
 **A reviewer's answer is input for you, not the end of the run.** `keram:review` and the built-in reviews write a user-facing verdict; take their findings into §3 and carry on through verify and finalize. Never end your turn on a reviewer's output.
 
-Standard: `code-review` plus the one or two others the risk calls for. Run independent reviewers in parallel (one message) when there are several. Give each the diff range (`git diff <base>...` plus uncommitted changes), the acceptance criteria, and the run's `plan.md`.
+Read the project profile (`.agents/config.yml` `project:`), if there is one, and pass it to each reviewer, so checks fit the type of project. Standard: `code-review` plus the one or two others the risk calls for. Run independent reviewers in parallel (one message) when there are several. Give each the diff range (`git diff <base>...` plus uncommitted changes), the acceptance criteria, and the run's `plan.md`.
 
 ## 2. Requirements compliance (you, deterministic)
 For each acceptance criterion: which code implements it, and which test exercises it (`file:line`). A criterion with no implementation is a blocking finding. One with no test goes to verify to be covered there, or is a finding.

@@ -9,7 +9,7 @@
 - **Earlier work first:** `keram-state recall <2–3 key terms>`, and `<root>/docs/INDEX.md` if it exists. Don't re-research what a recorded decision settled; cite it instead.
 - **Ask only if the answer changes the research:** at most 3 questions, each with a proposed answer (for example "mobile only, or web too? I'd assume mobile only, since you said app"). With a standing instruction to use your recommendations, state your assumptions and carry on.
 - Depth (`P/policies/depth.md`): **lightweight** answers a narrow question from a few authoritative sources. **standard** compares options across several sources. **complex** is broad or high-stakes (a stack for a new product, regulated data, a costly vendor choice).
-- Start the run: `keram-state init --workflow research --slug <short-topic> --depth <depth>`. Save the framed question and assumptions to `work.md` `## Input`. Then `keram-state gate <run> frame question-confirmed passed` and `keram-state advance <run>`.
+- Start the run: `keram-state init --workflow research --slug <short-topic> --depth <depth>`. With `--context PATH`, copy it into the run's `context/`, register each file (`keram-state source <run> text:<path>`), and treat it as background throughout. Save the framed question and assumptions to `work.md` `## Input`. Then `keram-state gate <run> frame question-confirmed passed` and `keram-state advance <run>`.
 
 ## 2. Gather
 Use the `research` capability (`P/adapters/capabilities.yaml`): the built-in `deep-research` skill when available, otherwise WebSearch and WebFetch.

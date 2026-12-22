@@ -1,7 +1,7 @@
 ---
 name: build
 description: Build a new product, app or tool from an idea, end to end, with a confirmation at every stage. Analyse and research, architecture, plan, plan review, implement, five-lens code review, tests, fixes, interactive docs and a retrospective. Use when asked to build, create or make an app, product or tool from scratch.
-argument-hint: <idea> [--run <id>]
+argument-hint: <idea> [--context PATH] [--run <id>]
 ---
 
 # build

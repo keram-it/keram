@@ -1,7 +1,7 @@
 ---
 name: develop
 description: Implement a feature, fix a bug or refactor code end to end from a Jira issue, pasted requirements or a description: acceptance criteria, tests, independent review, functional verification with evidence, and a PR description. Use when asked to implement, build, fix or refactor something in this codebase.
-argument-hint: <issue key | requirements | description> [--depth lightweight|standard|complex] [--run <id>]
+argument-hint: <issue key | requirements | description> [--context PATH] [--depth lightweight|standard|complex] [--run <id>]
 ---
 
 # develop

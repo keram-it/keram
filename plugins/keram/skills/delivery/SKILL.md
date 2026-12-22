@@ -40,6 +40,7 @@ Decided in discover, from the request and the code:
 - **Read only the reference for the stage you're in.**
 - **Close each stage with `keram-state advance <run>`.** It refuses until that stage's gates hold. Report what it says; never restate a failure as a success.
 - **Evidence is tied to the code.** Any edit after a check makes that check stale; `advance` and `finish` fail until it's re-run. So the last verification always runs on the final code.
+- **The run's `dashboard.html`** (in its folder) is regenerated on every state change: stages, gates, your approvals, decisions, findings. Point the user to it at each gate.
 - **Statuses and evidence** follow `P/policies/evidence.md`. Decisions and approvals follow `P/policies/decisions.md`.
 
 ## Depth
@@ -56,10 +57,14 @@ Proposed by the router or in discover, using `P/policies/depth.md`. Discover may
 The never-skipped list in `P/policies/depth.md` applies at every depth.
 
 ## Run state
+- **`--context PATH`** (a file or a folder, repeatable): copy it into the run folder's `context/` right after init, register each file with `keram-state source <run> text:<path>`, and read it as background at every stage. A changed context file is reported on resume like any other requirement source.
 - **The run folder is the audit trail and the memory** (ADR-0015). It's committed with the work, so record decisions, questions, review outcomes and evidence there as you go; later runs find them with `keram-state recall`.
 - Start every run with `keram-state init --workflow <workflow> --slug <slug> --depth <depth> --source git:<base branch> [--source jira:<KEY>=<updated>]`. Pasted requirements are saved after init and registered with `keram-state source <run> text:<path>`. On a resume (`--run`), use `keram-state resume <run> [--source …]` first and act on what it reports.
 - Acceptance criteria live in the state (`keram-state ac … add AC-n`), so verification can be checked per criterion.
 - Retry loops: `repair` (fix and re-check after review findings, limit 2) and `review` (re-review rounds, limit 2). `keram-state retry` exits 2 past the limit: stop and ask the user. Each extra round they allow is `keram-state retry <run> <loop> --grant`.
+
+## Agent models
+Keram's agents carry a default model (reviewers and auditors the strongest, the verifier a cheaper one). If `.agents/config.yml` has `agents: { <name>: { model: <sonnet|opus|haiku> } }`, pass that model when dispatching the agent.
 
 ## Capabilities
 Ask for capabilities, not tools. `P/adapters/capabilities.yaml` names the provider and fallback: `project-discovery`, `codebase-exploration`, `code-review`, `security-review`, `test-quality-review`, `error-handling-review`, `verification`, `debugging`, `functional-verification`. If a capability runs on its fallback, say so in the report. How to verify in a given environment: `P/adapters/verification.md`.

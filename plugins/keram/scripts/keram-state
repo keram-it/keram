@@ -7,6 +7,7 @@ Stdlib only, no network. Run state lives in <root>/tasks/<type>/<YYYY-MM-DD-slug
 import argparse
 import datetime
 import hashlib
+import html
 import json
 import os
 import re
@@ -178,6 +179,106 @@ def save(run_dir, state):
         json.dump(state, f, indent=2)
         f.write("\n")
     os.replace(tmp, os.path.join(run_dir, "state.json"))
+    try:
+        render_dashboard(run_dir, state)
+    except Exception as exc:  # the dashboard is a view; never let it break a state write
+        print(f"keram-state: dashboard not updated ({exc})", file=sys.stderr)
+
+
+# ---------- dashboard (generated from state, no model tokens) ----------
+
+DASH_CSS = """
+:root{--bg:#fff;--fg:#1d1d1f;--mut:#6e6e73;--line:#e5e5ea;--card:#f7f7f9;--ok:#1a7f37;--bad:#cf222e;--warn:#9a6700;--cur:#0969da}
+@media (prefers-color-scheme:dark){:root{--bg:#0d1117;--fg:#e6edf3;--mut:#8b949e;--line:#30363d;--card:#161b22;--ok:#3fb950;--bad:#f85149;--warn:#d29922;--cur:#58a6ff}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 -apple-system,system-ui,sans-serif}
+main{max-width:1100px;margin:0 auto;padding:20px 16px}h1{font-size:22px;margin:0 0 4px}h2{font-size:16px;margin:28px 0 8px}
+.meta{color:var(--mut)}.stages{display:flex;flex-wrap:wrap;gap:6px;margin:16px 0}.st{padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card)}
+.st.done{border-color:var(--ok)}.st.cur{border-color:var(--cur);font-weight:600}.st small{display:block;color:var(--mut);font-weight:400}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--mut);font-weight:500}.ok{color:var(--ok)}.bad{color:var(--bad)}.warn{color:var(--warn)}.wrap{overflow-x:auto}
+details{margin:8px 0}summary{cursor:pointer;color:var(--mut)}code{font-size:13px}
+"""
+
+
+def _md_section_rows(work_md, heading):
+    rows, section = [], None
+    if not os.path.isfile(work_md):
+        return rows
+    with open(work_md, encoding="utf-8", errors="replace") as f:
+        lines = f.read().splitlines()
+    for i, line in enumerate(lines):
+        if line.startswith("## "):
+            section = line.strip()
+            continue
+        if section != heading or not line.strip().startswith("|"):
+            continue
+        if re.match(r"^\|?\s*:?-{2,}", line.strip()) or (i + 1 < len(lines) and re.match(r"^\|?\s*:?-{2,}", lines[i + 1].strip())):
+            continue
+        rows.append([c.strip() for c in line.strip().strip("|").split("|")])
+    return rows
+
+
+def _table(headers, rows):
+    if not rows:
+        return "<p class=meta>None yet.</p>"
+    h = "".join(f"<th>{html.escape(x)}</th>" for x in headers)
+    body = "".join("<tr>" + "".join(f"<td>{c}</td>" for c in r) + "</tr>" for r in rows)
+    return f"<div class=wrap><table><thead><tr>{h}</tr></thead><tbody>{body}</tbody></table></div>"
+
+
+def _status(st):
+    cls = {"passed": "ok", "failed": "bad", "blocked": "warn", "not_executed": "warn", "needs_approval": "warn"}.get(st or "", "")
+    return f"<span class={cls}>{html.escape(st or '-')}</span>"
+
+
+def render_dashboard(run_dir, state):
+    gates = load_gates()
+    e = html.escape
+    out = [f"<!doctype html><html lang=en><head><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'>"
+           f"<title>{e(state['run_id'])}</title><style>{DASH_CSS}</style></head><body><main>"]
+    out.append(f"<h1>{e(state['run_id'])}</h1><div class=meta>{e(state['workflow'])} · depth {e(state['depth'])} · "
+               f"<b>{e(state['status'])}</b> · stage <b>{e(state['stage'])}</b> · updated {e(state.get('updated', ''))}</div>")
+    out.append("<div class=stages>")
+    for st in stage_defs(state, gates):
+        cls = "done" if st["id"] in state.get("stages_done", []) else ("cur" if st["id"] == state["stage"] else "")
+        out.append(f"<div class='st {cls}'>{e(st['id'])}<small>{'done' if cls == 'done' else ('current' if cls == 'cur' else '')}</small></div>")
+    out.append("</div><h2>Gates</h2>")
+    rows = []
+    for st in stage_defs(state, gates):
+        for g in st["exit"]:
+            if not applies(g, state["depth"]):
+                continue
+            rec = state.get("gates", {}).get(st["id"], {}).get(g["id"])
+            ev = (rec or {}).get("evidence") or []
+            last = ev[-1] if ev else {}
+            evid = e(last.get("command") or "") + (f" → exit {last.get('exit_code')}" if last.get("command") else "") + e(last.get("artifact") or "")
+            rows.append([e(f"{st['id']}.{g['id']}"), _status((rec or {}).get("status")), e((rec or {}).get("reason") or ""), f"<code>{evid}</code>" if evid else ""])
+    out.append(_table(["Gate", "Status", "Reason", "Evidence"], rows))
+    out.append("<h2>Your approvals</h2>")
+    out.append(_table(["Action", "When", "Your answer"], [[e(a["action"]), e(a.get("at", "")), e(a.get("answer", a.get("note") or ""))]
+                                                          for a in state.get("approvals", [])]))
+    work = os.path.join(run_dir, "work.md")
+    for heading, title in (("## Decisions", "Decisions"), ("## Open questions", "Open questions")):
+        rows = _md_section_rows(work, heading)
+        out.append(f"<h2>{title}</h2>" + _table(["", "", "", "", ""][:max((len(r) for r in rows), default=1)], [[e(c) for c in r] for r in rows]).replace("<thead><tr>" + "<th></th>" * max((len(r) for r in rows), default=1) + "</tr></thead>", ""))
+    acs = state.get("acceptance_criteria", [])
+    if acs:
+        out.append("<h2>Requirements and acceptance criteria</h2>")
+        out.append(_table(["ID", "Level", "Text", "Traces to", "Status", "Evidence"], [
+            [e(a["id"]), e(a.get("level", "own")), e(a.get("text") or ""), e(a.get("parent") or a.get("covered_by") or ""),
+             _status(a.get("status")), f"<code>{e((a.get('evidence') or [{}])[-1].get('command') or (a.get('evidence') or [{}])[-1].get('artifact') or '')}</code>"]
+            for a in acs]))
+    items = state.get("items", [])
+    if items:
+        out.append("<h2>Findings and review threads</h2>")
+        out.append(_table(["ID", "Summary", "Decision", "Reason", "Change"], [
+            [e(i["id"]), e(i.get("text") or ""), e(i.get("decision") or "-") + (" ⚑" if i.get("escalate") else ""), e(i.get("reason") or ""), e(i.get("change") or "")]
+            for i in items]))
+    if state.get("superseded"):
+        out.append("<details><summary>History: superseded results</summary>" + _table(["When", "Why"], [[e(x.get("at", "")), e(x.get("reason", ""))] for x in state["superseded"]]) + "</details>")
+    out.append("<p class=meta>Generated by keram-state from state.json and work.md; regenerated on every change.</p></main></body></html>")
+    with open(os.path.join(run_dir, "dashboard.html"), "w", encoding="utf-8") as f:
+        f.write("".join(out))
 
 
 def all_runs(root):
@@ -383,6 +484,8 @@ def limit_for(gates, loop, state):
     """Rounds allowed for a loop: the base limit (one number, or one per depth) plus one round per
     user grant (approval 'extra:<loop>'). None means the loop has no limit."""
     limit = gates["limits"].get(loop)
+    if limit is None and loop.startswith("revise-"):
+        limit = gates["limits"].get("revise")
     if isinstance(limit, dict):
         if state["depth"] not in limit:
             die(f"gates.json limits.{loop} has no entry for depth {state['depth']}")
@@ -522,6 +625,12 @@ def cmd_find(args, ctx):
     print(json.dumps(out, indent=2))
 
 
+def cmd_dashboard(args, ctx):
+    d = run_dir_of(ctx, args.run)
+    render_dashboard(d, load(d))
+    print(os.path.join(d, "dashboard.html"))
+
+
 def cmd_show(args, ctx):
     d = run_dir_of(ctx, args.run)
     s = load(d)
@@ -649,10 +758,42 @@ def cmd_source(args, ctx):
     print(f"source {src['kind']}:{src['ref']} = {src['fingerprint']}")
 
 
+REFUSAL = re.compile(r"^\W*(no|nope|stop|revise|change|cancel|wait|not yet|nie|stop|zmie|anuluj|popraw)\b", re.I)
+
+
+def take_answer(run_dir, state, purpose):
+    """The user's answer that authorises this approval (ADR-0017): the newest answer recorded by the
+    hooks since the previous approval, and not a refusal. KERAM_APPROVALS=trust (set by the user)
+    skips the check for headless or CI use."""
+    if os.environ.get("KERAM_APPROVALS") == "trust":
+        return {"source": "trusted", "text": "KERAM_APPROVALS=trust"}
+    since = max([a.get("answer_at", "") for a in state.get("approvals", [])] + [""])
+    path = os.path.join(run_dir, "answers.jsonl")
+    answers = []
+    if os.path.isfile(path):
+        with open(path, encoding="utf-8") as f:
+            for line in f:
+                try:
+                    answers.append(json.loads(line))
+                except json.JSONDecodeError:
+                    continue
+    fresh = [a for a in answers if a.get("at", "") > since]
+    if not fresh:
+        die(f"no answer from the user since the last approval, so '{purpose}' can't be recorded. Ask the user, "
+            "and record the approval after they answer (answers are captured by Keram's hooks).", HUMAN)
+    latest = fresh[-1]
+    if REFUSAL.match(latest.get("text", "")):
+        die(f"the user's latest answer reads as a refusal or a change request: \"{latest['text'][:120]}\". "
+            f"Don't record '{purpose}'; act on what they said.", HUMAN)
+    return latest
+
+
 def cmd_approve(args, ctx):
     d = run_dir_of(ctx, args.run)
     s = load(d)
-    s.setdefault("approvals", []).append({"action": args.action, "note": args.note, "at": now()})
+    answer = take_answer(d, s, args.action)
+    s.setdefault("approvals", []).append({"action": args.action, "note": args.note, "at": now(),
+                                          "answer_at": answer.get("at", now()), "answer": answer.get("text", "")[:300]})
     save(d, s)
     print(f"approved: {args.action}")
 
@@ -661,7 +802,9 @@ def cmd_retry(args, ctx):
     d = run_dir_of(ctx, args.run)
     s = load(d)
     if args.grant:
-        s.setdefault("approvals", []).append({"action": f"extra:{args.loop}", "note": args.note, "at": now()})
+        answer = take_answer(d, s, f"extra:{args.loop}")
+        s.setdefault("approvals", []).append({"action": f"extra:{args.loop}", "note": args.note, "at": now(),
+                                              "answer_at": answer.get("at", now()), "answer": answer.get("text", "")[:300]})
         save(d, s)
         print(f"{args.loop}: one extra round allowed by the user (limit now {limit_for(load_gates(), args.loop, s)})")
         return
@@ -830,6 +973,9 @@ def main(argv=None):
     q.add_argument("terms", nargs="+", help="every term must appear (case-insensitive)")
     q.add_argument("--section", help="Decisions | Open questions | Epic context | Review log | Summary")
     q.add_argument("--limit", type=int, default=40)
+
+    q = sub.add_parser("dashboard", help="(re)write the run's dashboard.html and print its path")
+    q.add_argument("run")
 
     q = sub.add_parser("show", help="human-readable run status")
     q.add_argument("run")

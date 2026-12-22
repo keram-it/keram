@@ -3,6 +3,8 @@
 **Goal:** the product's behaviour is tested at every level the environment allows, each requirement has evidence, every gap is named, and the user decides what to fix.
 
 ## 1. Choose the levels
+Read the project profile (`.agents/config.yml` `project:`): its type and platforms decide which levels apply (a mobile app needs emulator or simulator end to end; a library doesn't).
+
 Use what the stack and the environment support (`P/adapters/verification.md`), and say which ran and which couldn't:
 
 | Level | Typical tools | What it proves |
@@ -26,4 +28,4 @@ Start emulators and long-running processes in the background, wait for them to b
 ## 3. Findings and the decision
 Every failure, flaky test, missing coverage of a requirement, blocked level, or problem found while exploring becomes a finding: `keram-state item <run> add T-<n> --text "<severity>: <problem> (<where>)"`. Prioritise blockers (a broken core flow, data loss, a crash), then should-fix, then nice-to-have, each with a recommended fix and its effort.
 
-Show the table and ask, as in review: **Fix blockers + recommended (Recommended)** / Fix blockers only / Choose per finding. Also ask, defaulting to yes: **re-run the review after the fixes?** and **re-run the tests after the fixes?** Record the decisions with `keram-state item … --decision FIX|DEFER|WONT_FIX`, and the two choices as D-n.
+Show the table and ask, as in review: **Fix blockers + recommended (Recommended)** / Fix blockers only / Choose per finding. Also ask, defaulting to yes: **re-run the review after the fixes?** and **re-run the tests after the fixes?** Record the decisions with `keram-state item … --decision FIX|DEFER|WONT_FIX`, and the two choices as D-n. Auto-fix follows the user's choice from review (`build-review.md` §Auto-fix).

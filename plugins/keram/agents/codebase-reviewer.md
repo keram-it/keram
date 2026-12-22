@@ -1,6 +1,7 @@
 ---
 name: codebase-reviewer
 description: Read-only whole-codebase reviewer for Keram's build workflow. Reviews through one lens given in the brief (architecture and best practices, extensibility, production readiness, security, or plan and architecture compliance) and returns severity-tagged, validated findings with file:line evidence. Never edits.
+model: opus
 tools: Read, Grep, Glob, Bash
 ---
 

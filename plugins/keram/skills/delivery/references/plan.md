@@ -32,9 +32,12 @@ Out of scope: <what this change deliberately doesn't do>
 - **Refactors:** step 1 pins current behaviour with tests, unless it's already covered.
 - Name new dependencies, contract changes and migrations explicitly. Each is a significant decision.
 
-## 3. Approval
+## 3. Audit (complex; standard when the plan has a significant decision)
+Dispatch the `plan-auditor` agent (subagent type `keram:plan-auditor`) on `plan.md` with the request, the acceptance criteria, the decisions and the code root. Apply its obvious fixes; its decisions go into the approval question below.
+
+## 4. Approval
 - **complex:** always. Show the plan and ask: Approve (Recommended) / Revise / Stop. On approval: `keram-state approve <run> approve-plan`.
 - **standard:** ask only if the plan contains a significant decision (new dependency, new pattern, contract or data change, scope change). Otherwise show the plan in a few lines and continue.
 
-## 4. Close
+## 5. Close
 `keram-state gate <run> plan plan-recorded passed --artifact <run folder>/plan.md`. At complex, also `keram-state gate <run> plan plan-approved passed`. Then `keram-state advance <run>`.

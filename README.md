@@ -2,7 +2,7 @@
 
 A software delivery framework for Claude Code: idea → epic → stories → development → verification → PR feedback, from one entry point. It sizes the process to the task, checks quality gates with a script instead of trusting "done", enforces must-have rules in code, and keeps only skills that beat a baseline.
 
-Status: 0.2.0-dev. All seven workflows are in place: create-epic, split-epic, refine-epic, create-issue, develop, review-pr, address-pr-feedback. Next: complex depth and a pilot on a real project. Plan: [docs/01-delivery-framework-plan.md](docs/01-delivery-framework-plan.md). Decisions: [docs/decisions/](docs/decisions/).
+Status: 0.6.0-dev. All seven workflows are in place: create-epic, split-epic, refine-epic, create-issue, develop, review-pr, address-pr-feedback. Next: complex depth and a pilot on a real project. Plan: [docs/01-delivery-framework-plan.md](docs/01-delivery-framework-plan.md). Decisions: [docs/decisions/](docs/decisions/).
 
 ## Install
 
@@ -39,6 +39,8 @@ Then, in each repo: `/keram:init` once, and `/keram:help` to see what's availabl
 | Independent reviewer for backlog drafts | `plugins/keram/agents/requirements-reviewer.md` | — |
 | Run state and gate checks (`keram-state`) | `plugins/keram/scripts/keram-state`, gates in `gates.json` | used by workflows only |
 | Engineering principles, added at session start | `plugins/keram/core/AGENTS.md` | `KERAM_CONSTITUTION=off` |
+| Approvals bound to your answers: hooks record what you type or pick, and `keram-state approve` needs a fresh answer from you (ADR-0017) | `plugins/keram/hooks/answers.py` | `KERAM_APPROVALS=trust` (headless/CI only) |
+| Resume after compaction: where active runs stand | `plugins/keram/hooks/resume.py` | — |
 | Command guard for the main agent and all subagents | `plugins/keram/hooks/guard.py`, rules in `policy.json` | `KERAM_GUARD=off`, or per rule: `KERAM_GUARD_OFF_RULES=git-discard-changes,...` |
 
 ### The `.agents/` folder: audit trail and memory
