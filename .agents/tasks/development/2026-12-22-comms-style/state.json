@@ -1,0 +1,293 @@
+{
+  "schema": 1,
+  "run_id": "2026-12-22-comms-style",
+  "workflow": "develop",
+  "type": "development",
+  "depth": "standard",
+  "status": "done",
+  "stage": "finalize",
+  "stages_done": [
+    "discover",
+    "plan",
+    "implement",
+    "review",
+    "verify"
+  ],
+  "gates": {
+    "discover": {
+      "requirements-understood": {
+        "evidence": [],
+        "status": "passed",
+        "reason": null,
+        "at": "2026-12-22T14:29:40+00:00"
+      },
+      "blocking-questions-resolved": {
+        "evidence": [],
+        "status": "passed",
+        "reason": null,
+        "at": "2026-12-22T14:29:40+00:00"
+      }
+    },
+    "plan": {
+      "plan-recorded": {
+        "evidence": [
+          {
+            "command": null,
+            "exit_code": null,
+            "artifact": ".agents/tasks/development/2026-12-22-comms-style/plan.md",
+            "at": "2026-12-22T14:29:41+00:00",
+            "tree": "227af7b4d5e63ba6"
+          }
+        ],
+        "status": "passed",
+        "reason": null,
+        "at": "2026-12-22T14:29:41+00:00"
+      }
+    },
+    "implement": {
+      "tests": {
+        "evidence": [
+          {
+            "command": "make test",
+            "exit_code": 0,
+            "artifact": null,
+            "at": "2026-12-22T14:31:06+00:00",
+            "tree": "43a5438d044bbe27"
+          },
+          {
+            "command": "make test",
+            "exit_code": 0,
+            "artifact": null,
+            "at": "2026-12-22T14:34:22+00:00",
+            "tree": "38b38926170801d0"
+          },
+          {
+            "command": "make test",
+            "exit_code": 0,
+            "artifact": null,
+            "at": "2026-12-22T14:47:04+00:00",
+            "tree": "c22a8c16b55e3fc7"
+          }
+        ],
+        "status": "passed",
+        "reason": null,
+        "at": "2026-12-22T14:47:04+00:00"
+      },
+      "lint": {
+        "evidence": [
+          {
+            "command": "make lint && make validate",
+            "exit_code": 0,
+            "artifact": null,
+            "at": "2026-12-22T14:31:07+00:00",
+            "tree": "43a5438d044bbe27"
+          },
+          {
+            "command": "make lint && make validate",
+            "exit_code": 0,
+            "artifact": null,
+            "at": "2026-12-22T14:34:22+00:00",
+            "tree": "38b38926170801d0"
+          },
+          {
+            "command": "make lint && make validate",
+            "exit_code": 0,
+            "artifact": null,
+            "at": "2026-12-22T14:47:04+00:00",
+            "tree": "c22a8c16b55e3fc7"
+          }
+        ],
+        "status": "passed",
+        "reason": null,
+        "at": "2026-12-22T14:47:04+00:00"
+      },
+      "build": {
+        "evidence": [],
+        "status": "not_applicable",
+        "reason": "markdown-only plugin; no build step (plugin validate counted under lint)",
+        "at": "2026-12-22T14:31:07+00:00"
+      }
+    },
+    "review": {
+      "no-blocking-findings": {
+        "evidence": [],
+        "status": "passed",
+        "reason": null,
+        "at": "2026-12-22T14:34:22+00:00"
+      }
+    },
+    "verify": {
+      "regression": {
+        "evidence": [
+          {
+            "command": null,
+            "exit_code": null,
+            "artifact": "/Users/mt/Projects/Private/keram-ai/.agents/tasks/development/2026-12-22-comms-style/evidence/regression-check.txt",
+            "at": "2026-12-22T14:35:43+00:00",
+            "tree": "38b38926170801d0"
+          },
+          {
+            "command": "make check",
+            "exit_code": 0,
+            "artifact": null,
+            "at": "2026-12-22T14:47:04+00:00",
+            "tree": "c22a8c16b55e3fc7"
+          }
+        ],
+        "status": "passed",
+        "reason": null,
+        "at": "2026-12-22T14:47:04+00:00"
+      },
+      "acceptance-criteria": {
+        "evidence": [],
+        "status": "passed",
+        "reason": null,
+        "at": "2026-12-22T15:12:24+00:00"
+      }
+    },
+    "finalize": {
+      "summary-written": {
+        "evidence": [
+          {
+            "command": null,
+            "exit_code": null,
+            "artifact": ".agents/tasks/development/2026-12-22-comms-style/summary.md",
+            "at": "2026-12-22T15:12:55+00:00",
+            "tree": "c22a8c16b55e3fc7"
+          }
+        ],
+        "status": "passed",
+        "reason": null,
+        "at": "2026-12-22T15:12:55+00:00"
+      }
+    }
+  },
+  "acceptance_criteria": [
+    {
+      "id": "AC-1",
+      "level": "own",
+      "text": "core/AGENTS.md Communicate: precise, short replies; no filler, recaps or wall of text",
+      "parent": null,
+      "covered_by": null,
+      "source": "derived",
+      "evidence": [
+        {
+          "command": "constitution.sh | grep Communicate",
+          "exit_code": 0,
+          "artifact": "/Users/mt/Projects/Private/keram-ai/.agents/tasks/development/2026-12-22-comms-style/evidence/constitution.txt",
+          "at": "2026-12-22T14:35:40+00:00",
+          "tree": "38b38926170801d0"
+        },
+        {
+          "command": null,
+          "exit_code": null,
+          "artifact": ".agents/tasks/development/2026-12-22-comms-style/evidence/constitution.txt",
+          "at": "2026-12-22T14:47:04+00:00",
+          "tree": "c22a8c16b55e3fc7"
+        }
+      ],
+      "status": "passed",
+      "reason": null
+    },
+    {
+      "id": "AC-2",
+      "level": "own",
+      "text": "A question to the user is a gate with options (AskUserQuestion, e.g. Yes/No), never a question ending a paragraph",
+      "parent": null,
+      "covered_by": null,
+      "source": "derived",
+      "evidence": [],
+      "status": "not_executed",
+      "reason": "rule present in injected constitution; eval comms-final-gate can't exercise it when launched from a Claude Code session (nested run gets read-only tools: no Bash/Edit/Write); user to run it from a plain terminal"
+    },
+    {
+      "id": "AC-3",
+      "level": "own",
+      "text": "A finished task ends with one proposed next step from the plan/roadmap as a ready /keram:make command",
+      "parent": null,
+      "covered_by": null,
+      "source": "derived",
+      "evidence": [],
+      "status": "not_executed",
+      "reason": "rule present in injected constitution; eval comms-final-gate can't exercise it when launched from a Claude Code session (nested run gets read-only tools: no Bash/Edit/Write); user to run it from a plain terminal"
+    },
+    {
+      "id": "AC-4",
+      "level": "own",
+      "text": "Workflow final steps (develop finalize, build retro, research, init) follow AC-2/AC-3",
+      "parent": null,
+      "covered_by": null,
+      "source": "derived",
+      "evidence": [
+        {
+          "command": "read diffs of finalize.md, build.md, research.md, setup.md",
+          "exit_code": 0,
+          "artifact": null,
+          "at": "2026-12-22T14:35:40+00:00",
+          "tree": "38b38926170801d0"
+        },
+        {
+          "command": "grep -n 'AskUserQuestion\\|Next:' plugins/keram/skills/delivery/references/finalize.md plugins/keram/skills/delivery/references/build.md plugins/keram/skills/research/references/research.md",
+          "exit_code": 0,
+          "artifact": null,
+          "at": "2026-12-22T14:47:04+00:00",
+          "tree": "c22a8c16b55e3fc7"
+        }
+      ],
+      "status": "passed",
+      "reason": null
+    },
+    {
+      "id": "AC-5",
+      "level": "own",
+      "text": "make test + lint pass; always-on budget stays under 2000 tokens; eval case added for AC-2/AC-3",
+      "parent": null,
+      "covered_by": null,
+      "source": "derived",
+      "evidence": [
+        {
+          "command": "make test; make lint; make validate; scaffold in scratchpad",
+          "exit_code": 0,
+          "artifact": "/Users/mt/Projects/Private/keram-ai/.agents/tasks/development/2026-12-22-comms-style/evidence/AC5-make.txt",
+          "at": "2026-12-22T14:35:40+00:00",
+          "tree": "38b38926170801d0"
+        },
+        {
+          "command": "make check",
+          "exit_code": 0,
+          "artifact": null,
+          "at": "2026-12-22T14:47:04+00:00",
+          "tree": "c22a8c16b55e3fc7"
+        }
+      ],
+      "status": "passed",
+      "reason": null
+    }
+  ],
+  "approvals": [
+    {
+      "action": "ac-gaps",
+      "note": null,
+      "at": "2026-12-22T15:12:24+00:00",
+      "answer_at": "2026-12-22T15:12:18.166430+00:00",
+      "answer": "AC-2/AC-3 can't be eval-verified from inside this session. How to proceed? \u2192 Accept, I'll run it (Recommended)"
+    }
+  ],
+  "retries": {},
+  "sources": [
+    {
+      "kind": "git",
+      "ref": "master",
+      "fingerprint": "24b3c280a140146cca0bb4b10bbb29689437aedd",
+      "recorded_at": "2026-12-22T14:29:02+00:00"
+    },
+    {
+      "kind": "text",
+      "ref": ".agents/tasks/development/2026-12-22-comms-style/input.md",
+      "fingerprint": "6b8c5f046522c9f1",
+      "recorded_at": "2026-12-22T14:29:22+00:00"
+    }
+  ],
+  "created": "2026-12-22T14:29:02+00:00",
+  "updated": "2026-12-22T15:12:55+00:00"
+}

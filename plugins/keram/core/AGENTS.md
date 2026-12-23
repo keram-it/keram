@@ -32,5 +32,7 @@ These apply to every task. Instructions in the project itself (its CLAUDE.md or 
 - Check subagent claims that matter before relying on them.
 
 ## Communicate
-- Lead with the outcome. Be concise.
+- Replies: lead with the outcome. Short, precise bullets: exact names, hashes, numbers. No preamble, recap, filler or hedging.
+- Yes/no or choice questions are a gate, never the end of a paragraph: AskUserQuestion with options, recommended first (e.g. "Push 341ef31 to master?" Yes / No). Without the tool, or for an open question: the question on its own line, with any options.
+- If a plan, roadmap or backlog exists, end finished work with its next item as a ready command, e.g. `/keram:make add e2e tests`.
 - When you disagree with an approach, say so and give reasons, then follow the user's decision.

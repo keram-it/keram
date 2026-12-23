@@ -1,0 +1,194 @@
+python3 -I tests/guard/test_guard.py
+.....
+----------------------------------------------------------------------
+Ran 5 tests in 2.816s
+
+OK
+python3 -I tests/state/test_state.py
+./opt/homebrew/Cellar/python@3.14/3.14.5/Frameworks/Python.framework/Versions/3.14/lib/python3.14/tempfile.py:961: ResourceWarning: Implicitly cleaning up <TemporaryDirectory '/var/folders/hc/qng18t053xl_wy88lj24shvh0000gn/T/tmpf0ck7pmr'>
+  _warnings.warn(warn_message, ResourceWarning)
+./opt/homebrew/Cellar/python@3.14/3.14.5/Frameworks/Python.framework/Versions/3.14/lib/python3.14/tempfile.py:961: ResourceWarning: Implicitly cleaning up <TemporaryDirectory '/var/folders/hc/qng18t053xl_wy88lj24shvh0000gn/T/tmprczrp9ph'>
+  _warnings.warn(warn_message, ResourceWarning)
+./opt/homebrew/Cellar/python@3.14/3.14.5/Frameworks/Python.framework/Versions/3.14/lib/python3.14/tempfile.py:961: ResourceWarning: Implicitly cleaning up <TemporaryDirectory '/var/folders/hc/qng18t053xl_wy88lj24shvh0000gn/T/tmpmqsae0ai'>
+  _warnings.warn(warn_message, ResourceWarning)
+./opt/homebrew/Cellar/python@3.14/3.14.5/Frameworks/Python.framework/Versions/3.14/lib/python3.14/tempfile.py:961: ResourceWarning: Implicitly cleaning up <TemporaryDirectory '/var/folders/hc/qng18t053xl_wy88lj24shvh0000gn/T/tmpltu1qd_a'>
+  _warnings.warn(warn_message, ResourceWarning)
+./opt/homebrew/Cellar/python@3.14/3.14.5/Frameworks/Python.framework/Versions/3.14/lib/python3.14/tempfile.py:961: ResourceWarning: Implicitly cleaning up <TemporaryDirectory '/var/folders/hc/qng18t053xl_wy88lj24shvh0000gn/T/tmppyaecgt8'>
+  _warnings.warn(warn_message, ResourceWarning)
+./opt/homebrew/Cellar/python@3.14/3.14.5/Frameworks/Python.framework/Versions/3.14/lib/python3.14/tempfile.py:961: ResourceWarning: Implicitly cleaning up <TemporaryDirectory '/var/folders/hc/qng18t053xl_wy88lj24shvh0000gn/T/tmph3k13luw'>
+  _warnings.warn(warn_message, ResourceWarning)
+./opt/homebrew/Cellar/python@3.14/3.14.5/Frameworks/Python.framework/Versions/3.14/lib/python3.14/tempfile.py:961: ResourceWarning: Implicitly cleaning up <TemporaryDirectory '/var/folders/hc/qng18t053xl_wy88lj24shvh0000gn/T/tmp3e5itix_'>
+  _warnings.warn(warn_message, ResourceWarning)
+/Users/mt/Projects/Private/keram-ai/tests/state/test_state.py:207: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/hc/qng18t053xl_wy88lj24shvh0000gn/T/tmp7_2u900t/.agents/tasks/epic/2026-12-22-e/dashboard.html' mode='r' encoding='utf-8'>
+  page = open(os.path.join(self.run, "dashboard.html"), encoding="utf-8").read()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+./opt/homebrew/Cellar/python@3.14/3.14.5/Frameworks/Python.framework/Versions/3.14/lib/python3.14/tempfile.py:961: ResourceWarning: Implicitly cleaning up <TemporaryDirectory '/var/folders/hc/qng18t053xl_wy88lj24shvh0000gn/T/tmp7_2u900t'>
+  _warnings.warn(warn_message, ResourceWarning)
+./opt/homebrew/Cellar/python@3.14/3.14.5/Frameworks/Python.framework/Versions/3.14/lib/python3.14/tempfile.py:961: ResourceWarning: Implicitly cleaning up <TemporaryDirectory '/var/folders/hc/qng18t053xl_wy88lj24shvh0000gn/T/tmp703lowww'>
+  _warnings.warn(warn_message, ResourceWarning)
+./opt/homebrew/Cellar/python@3.14/3.14.5/Frameworks/Python.framework/Versions/3.14/lib/python3.14/tempfile.py:961: ResourceWarning: Implicitly cleaning up <TemporaryDirectory '/var/folders/hc/qng18t053xl_wy88lj24shvh0000gn/T/tmp5vszoag7'>
+  _warnings.warn(warn_message, ResourceWarning)
+./opt/homebrew/Cellar/python@3.14/3.14.5/Frameworks/Python.framework/Versions/3.14/lib/python3.14/tempfile.py:961: ResourceWarning: Implicitly cleaning up <TemporaryDirectory '/var/folders/hc/qng18t053xl_wy88lj24shvh0000gn/T/tmpuek90s9_'>
+  _warnings.warn(warn_message, ResourceWarning)
+./opt/homebrew/Cellar/python@3.14/3.14.5/Frameworks/Python.framework/Versions/3.14/lib/python3.14/tempfile.py:961: ResourceWarning: Implicitly cleaning up <TemporaryDirectory '/var/folders/hc/qng18t053xl_wy88lj24shvh0000gn/T/tmpgjdn5ul4'>
+  _warnings.warn(warn_message, ResourceWarning)
+./opt/homebrew/Cellar/python@3.14/3.14.5/Frameworks/Python.framework/Versions/3.14/lib/python3.14/tempfile.py:961: ResourceWarning: Implicitly cleaning up <TemporaryDirectory '/var/folders/hc/qng18t053xl_wy88lj24shvh0000gn/T/tmpzfx5482j'>
+  _warnings.warn(warn_message, ResourceWarning)
+./opt/homebrew/Cellar/python@3.14/3.14.5/Frameworks/Python.framework/Versions/3.14/lib/python3.14/tempfile.py:961: ResourceWarning: Implicitly cleaning up <TemporaryDirectory '/var/folders/hc/qng18t053xl_wy88lj24shvh0000gn/T/tmpoq5z313r'>
+  _warnings.warn(warn_message, ResourceWarning)
+./opt/homebrew/Cellar/python@3.14/3.14.5/Frameworks/Python.framework/Versions/3.14/lib/python3.14/tempfile.py:961: ResourceWarning: Implicitly cleaning up <TemporaryDirectory '/var/folders/hc/qng18t053xl_wy88lj24shvh0000gn/T/tmpmsp2i6_1'>
+  _warnings.warn(warn_message, ResourceWarning)
+./opt/homebrew/Cellar/python@3.14/3.14.5/Frameworks/Python.framework/Versions/3.14/lib/python3.14/tempfile.py:961: ResourceWarning: Implicitly cleaning up <TemporaryDirectory '/var/folders/hc/qng18t053xl_wy88lj24shvh0000gn/T/tmpoov683zs'>
+  _warnings.warn(warn_message, ResourceWarning)
+./opt/homebrew/Cellar/python@3.14/3.14.5/Frameworks/Python.framework/Versions/3.14/lib/python3.14/tempfile.py:961: ResourceWarning: Implicitly cleaning up <TemporaryDirectory '/var/folders/hc/qng18t053xl_wy88lj24shvh0000gn/T/tmpobiqwsuu'>
+  _warnings.warn(warn_message, ResourceWarning)
+./opt/homebrew/Cellar/python@3.14/3.14.5/Frameworks/Python.framework/Versions/3.14/lib/python3.14/tempfile.py:961: ResourceWarning: Implicitly cleaning up <TemporaryDirectory '/var/folders/hc/qng18t053xl_wy88lj24shvh0000gn/T/tmpdkhu9zjk'>
+  _warnings.warn(warn_message, ResourceWarning)
+/opt/homebrew/Cellar/python@3.14/3.14.5/Frameworks/Python.framework/Versions/3.14/lib/python3.14/tempfile.py:961: ResourceWarning: Implicitly cleaning up <TemporaryDirectory '/var/folders/hc/qng18t053xl_wy88lj24shvh0000gn/T/tmp2_s7fuh7'>
+  _warnings.warn(warn_message, ResourceWarning)
+./opt/homebrew/Cellar/python@3.14/3.14.5/Frameworks/Python.framework/Versions/3.14/lib/python3.14/tempfile.py:961: ResourceWarning: Implicitly cleaning up <TemporaryDirectory '/var/folders/hc/qng18t053xl_wy88lj24shvh0000gn/T/tmp7eie0b9r'>
+  _warnings.warn(warn_message, ResourceWarning)
+./opt/homebrew/Cellar/python@3.14/3.14.5/Frameworks/Python.framework/Versions/3.14/lib/python3.14/tempfile.py:961: ResourceWarning: Implicitly cleaning up <TemporaryDirectory '/var/folders/hc/qng18t053xl_wy88lj24shvh0000gn/T/tmp9edakd0o'>
+  _warnings.warn(warn_message, ResourceWarning)
+./opt/homebrew/Cellar/python@3.14/3.14.5/Frameworks/Python.framework/Versions/3.14/lib/python3.14/tempfile.py:961: ResourceWarning: Implicitly cleaning up <TemporaryDirectory '/var/folders/hc/qng18t053xl_wy88lj24shvh0000gn/T/tmp4klgpqzm'>
+  _warnings.warn(warn_message, ResourceWarning)
+/opt/homebrew/Cellar/python@3.14/3.14.5/Frameworks/Python.framework/Versions/3.14/lib/python3.14/tempfile.py:961: ResourceWarning: Implicitly cleaning up <TemporaryDirectory '/var/folders/hc/qng18t053xl_wy88lj24shvh0000gn/T/tmp3v88x7uk'>
+  _warnings.warn(warn_message, ResourceWarning)
+./opt/homebrew/Cellar/python@3.14/3.14.5/Frameworks/Python.framework/Versions/3.14/lib/python3.14/tempfile.py:961: ResourceWarning: Implicitly cleaning up <TemporaryDirectory '/var/folders/hc/qng18t053xl_wy88lj24shvh0000gn/T/tmp2o32u_mo'>
+  _warnings.warn(warn_message, ResourceWarning)
+../opt/homebrew/Cellar/python@3.14/3.14.5/Frameworks/Python.framework/Versions/3.14/lib/python3.14/tempfile.py:961: ResourceWarning: Implicitly cleaning up <TemporaryDirectory '/var/folders/hc/qng18t053xl_wy88lj24shvh0000gn/T/tmpr6gfk2xv'>
+  _warnings.warn(warn_message, ResourceWarning)
+./opt/homebrew/Cellar/python@3.14/3.14.5/Frameworks/Python.framework/Versions/3.14/lib/python3.14/tempfile.py:961: ResourceWarning: Implicitly cleaning up <TemporaryDirectory '/var/folders/hc/qng18t053xl_wy88lj24shvh0000gn/T/tmpb0kpg11t'>
+  _warnings.warn(warn_message, ResourceWarning)
+./opt/homebrew/Cellar/python@3.14/3.14.5/Frameworks/Python.framework/Versions/3.14/lib/python3.14/tempfile.py:961: ResourceWarning: Implicitly cleaning up <TemporaryDirectory '/var/folders/hc/qng18t053xl_wy88lj24shvh0000gn/T/tmppwz78cpd'>
+  _warnings.warn(warn_message, ResourceWarning)
+./opt/homebrew/Cellar/python@3.14/3.14.5/Frameworks/Python.framework/Versions/3.14/lib/python3.14/tempfile.py:961: ResourceWarning: Implicitly cleaning up <TemporaryDirectory '/var/folders/hc/qng18t053xl_wy88lj24shvh0000gn/T/tmpwrqi4pn3'>
+  _warnings.warn(warn_message, ResourceWarning)
+./opt/homebrew/Cellar/python@3.14/3.14.5/Frameworks/Python.framework/Versions/3.14/lib/python3.14/tempfile.py:961: ResourceWarning: Implicitly cleaning up <TemporaryDirectory '/var/folders/hc/qng18t053xl_wy88lj24shvh0000gn/T/tmpry8l6apz'>
+  _warnings.warn(warn_message, ResourceWarning)
+./opt/homebrew/Cellar/python@3.14/3.14.5/Frameworks/Python.framework/Versions/3.14/lib/python3.14/tempfile.py:961: ResourceWarning: Implicitly cleaning up <TemporaryDirectory '/var/folders/hc/qng18t053xl_wy88lj24shvh0000gn/T/tmpj5w26yxd'>
+  _warnings.warn(warn_message, ResourceWarning)
+./opt/homebrew/Cellar/python@3.14/3.14.5/Frameworks/Python.framework/Versions/3.14/lib/python3.14/tempfile.py:961: ResourceWarning: Implicitly cleaning up <TemporaryDirectory '/var/folders/hc/qng18t053xl_wy88lj24shvh0000gn/T/tmpbdhtvmit'>
+  _warnings.warn(warn_message, ResourceWarning)
+./opt/homebrew/Cellar/python@3.14/3.14.5/Frameworks/Python.framework/Versions/3.14/lib/python3.14/tempfile.py:961: ResourceWarning: Implicitly cleaning up <TemporaryDirectory '/var/folders/hc/qng18t053xl_wy88lj24shvh0000gn/T/tmp_re0wlt6'>
+  _warnings.warn(warn_message, ResourceWarning)
+./opt/homebrew/Cellar/python@3.14/3.14.5/Frameworks/Python.framework/Versions/3.14/lib/python3.14/tempfile.py:961: ResourceWarning: Implicitly cleaning up <TemporaryDirectory '/var/folders/hc/qng18t053xl_wy88lj24shvh0000gn/T/tmp3cho8zgx'>
+  _warnings.warn(warn_message, ResourceWarning)
+./opt/homebrew/Cellar/python@3.14/3.14.5/Frameworks/Python.framework/Versions/3.14/lib/python3.14/tempfile.py:961: ResourceWarning: Implicitly cleaning up <TemporaryDirectory '/var/folders/hc/qng18t053xl_wy88lj24shvh0000gn/T/tmplur6txz2'>
+  _warnings.warn(warn_message, ResourceWarning)
+/opt/homebrew/Cellar/python@3.14/3.14.5/Frameworks/Python.framework/Versions/3.14/lib/python3.14/tempfile.py:961: ResourceWarning: Implicitly cleaning up <TemporaryDirectory '/var/folders/hc/qng18t053xl_wy88lj24shvh0000gn/T/tmpmzazve9z'>
+  _warnings.warn(warn_message, ResourceWarning)
+./opt/homebrew/Cellar/python@3.14/3.14.5/Frameworks/Python.framework/Versions/3.14/lib/python3.14/tempfile.py:961: ResourceWarning: Implicitly cleaning up <TemporaryDirectory '/var/folders/hc/qng18t053xl_wy88lj24shvh0000gn/T/tmp885567ee'>
+  _warnings.warn(warn_message, ResourceWarning)
+./opt/homebrew/Cellar/python@3.14/3.14.5/Frameworks/Python.framework/Versions/3.14/lib/python3.14/tempfile.py:961: ResourceWarning: Implicitly cleaning up <TemporaryDirectory '/var/folders/hc/qng18t053xl_wy88lj24shvh0000gn/T/tmpc7fcafwt'>
+  _warnings.warn(warn_message, ResourceWarning)
+./opt/homebrew/Cellar/python@3.14/3.14.5/Frameworks/Python.framework/Versions/3.14/lib/python3.14/tempfile.py:961: ResourceWarning: Implicitly cleaning up <TemporaryDirectory '/var/folders/hc/qng18t053xl_wy88lj24shvh0000gn/T/tmpj844g0mw'>
+  _warnings.warn(warn_message, ResourceWarning)
+./opt/homebrew/Cellar/python@3.14/3.14.5/Frameworks/Python.framework/Versions/3.14/lib/python3.14/tempfile.py:961: ResourceWarning: Implicitly cleaning up <TemporaryDirectory '/var/folders/hc/qng18t053xl_wy88lj24shvh0000gn/T/tmpbhw5dnrh'>
+  _warnings.warn(warn_message, ResourceWarning)
+./opt/homebrew/Cellar/python@3.14/3.14.5/Frameworks/Python.framework/Versions/3.14/lib/python3.14/tempfile.py:961: ResourceWarning: Implicitly cleaning up <TemporaryDirectory '/var/folders/hc/qng18t053xl_wy88lj24shvh0000gn/T/tmp2wi_wd2q'>
+  _warnings.warn(warn_message, ResourceWarning)
+./opt/homebrew/Cellar/python@3.14/3.14.5/Frameworks/Python.framework/Versions/3.14/lib/python3.14/tempfile.py:961: ResourceWarning: Implicitly cleaning up <TemporaryDirectory '/var/folders/hc/qng18t053xl_wy88lj24shvh0000gn/T/tmptyu5o3tj'>
+  _warnings.warn(warn_message, ResourceWarning)
+./opt/homebrew/Cellar/python@3.14/3.14.5/Frameworks/Python.framework/Versions/3.14/lib/python3.14/tempfile.py:961: ResourceWarning: Implicitly cleaning up <TemporaryDirectory '/var/folders/hc/qng18t053xl_wy88lj24shvh0000gn/T/tmpyv3olaz9'>
+  _warnings.warn(warn_message, ResourceWarning)
+../opt/homebrew/Cellar/python@3.14/3.14.5/Frameworks/Python.framework/Versions/3.14/lib/python3.14/tempfile.py:961: ResourceWarning: Implicitly cleaning up <TemporaryDirectory '/var/folders/hc/qng18t053xl_wy88lj24shvh0000gn/T/tmpshtwyihw'>
+  _warnings.warn(warn_message, ResourceWarning)
+./opt/homebrew/Cellar/python@3.14/3.14.5/Frameworks/Python.framework/Versions/3.14/lib/python3.14/tempfile.py:961: ResourceWarning: Implicitly cleaning up <TemporaryDirectory '/var/folders/hc/qng18t053xl_wy88lj24shvh0000gn/T/tmp5jframax'>
+  _warnings.warn(warn_message, ResourceWarning)
+./opt/homebrew/Cellar/python@3.14/3.14.5/Frameworks/Python.framework/Versions/3.14/lib/python3.14/tempfile.py:961: ResourceWarning: Implicitly cleaning up <TemporaryDirectory '/var/folders/hc/qng18t053xl_wy88lj24shvh0000gn/T/tmp_w47ks7h'>
+  _warnings.warn(warn_message, ResourceWarning)
+./opt/homebrew/Cellar/python@3.14/3.14.5/Frameworks/Python.framework/Versions/3.14/lib/python3.14/tempfile.py:961: ResourceWarning: Implicitly cleaning up <TemporaryDirectory '/var/folders/hc/qng18t053xl_wy88lj24shvh0000gn/T/tmpqpi38fc2'>
+  _warnings.warn(warn_message, ResourceWarning)
+./opt/homebrew/Cellar/python@3.14/3.14.5/Frameworks/Python.framework/Versions/3.14/lib/python3.14/tempfile.py:961: ResourceWarning: Implicitly cleaning up <TemporaryDirectory '/var/folders/hc/qng18t053xl_wy88lj24shvh0000gn/T/tmperd32437'>
+  _warnings.warn(warn_message, ResourceWarning)
+./opt/homebrew/Cellar/python@3.14/3.14.5/Frameworks/Python.framework/Versions/3.14/lib/python3.14/tempfile.py:961: ResourceWarning: Implicitly cleaning up <TemporaryDirectory '/var/folders/hc/qng18t053xl_wy88lj24shvh0000gn/T/tmpc3yixtrf'>
+  _warnings.warn(warn_message, ResourceWarning)
+/opt/homebrew/Cellar/python@3.14/3.14.5/Frameworks/Python.framework/Versions/3.14/lib/python3.14/tempfile.py:961: ResourceWarning: Implicitly cleaning up <TemporaryDirectory '/var/folders/hc/qng18t053xl_wy88lj24shvh0000gn/T/tmpogqhx9xg'>
+  _warnings.warn(warn_message, ResourceWarning)
+./opt/homebrew/Cellar/python@3.14/3.14.5/Frameworks/Python.framework/Versions/3.14/lib/python3.14/tempfile.py:961: ResourceWarning: Implicitly cleaning up <TemporaryDirectory '/var/folders/hc/qng18t053xl_wy88lj24shvh0000gn/T/tmpji4ywa6s'>
+  _warnings.warn(warn_message, ResourceWarning)
+./opt/homebrew/Cellar/python@3.14/3.14.5/Frameworks/Python.framework/Versions/3.14/lib/python3.14/tempfile.py:961: ResourceWarning: Implicitly cleaning up <TemporaryDirectory '/var/folders/hc/qng18t053xl_wy88lj24shvh0000gn/T/tmpt_mvxjtt'>
+  _warnings.warn(warn_message, ResourceWarning)
+./opt/homebrew/Cellar/python@3.14/3.14.5/Frameworks/Python.framework/Versions/3.14/lib/python3.14/tempfile.py:961: ResourceWarning: Implicitly cleaning up <TemporaryDirectory '/var/folders/hc/qng18t053xl_wy88lj24shvh0000gn/T/tmpfxmvxh76'>
+  _warnings.warn(warn_message, ResourceWarning)
+../opt/homebrew/Cellar/python@3.14/3.14.5/Frameworks/Python.framework/Versions/3.14/lib/python3.14/tempfile.py:961: ResourceWarning: Implicitly cleaning up <TemporaryDirectory '/var/folders/hc/qng18t053xl_wy88lj24shvh0000gn/T/tmpuxsqhzgm'>
+  _warnings.warn(warn_message, ResourceWarning)
+./opt/homebrew/Cellar/python@3.14/3.14.5/Frameworks/Python.framework/Versions/3.14/lib/python3.14/tempfile.py:961: ResourceWarning: Implicitly cleaning up <TemporaryDirectory '/var/folders/hc/qng18t053xl_wy88lj24shvh0000gn/T/tmp8vjgifi8'>
+  _warnings.warn(warn_message, ResourceWarning)
+./opt/homebrew/Cellar/python@3.14/3.14.5/Frameworks/Python.framework/Versions/3.14/lib/python3.14/tempfile.py:961: ResourceWarning: Implicitly cleaning up <TemporaryDirectory '/var/folders/hc/qng18t053xl_wy88lj24shvh0000gn/T/tmp6_9b0ag8'>
+  _warnings.warn(warn_message, ResourceWarning)
+./opt/homebrew/Cellar/python@3.14/3.14.5/Frameworks/Python.framework/Versions/3.14/lib/python3.14/tempfile.py:961: ResourceWarning: Implicitly cleaning up <TemporaryDirectory '/var/folders/hc/qng18t053xl_wy88lj24shvh0000gn/T/tmpvccm_uxm'>
+  _warnings.warn(warn_message, ResourceWarning)
+./opt/homebrew/Cellar/python@3.14/3.14.5/Frameworks/Python.framework/Versions/3.14/lib/python3.14/tempfile.py:961: ResourceWarning: Implicitly cleaning up <TemporaryDirectory '/var/folders/hc/qng18t053xl_wy88lj24shvh0000gn/T/tmpvrd8dd2_'>
+  _warnings.warn(warn_message, ResourceWarning)
+./opt/homebrew/Cellar/python@3.14/3.14.5/Frameworks/Python.framework/Versions/3.14/lib/python3.14/tempfile.py:961: ResourceWarning: Implicitly cleaning up <TemporaryDirectory '/var/folders/hc/qng18t053xl_wy88lj24shvh0000gn/T/tmpsevgp959'>
+  _warnings.warn(warn_message, ResourceWarning)
+./opt/homebrew/Cellar/python@3.14/3.14.5/Frameworks/Python.framework/Versions/3.14/lib/python3.14/tempfile.py:961: ResourceWarning: Implicitly cleaning up <TemporaryDirectory '/var/folders/hc/qng18t053xl_wy88lj24shvh0000gn/T/tmplorkazhn'>
+  _warnings.warn(warn_message, ResourceWarning)
+./opt/homebrew/Cellar/python@3.14/3.14.5/Frameworks/Python.framework/Versions/3.14/lib/python3.14/tempfile.py:961: ResourceWarning: Implicitly cleaning up <TemporaryDirectory '/var/folders/hc/qng18t053xl_wy88lj24shvh0000gn/T/tmpkc9mpenj'>
+  _warnings.warn(warn_message, ResourceWarning)
+./opt/homebrew/Cellar/python@3.14/3.14.5/Frameworks/Python.framework/Versions/3.14/lib/python3.14/tempfile.py:961: ResourceWarning: Implicitly cleaning up <TemporaryDirectory '/var/folders/hc/qng18t053xl_wy88lj24shvh0000gn/T/tmpiivijcrk'>
+  _warnings.warn(warn_message, ResourceWarning)
+./opt/homebrew/Cellar/python@3.14/3.14.5/Frameworks/Python.framework/Versions/3.14/lib/python3.14/tempfile.py:961: ResourceWarning: Implicitly cleaning up <TemporaryDirectory '/var/folders/hc/qng18t053xl_wy88lj24shvh0000gn/T/tmp5d92kzxe'>
+  _warnings.warn(warn_message, ResourceWarning)
+./opt/homebrew/Cellar/python@3.14/3.14.5/Frameworks/Python.framework/Versions/3.14/lib/python3.14/tempfile.py:961: ResourceWarning: Implicitly cleaning up <TemporaryDirectory '/var/folders/hc/qng18t053xl_wy88lj24shvh0000gn/T/tmpt71vodq4'>
+  _warnings.warn(warn_message, ResourceWarning)
+.
+----------------------------------------------------------------------
+Ran 63 tests in 16.885s
+
+OK
+python3 -I tests/help/test_help.py
+....
+----------------------------------------------------------------------
+Ran 4 tests in 0.317s
+
+OK
+python3 -I tools/lint-plugin.py
+skills/address-pr-feedback: 111 words (entry)
+skills/build: 107 words (entry)
+skills/create-epic: 110 words (entry)
+skills/create-issue: 125 words (entry)
+skills/delivery: 1117 words (hub)
+skills/develop: 117 words (entry)
+skills/help: 97 words (command)
+skills/init: 114 words (entry)
+skills/make: 399 words (router)
+skills/onboard: 654 words (skill)
+skills/product: 1340 words (hub)
+skills/refine-epic: 126 words (entry)
+skills/research: 132 words (entry)
+skills/review: 594 words (skill)
+skills/review-pr: 102 words (entry)
+skills/split-epic: 113 words (entry)
+always-on estimate: ~1694 tokens (constitution 696, skills 525, agents 333, keram-ecc ~140)
+lint: ok
+claude plugin validate --strict plugins/keram
+Validating plugin manifest: /Users/mt/Projects/Private/keram-ai/plugins/keram/.claude-plugin/plugin.json
+
+Plugin directory checks for /Users/mt/Projects/Private/keram-ai/plugins/keram. The plugin directory is the catalog that plugins are submitted to; this is a subset of what it runs.
+
+✘ Found 1 problem the plugin directory refuses a submission for:
+
+  ❯ LICENSE: License missing (LICENSE_MISSING). This plugin has no LICENSE file and plugin.json has no `license`. The directory requires one of them.
+    Fix: Add a LICENSE file to the plugin folder, or set `license` (an SPDX id) in plugin.json. A LICENSE at the repository root also counts for a plugin in a sub-folder.
+
+⚠ Found 1 plugin directory warning:
+
+  ❯ .claude-plugin/plugin.json icon: No icon (ICON_MISSING). No icon found in the plugin. The validator looked for `icon` in plugin.json and for a file at .claude-plugin/icon.png or .svg, assets/icon.png or .svg, or a similar path.
+    Fix: Add a square PNG to the plugin folder at .claude-plugin/icon.png, or set `icon` in plugin.json to the path of a square PNG or JPEG in the plugin: 512 to 2048 px on each side, under 2 MB. SVG and WebP are not accepted. That file may become the listing icon only once: the first time the plugin is saved or submitted in the developer portal. Adding or changing it later does not change the icon.
+
+About these checks:
+
+  ❯ The repository root was taken to be /Users/mt/Projects/Private/keram-ai, the nearest parent folder with a .git folder or file. README.md was taken from it, because this plugin folder has none of its own. No license file that counts (a regular file with one of the file names the plugin directory accepts) was found there either. For a plugin submitted from a git repository, the repository root is the top folder of that repository, with only what is committed there, so check that the folder named above is that top folder.
+
+These plugin directory checks do not change the result below. To fail on problems the directory refuses a submission for, run this command with --profile directory.
+
+The directory also runs a safety scan and a policy review that this command does not.
+
+✔ Validation passed
+claude plugin validate --strict .
+Validating marketplace manifest: /Users/mt/Projects/Private/keram-ai/.claude-plugin/marketplace.json
+
+✔ Validation passed

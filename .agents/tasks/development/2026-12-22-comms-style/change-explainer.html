@@ -1,0 +1,19 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Comms rules change</title>
+<style>:root{--bg:#fff;--fg:#1a1a1a;--mut:#666;--bd:#ddd;--ok:#1a7f37;--warn:#9a6700}@media (prefers-color-scheme:dark){:root{--bg:#111;--fg:#eee;--mut:#aaa;--bd:#333;--ok:#3fb950;--warn:#d29922}}
+body{background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,sans-serif;max-width:760px;margin:0 auto;padding:16px}table{border-collapse:collapse;width:100%}td,th{border:1px solid var(--bd);padding:6px;text-align:left;vertical-align:top}.ok{color:var(--ok)}.warn{color:var(--warn)}code{font-size:.9em}small{color:var(--mut)}</style></head><body>
+<h1>Precise replies, gated questions, a next step</h1>
+<p><b>Safe to merge:</b> text-only change to the always-on rules and four workflow end steps; <code>make check</code> passes. <b>Left:</b> run the new eval from a plain terminal to confirm agent behaviour.</p>
+<h2>Before → after</h2>
+<table><tr><th>Before</th><th>After</th></tr>
+<tr><td>“…and then I commit 341ef31 on master. Should I push it?”</td><td>Committed <code>341ef31</code> on master.<br>Gate: <b>Push 341ef31 to master?</b> Yes / No<br><code>Next: /keram:make add e2e tests</code></td></tr></table>
+<h2>Acceptance criteria</h2>
+<table><tr><th>AC</th><th>Status</th></tr>
+<tr><td>AC-1 short, precise replies</td><td class="ok">passed</td></tr>
+<tr><td>AC-2 questions as a gate</td><td class="warn">not executed (accepted)</td></tr>
+<tr><td>AC-3 next step as a command</td><td class="warn">not executed (accepted)</td></tr>
+<tr><td>AC-4 workflow end steps</td><td class="ok">passed</td></tr>
+<tr><td>AC-5 checks, budget (~1707/2000), eval case</td><td class="ok">passed</td></tr></table>
+<h2>Files</h2>
+<ul><li><code>plugins/keram/core/AGENTS.md</code> §Communicate</li><li><code>skills/delivery/references/finalize.md</code>, <code>build.md</code>, <code>research/references/research.md</code>, <code>init/references/setup.md</code></li><li><code>evals/comms-final-gate/</code> (new)</li></ul>
+<p><small>Full report: <a href="summary.md">summary.md</a> · <a href="dashboard.html">dashboard</a> · <a href="plan.md">plan</a></small></p>
+</body></html>
