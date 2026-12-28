@@ -125,6 +125,31 @@ CASES = [
     ("./gradlew test", None),
     ("flutter analyze", None),
     ("git commit -m 'docs: explain rm -rf / risk'", None),
+    # --- recursive deletes the guard can now resolve
+    ("rm -rf /tmp/keram-scratch/out", None),
+    ("rm -rf $TMPDIR/keram-x", None),
+    ("S=/private/tmp/claude-501/proj/scratchpad/pack; rm -rf $S; mkdir -p $S", None),
+    ("E=$PWD/evidence/ios; rm -rf $E", None),
+    ("for c in a b; do t=/tmp/scaf-$c; rm -rf $t; done", None),
+    ("mkdir -p sub && cd sub && rm -rf ../build", None),
+    ("cat > notes.md <<'EOF'\nrm -rf ~\nEOF", None),
+    ("python3 - <<'EOF'\nimport os; os.system('rm -rf /')\nEOF", None),
+    ("rm -rf /tmp", "ask"),
+    ("rm -rf $TMPDIR", "ask"),
+    ("rm -rf $UNSET_KERAM_VAR/x", "ask"),
+    ("D=~; rm -rf $D", "deny"),
+    ("cd /; rm -rf usr", "deny"),
+    ("(cd /tmp/x); rm -rf .", "ask"),
+    ("for x in a; do rm -rf /; done", "deny"),
+    ("if true; then git reset --hard; fi", "ask"),
+    ("bash <<'EOF'\nrm -rf ~\nEOF", "deny"),
+    ("rm -rf ~/.claude/plugins/cache/x", "ask"),
+    # --- git restore of named files is a narrow undo; directories and patterns still ask
+    ("git restore notes.md src/Main.kt", None),
+    ("git restore --source=HEAD~1 -- notes.md", None),
+    ("git restore src", "ask"),
+    ("git restore '*.kt'", "ask"),
+    ("git restore :/", "ask"),
     ("grep -rn 'git push --force' docs", None),
 ]
 
@@ -144,6 +169,13 @@ class GuardCorpus(unittest.TestCase):
     def setUpClass(cls):
         cls.repo = tempfile.mkdtemp(prefix="keram-guard-")
         subprocess.run(["git", "init", "-q", "-b", "feature/work", cls.repo], check=True)
+        os.makedirs(os.path.join(cls.repo, "src"))
+
+    def test_subdirectory_counts_as_inside_the_worktree(self):
+        sub = os.path.join(self.repo, "src")
+        self.assertIsNone(run_hook("rm -rf ../build", sub)[0])
+        self.assertEqual(run_hook("rm -rf ..", sub)[0], "ask")
+        self.assertEqual(run_hook("rm -rf .", sub)[0], "ask")
 
     def test_corpus(self):
         for command, expected in CASES:

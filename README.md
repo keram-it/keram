@@ -75,9 +75,9 @@ product:
 | `git-push-force-protected` | deny | `git push -f origin main`, `git push origin +main`, `--mirror` |
 | `git-delete-protected` | deny | `git push origin :main`, `--delete main` |
 | `git-no-verify` | deny | `git commit -n`, `--no-verify`, `-c core.hooksPath=…` |
-| `rm-recursive-outside` | ask | `rm -rf ..`, `rm -rf .`, `xargs rm -rf`, paths outside the working dir |
+| `rm-recursive-outside` | ask | `rm -rf ..`, `rm -rf .`, `xargs rm -rf`, paths outside the git worktree. Paths under `/tmp`, `$TMPDIR` and `$CLAUDE_JOB_DIR/tmp` pass; `cd` and `VAR=…` earlier in the command are followed |
 | `git-push-force` | ask | force-push to a non-protected branch |
-| `git-discard-changes` | ask | `reset --hard`, `checkout -- path`, `restore`, `clean -f`, `stash drop/clear` |
+| `git-discard-changes` | ask | `reset --hard`, `checkout -- path`, `restore` of a directory or pattern (named files pass), `clean -f`, `stash drop/clear` |
 | `git-branch-force-delete` | ask | `git branch -D` |
 | `find-delete` | ask | `find … -delete`, `find … -exec rm` |
 | `pipe-to-shell` | ask | `curl … \| sh`, `base64 -d \| bash` |
@@ -93,10 +93,10 @@ Protected branches: `main`, `master`, `develop`, `release`, `production`. A deni
 It's a seatbelt against agent mistakes, not a sandbox against an adversary. It can't see:
 - a script written to disk and then executed
 - shell aliases and functions
-- commands built at runtime from variables
+- commands built at runtime from variables (it follows plain `VAR=…` and `cd`, nothing more)
 - command substitution inside double quotes (`echo "$(...)"`)
 
-Heredoc bodies may cause a rare false positive. For hard isolation use Claude Code's sandbox and permission rules.
+Heredoc bodies are skipped unless they're fed to a shell (`bash <<EOF`). For hard isolation use Claude Code's sandbox and permission rules.
 
 ## Develop
 

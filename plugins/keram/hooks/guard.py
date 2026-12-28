@@ -22,6 +22,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 SHELLS = {"sh", "bash", "zsh", "dash", "ksh", "fish"}
 WRAPPERS = {"sudo", "doas", "env", "command", "builtin", "exec", "nohup", "time", "nice", "timeout", "xargs", "caffeinate"}
 CONTROL = {";", "&", "&&", "||", "|", "|&", "(", ")", ";;", "\n"}
+KEYWORDS = {"do", "then", "else", "elif", "if", "while", "until", "!", "{", "}"}
 CATASTROPHIC = {"/", "/*", "~", "~/", "~/*", "$HOME", "$HOME/", "$HOME/*", "${HOME}", "${HOME}/", "${HOME}/*",
                 "/Users", "/home", "/System", "/usr", "/etc", "/var", "/opt", "/bin", "/Library", "/Applications"}
 RANK = {"off": 0, "ask": 1, "deny": 2}
@@ -36,9 +37,32 @@ def load_policy():
     return policy
 
 
+HEREDOC = re.compile(r"(?<!<)<<(-?)\s*(['\"]?)([A-Za-z_][\w.-]*)\2")
+SHELL_HEREDOC = re.compile(r"(^|[;&|(]\s*)(\S*/)?(sh|bash|zsh|dash|ksh)\b[^<;&|]*<<")
+
+
+def strip_heredocs(command):
+    """Drop heredoc bodies (file contents, scripts for other interpreters), keeping the ones fed to a shell."""
+    out, pending = [], []
+    for line in command.split("\n"):
+        if pending:
+            tab, word, keep = pending[0]
+            if (line.lstrip("\t") if tab else line) == word:
+                pending.pop(0)
+            elif keep:
+                out.append(line)
+            continue
+        out.append(line)
+        keep = bool(SHELL_HEREDOC.search(line))
+        pending = [(bool(m.group(1)), m.group(3), keep) for m in HEREDOC.finditer(line)]
+    return "\n".join(out)
+
+
 def split_commands(command):
-    """Yield token lists, one per simple command, recursing into nested shells."""
-    text = command.replace("$(", " ; ( ").replace("`", " ; ").replace("\n", " ; ")
+    """Yield token lists, one per simple command, recursing into nested shells.
+    A subshell's start and end are yielded as the markers "(" and ")"."""
+    text = strip_heredocs(command)
+    text = text.replace("$(", " ; ( ").replace("`", " ; ").replace("\n", " ; ")
     lex = shlex.shlex(text, posix=True, punctuation_chars=";&|()<>")
     lex.whitespace_split = True
     lex.commenters = ""
@@ -58,6 +82,9 @@ def split_commands(command):
             if current:
                 yield current
             current = []
+            for ch in tok:
+                if ch in "()":
+                    yield ch
             if tok in ("|", "|&"):
                 current = ["<pipe>"]
         else:
@@ -72,7 +99,7 @@ def unwrap(tokens):
     argv = tokens[1:] if piped else list(tokens)
     while argv:
         head = os.path.basename(argv[0].lstrip("\\"))
-        if "=" in argv[0] and not argv[0].startswith("-") and argv[0].split("=", 1)[0].isidentifier():
+        if argv[0] in KEYWORDS or ("=" in argv[0] and not argv[0].startswith("-") and argv[0].split("=", 1)[0].isidentifier()):
             argv = argv[1:]
         elif head in WRAPPERS:
             argv = argv[1:]
@@ -109,16 +136,79 @@ def current_branch(cwd):
         return None
 
 
-def is_outside(target, cwd):
-    """True if target is (or contains) the working directory itself, or lies outside it."""
-    if "$" in target or target.startswith("~") or target in ("*", "./*", ".*"):
+def project_root(cwd):
+    """The git worktree containing cwd, or cwd itself outside git."""
+    try:
+        out = subprocess.run(["git", "-C", cwd, "rev-parse", "--show-toplevel"],
+                             capture_output=True, text=True, timeout=3)
+        if out.returncode == 0 and out.stdout.strip():
+            return os.path.realpath(out.stdout.strip())
+    except (OSError, subprocess.SubprocessError):
+        pass
+    return os.path.realpath(cwd)
+
+
+def temp_roots():
+    roots = ["/tmp", "/private/tmp"]
+    roots += [os.environ[v] for v in ("TMPDIR",) if os.environ.get(v)]
+    if os.environ.get("CLAUDE_JOB_DIR"):
+        roots.append(os.path.join(os.environ["CLAUDE_JOB_DIR"], "tmp"))
+    return {os.path.realpath(r) for r in roots}
+
+
+VAR = re.compile(r"\$(?:\{(\w+)\}|(\w+))")
+
+
+def expand_partial(word, cwd, shell_vars):
+    """Expand ~ and the $VARS known from earlier assignments or the environment; leave the rest."""
+    if word == "~" or word.startswith("~/"):
+        word = os.path.expanduser("~") + word[1:]
+    known = {**os.environ, **shell_vars}
+    if cwd:
+        known["PWD"] = cwd
+    return VAR.sub(lambda m: known.get(m.group(1) or m.group(2), m.group(0)), word)
+
+
+def expand(word, cwd, shell_vars):
+    """Fully expanded word, or None if any $VAR stays unknown."""
+    word = expand_partial(word, cwd, shell_vars)
+    return None if "$" in word else word
+
+
+def catastrophic_paths():
+    plain = [p for p in CATASTROPHIC if "$" not in p and "*" not in p and not p.startswith("~")]
+    return {os.path.realpath(p) for p in plain} | {os.path.realpath(os.path.expanduser("~"))}
+
+
+def inside(path, root):
+    return path.startswith(root + os.sep)
+
+
+def is_outside(target, cwd, shell_vars):
+    """True if target is (or contains) the working directory or the project root, or lies outside
+    the project. Temp directories (/tmp, $TMPDIR, scratchpads) count as inside."""
+    if target in ("*", "./*", ".*"):
         return True
-    base = os.path.realpath(cwd or os.getcwd())
-    path = os.path.realpath(os.path.join(base, target))
-    return path == base or not path.startswith(base + os.sep)
+    word = expand_partial(target, cwd, shell_vars)
+    if "$" in word:
+        # `/tmp/x-$c` with $c unknown: fine only when everything before $c already lies inside a temp dir
+        head = os.path.dirname(word.split("$", 1)[0])
+        if not head or not os.path.isabs(head):
+            return True
+        head = os.path.realpath(head)
+        return not any(head == r or inside(head, r) for r in temp_roots())
+    if not cwd and not os.path.isabs(word):
+        return True
+    path = os.path.realpath(os.path.join(cwd or "/", word))
+    here, root = (os.path.realpath(cwd), project_root(cwd)) if cwd else (None, None)
+    if path in (here, root):
+        return True
+    if any(inside(path, r) for r in temp_roots()):
+        return False
+    return not root or not inside(path, root)
 
 
-def check_rm(args, cwd):
+def check_rm(args, cwd, shell_vars):
     flags, targets, end = set(), [], False
     for a in args:
         if not end and a == "--":
@@ -134,9 +224,11 @@ def check_rm(args, cwd):
     if not targets:  # e.g. `xargs rm -rf`: targets come from stdin and can't be checked
         return [("rm-recursive-outside", "recursive delete of targets the guard can't see")]
     hits = []
-    if any(t.rstrip("/") in CATASTROPHIC or t in CATASTROPHIC for t in targets):
+    expanded = [expand(t, cwd, shell_vars) for t in targets]
+    if any(t.rstrip("/") in CATASTROPHIC or t in CATASTROPHIC for t in targets) or \
+            any(e and os.path.realpath(os.path.join(cwd or "/", e)) in catastrophic_paths() for e in expanded):
         hits.append(("rm-catastrophic", "recursive delete of a system or home directory"))
-    elif any(is_outside(t, cwd) for t in targets):
+    elif any(is_outside(t, cwd, shell_vars) for t in targets):
         hits.append(("rm-recursive-outside", "recursive delete outside the working directory, or of all of it"))
     return hits
 
@@ -172,8 +264,8 @@ def check_git(args, cwd, protected):
         hits.append(("git-discard-changes", "`git switch --discard-changes` discards uncommitted changes"))
     elif sub == "restore":
         staged_only = ({"--staged", "-S"} & set(opts)) and not ({"--worktree", "-W"} & set(opts))
-        if not staged_only:
-            hits.append(("git-discard-changes", "`git restore` discards uncommitted changes"))
+        if not staged_only and not restores_named_files(opts, cwd):
+            hits.append(("git-discard-changes", "`git restore` of a directory or pattern discards uncommitted changes"))
     elif sub == "clean":
         dry = "--dry-run" in opts or any("n" in short_flags(o, "e") for o in opts)
         if not dry:
@@ -186,6 +278,33 @@ def check_git(args, cwd, protected):
         if "D" in flags or (({"d"} & flags or "--delete" in long_) and ({"f"} & flags or "--force" in long_)):
             hits.append(("git-branch-force-delete", "force-deletes a branch with unmerged commits"))
     return hits
+
+
+def restores_named_files(opts, cwd):
+    """True when `git restore` names only individual files: a deliberate, narrow undo.
+    `.`, directories, globs, pathspec magic and --pathspec-from-file still ask."""
+    paths, i = [], 0
+    while i < len(opts):
+        o = opts[i]
+        if o in ("-s", "--source"):
+            i += 2
+            continue
+        if o.startswith("--pathspec-from-file"):
+            return False
+        if o == "--" or o.startswith("-"):
+            i += 1
+            continue
+        paths.append(o)
+        i += 1
+    if not paths or not cwd:
+        return False
+    for p in paths:
+        if p.startswith(":") or any(c in p for c in "*?[") or "$" in p or p.endswith("/"):
+            return False
+        full = os.path.join(cwd, p)
+        if os.path.isdir(full) or os.path.realpath(full) == os.path.realpath(cwd):
+            return False
+    return True
 
 
 def check_push(opts, cwd, protected):
@@ -302,7 +421,31 @@ def check_gh(args):
     return []
 
 
-def check_simple(tokens, cwd, protected, depth=0):
+def is_assignment(tok):
+    return "=" in tok and not tok.startswith("-") and tok.split("=", 1)[0].isidentifier()
+
+
+def track_state(tokens, state):
+    """Follow `cd DIR` and `NAME=value` / `export NAME=value` so later commands resolve paths."""
+    words = tokens[1:] if tokens and tokens[0] == "<pipe>" else tokens
+    while words and words[0] in KEYWORDS | {"export", "local", "readonly"}:
+        words = words[1:]
+    if words and all(is_assignment(w) for w in words):
+        for w in words:
+            name, value = w.split("=", 1)
+            # may keep unknown $VARS, e.g. `t=/tmp/scaf-$c` in a loop
+            state["vars"][name] = expand_partial(value, state["cwd"], state["vars"])
+    elif words and words[0] == "cd":
+        args = [a for a in words[1:] if not a.startswith("-")]
+        target = expand(args[0], state["cwd"], state["vars"]) if args else os.path.expanduser("~")
+        if target is None or (not os.path.isabs(target) and not state["cwd"]):
+            state["cwd"] = None
+        else:
+            state["cwd"] = os.path.realpath(os.path.join(state["cwd"] or "/", target))
+
+
+def check_simple(tokens, state, protected, depth=0):
+    cwd, shell_vars = state["cwd"], state["vars"]
     piped, argv = unwrap(tokens)
     if not argv:
         return []
@@ -317,7 +460,7 @@ def check_simple(tokens, cwd, protected, depth=0):
     if cmd == "eval":
         return analyze(" ".join(args), cwd, protected, depth + 1)
     if cmd == "rm":
-        return check_rm(args, cwd)
+        return check_rm(args, cwd, shell_vars)
     if cmd == "git":
         return check_git(args, cwd, protected)
     if cmd == "gh":
@@ -335,9 +478,16 @@ def check_simple(tokens, cwd, protected, depth=0):
 def analyze(command, cwd, protected, depth=0):
     if depth > 5:
         return [("pipe-to-shell", "shell nesting too deep to check")]
-    hits = []
+    hits, state, saved = [], {"cwd": cwd, "vars": {}}, []
     for tokens in split_commands(command):
-        hits += check_simple(tokens, cwd, protected, depth)
+        if tokens == "(":  # a subshell's cd and assignments end with it
+            saved.append({"cwd": state["cwd"], "vars": dict(state["vars"])})
+        elif tokens == ")":
+            if saved:
+                state = saved.pop()
+        else:
+            hits += check_simple(tokens, state, protected, depth)
+            track_state(tokens, state)
     return hits
 
 
