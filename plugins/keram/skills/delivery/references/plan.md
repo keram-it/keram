@@ -29,6 +29,7 @@ Out of scope: <what this change deliberately doesn't do>
 - Every AC appears in the verification table. A criterion with no test and no functional check is a gap: fix the plan.
 - Steps are incremental: each leaves the code buildable.
 - **Bugs:** step 1 is the failing test that reproduces the bug.
+- **Must not break:** the verification table has a row for the item from discover, with the check that would fail if it broke. Logic that moves money, signs people in, decides access or can lose data gets its invariants listed here (`H/references/proof.md` §3).
 - **Refactors:** step 1 pins current behaviour with tests, unless it's already covered.
 - Name new dependencies, contract changes and migrations explicitly. Each is a significant decision.
 
@@ -36,8 +37,7 @@ Out of scope: <what this change deliberately doesn't do>
 Dispatch the `plan-auditor` agent (subagent type `keram:plan-auditor`) on `plan.md` with the request, the acceptance criteria, the decisions and the code root. Apply its obvious fixes; its decisions go into the approval question below.
 
 ## 4. Approval
-- **complex:** always. Show the plan and ask: Approve (Recommended) / Revise / Stop. On approval: `keram-state approve <run> approve-plan`.
-- **standard:** ask only if the plan contains a significant decision (new dependency, new pattern, contract or data change, scope change). Otherwise show the plan in a few lines and continue.
+A stop at standard and complex. Show the plan (the approach, steps and verification table, cited mockup if any) and ask: **Approve (Recommended)** / Revise / Stop. Each significant decision in it (new dependency, new pattern, contract or data change, scope change) is a question in the same call, with its options and your recommendation first, so the user decides it explicitly rather than inside the plan (at most 4 per call). Record each answer as a D-n. On approval: `keram-state approve <run> approve-plan`.
 
 ## 5. Close
-`keram-state gate <run> plan plan-recorded passed --artifact <run folder>/plan.md`. At complex, also `keram-state gate <run> plan plan-approved passed`. Then `keram-state advance <run>`.
+`keram-state gate <run> plan plan-recorded passed --artifact <run folder>/plan.md`, then `keram-state gate <run> plan plan-approved passed`. Then `keram-state advance <run>`.

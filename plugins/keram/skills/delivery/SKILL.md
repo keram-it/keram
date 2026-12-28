@@ -30,17 +30,20 @@ Decided in discover, from the request and the code:
 
 | Stage | Reference | Depths | Exit gates (`stage.gate`) |
 |---|---|---|---|
-| discover | `H/references/discover.md` | all | `discover.requirements-understood`, `discover.blocking-questions-resolved` |
-| plan | `H/references/plan.md` | standard, complex | `plan.plan-recorded`; `plan.plan-approved` at complex (approval `approve-plan`) |
+| discover | `H/references/discover.md` | all | `discover.requirements-understood`, `discover.blocking-questions-resolved`; `discover.acs-confirmed` at standard and complex (approval `confirm-acs`) |
+| design | `H/references/mockups.md` §5 | standard, complex | `design.mockups-confirmed` (approval `confirm-mockups`; `not_applicable` without a visible UI change) |
+| plan | `H/references/plan.md` | standard, complex | `plan.plan-recorded`, `plan.plan-approved` (approval `approve-plan`) |
 | implement | `H/references/implement.md` | all | `implement.build`, `implement.tests`, `implement.lint` (evidence) |
 | review | `H/references/review.md` | all | `review.no-blocking-findings` |
-| verify | `H/references/verify.md` | all | `verify.acceptance-criteria` (every AC), `verify.regression` (evidence) |
+| verify | `H/references/verify.md` | all | `verify.acceptance-criteria` (every AC), `verify.must-not-break` at standard and complex (evidence), `verify.regression` (evidence) |
 | finalize | `H/references/finalize.md` | all | `finalize.summary-written` |
 
 - **Read only the reference for the stage you're in.**
 - **Close each stage with `keram-state advance <run>`.** It refuses until that stage's gates hold. Report what it says; never restate a failure as a success.
 - **Evidence is tied to the code.** Any edit after a check makes that check stale; `advance` and `finish` fail until it's re-run. So the last verification always runs on the final code.
 - **The run's `dashboard.html`** (in its folder) is regenerated on every state change: stages, gates, your approvals, decisions, findings. Point the user to it at each gate.
+- **Every approval is its own stop.** `keram-state approve` consumes one answer from the user per approval, so ask each gate separately.
+- **Proof:** a check counts only after it has been seen failing once; name the one thing that must not break; every report lists what wasn't checked (`H/references/proof.md`).
 - **Statuses and evidence** follow `P/policies/evidence.md`. Decisions and approvals follow `P/policies/decisions.md`.
 
 ## Depth
@@ -49,7 +52,8 @@ Proposed by the router or in discover, using `P/policies/depth.md`. Discover may
 | | lightweight | standard | complex |
 |---|---|---|---|
 | Discovery | inline, targeted reads | Explore agents for affected areas | + options with trade-offs |
-| Plan | none (stage skipped); state the approach in one line | `plan.md` in the run folder; approval when significant | `plan.md`; the user approves it |
+| Stops | none beyond blocking questions and accepted gaps | the ACs and must-not-break item, the mockups (UI changes), the plan | same, plus every significant option in the plan |
+| Plan | none (stage skipped); state the approach in one line | `plan.md` in the run folder; the user approves it | `plan.md`; the user approves it |
 | Review | code-review capability | + one capability matched to the risk | + every matching capability, production readiness |
 | Verification | inline, real evidence | `verifier` agent with fresh context | `verifier` + end-to-end where the project has it |
 | Documents | none beyond `state.json` and a short `work.md` | plan, notes, summary | same |

@@ -29,10 +29,11 @@ Choose a slug (the issue key in lower case, or a short kebab-case name). Run `ke
 - **From the issue:** record each one with `keram-state ac <run> add AC-n --text "<short>" --ref <KEY>`, keeping the issue's numbering when it has one.
 - **None given:** derive them from the request as observable outcomes, plus what must not change. Number them AC-1…; record them the same way, with `--ref derived`.
   - lightweight: state them in one line each in your next message and continue.
-  - standard and complex: show them, and confirm them with the user as part of §5 if any is a guess.
+  - standard and complex: a stop, after §5's questions are answered (§7).
 - A **bug** always has two: the corrected behaviour, and "a test that reproduces the original problem fails before the fix and passes after it".
 - A **refactor** has "existing behaviour is unchanged: the same tests pass before and after", plus the structural goal.
 - Each criterion must be checkable (`P/skills/product/rules/acceptance-criteria.md`, tests 1–4). An uncheckable one is a question.
+- **Must not break** (standard and complex): one sentence, "if X is wrong, the user stops using it", for the behaviour this change could hurt most, with how it'll be checked (`H/references/proof.md` §2). Write it to `work.md` `## Must not break`.
 
 ## 5. Gaps and questions
 List what's still unknown: ambiguous requirements, conflicting sources (issue vs comments vs code), missing decisions, risky assumptions. For each, decide:
@@ -46,4 +47,5 @@ If discovery shows a higher depth signal than the run has (more components, a co
 ## 7. Close
 - `keram-state gate <run> discover requirements-understood passed`
 - `keram-state gate <run> discover blocking-questions-resolved passed`, or, if the user chose to proceed with something open, `needs_approval` with the reason, followed by `keram-state approve <run> gate:discover.blocking-questions-resolved` once they've said so.
-- `keram-state advance <run>`. Lightweight skips plan and goes to `implement.md`.
+- **Standard and complex, a stop:** show the ACs (marking derived ones), the must-not-break item and its check, and what's out of scope. Ask: **Confirm these criteria (Recommended)** / Revise (the user says what) / Stop. On confirmation: `keram-state approve <run> confirm-acs`, gate `discover acs-confirmed passed`.
+- `keram-state advance <run>`. Lightweight skips design and plan and goes to `implement.md`; standard and complex go to the design stage (`H/references/mockups.md` §5).

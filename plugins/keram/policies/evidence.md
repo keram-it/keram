@@ -13,6 +13,7 @@ Every gate and acceptance criterion uses exactly one of these:
 | `needs_approval` | Waiting for the user's decision | what's being decided |
 
 ## Rules
+- **A check counts only after it has failed once.** Before relying on a test or check as evidence, see it go red: on the old code for a bug, or with the behaviour broken on purpose and the break undone afterwards. Keep the red output in `evidence/` (procedure: `P/skills/delivery/references/proof.md` §1).
 - **Never record `passed` for something that didn't run.** A test file that exists, a build that "should work" and a stub's output aren't evidence.
 - **Record evidence right after running the check,** with `keram-state gate … --command "<cmd>" --exit-code <n>` or `keram-state ac … --artifact <path>`. Evidence is tied to the current code: any later edit makes it stale, and `check` fails until it's re-run.
 - **Save evidence files** (logs, screenshots, reports) under the run folder's `evidence/`. Files written elsewhere in the repo change the working tree and make the run's other evidence stale.

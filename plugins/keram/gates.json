@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "limits": { "revise": 5, "repair": 2, "review": 2, "draft-review": { "lightweight": 1, "standard": 2, "complex": 3 } },
+  "limits": { "revise": 5, "repair": 2, "review": 2, "judge": 5, "draft-review": { "lightweight": 1, "standard": 2, "complex": 3 } },
   "gate_kinds": {
     "plain": "status recorded by the workflow; passed needs no evidence",
     "evidence": "passed needs a command with exit code 0, or an artifact, recorded on the current working tree",
@@ -63,10 +63,17 @@
     "develop": {
       "type": "development",
       "stages": [
-        { "id": "discover", "exit": [{ "id": "requirements-understood" }, { "id": "blocking-questions-resolved" }] },
+        { "id": "discover", "exit": [
+          { "id": "requirements-understood" },
+          { "id": "blocking-questions-resolved" },
+          { "id": "acs-confirmed", "kind": "approval", "action": "confirm-acs", "depths": ["standard", "complex"] }
+        ] },
+        { "id": "design", "depths": ["standard", "complex"], "exit": [
+          { "id": "mockups-confirmed", "kind": "approval", "action": "confirm-mockups" }
+        ] },
         { "id": "plan", "depths": ["standard", "complex"], "exit": [
           { "id": "plan-recorded" },
-          { "id": "plan-approved", "kind": "approval", "action": "approve-plan", "depths": ["complex"] }
+          { "id": "plan-approved", "kind": "approval", "action": "approve-plan" }
         ] },
         { "id": "implement", "exit": [
           { "id": "build", "kind": "evidence" },
@@ -76,6 +83,7 @@
         { "id": "review", "exit": [{ "id": "no-blocking-findings" }] },
         { "id": "verify", "exit": [
           { "id": "acceptance-criteria", "kind": "ac" },
+          { "id": "must-not-break", "kind": "evidence", "depths": ["standard", "complex"] },
           { "id": "regression", "kind": "evidence" }
         ] },
         { "id": "finalize", "exit": [{ "id": "summary-written" }] }
@@ -129,7 +137,15 @@
       "type": "build",
       "stages": [
         { "id": "analyse", "exit": [{ "id": "product-confirmed", "kind": "approval", "action": "confirm-product" }] },
-        { "id": "architecture", "exit": [{ "id": "architecture-confirmed", "kind": "approval", "action": "confirm-architecture" }] },
+        { "id": "scope", "exit": [{ "id": "scope-confirmed", "kind": "approval", "action": "confirm-scope" }] },
+        { "id": "architecture", "exit": [
+          { "id": "decisions-confirmed", "kind": "approval", "action": "confirm-decisions" },
+          { "id": "architecture-confirmed", "kind": "approval", "action": "confirm-architecture" }
+        ] },
+        { "id": "design", "exit": [
+          { "id": "direction-confirmed", "kind": "approval", "action": "confirm-direction" },
+          { "id": "mockups-confirmed", "kind": "approval", "action": "confirm-mockups" }
+        ] },
         { "id": "plan", "exit": [
           { "id": "plan-confirmed", "kind": "approval", "action": "confirm-plan" },
           { "id": "coverage", "kind": "coverage" }
@@ -137,6 +153,7 @@
         { "id": "plan-review", "exit": [{ "id": "gaps-resolved" }] },
         { "id": "implement", "exit": [
           { "id": "slices-implemented" },
+          { "id": "slices-approved", "kind": "approval", "action": "approve-slice", "per": "slice" },
           { "id": "build", "kind": "evidence" },
           { "id": "tests", "kind": "evidence" },
           { "id": "lint", "kind": "evidence" }
@@ -153,6 +170,9 @@
         { "id": "test", "exit": [
           { "id": "test-suite", "kind": "evidence" },
           { "id": "end-to-end", "kind": "evidence" },
+          { "id": "must-not-break", "kind": "evidence" },
+          { "id": "stranger-test", "kind": "evidence" },
+          { "id": "design-matches", "kind": "approval", "action": "confirm-built-design" },
           { "id": "requirements-verified" },
           { "id": "test-findings-decided", "kind": "ledger", "require": ["decision"] }
         ] },
@@ -160,6 +180,11 @@
           { "id": "fixes-applied", "kind": "ledger", "require": ["decision", "change"] },
           { "id": "re-review" },
           { "id": "re-test", "kind": "evidence" }
+        ] },
+        { "id": "ship", "exit": [
+          { "id": "judge-verdict" },
+          { "id": "judge-findings-decided", "kind": "ledger", "require": ["decision"] },
+          { "id": "ship-confirmed", "kind": "approval", "action": "confirm-ship" }
         ] },
         { "id": "finalize", "exit": [
           { "id": "docs-written" },

@@ -387,9 +387,29 @@ def eval_gate(state, stage_id, gdef, env):
         why = evidence_ok(rec.get("evidence"), env)
         if why:
             return FAIL, f"{key}: recorded passed, but {why}"
+    if kind == "approval" and gdef.get("per") == "slice":
+        return eval_per_slice(state, key, gdef["action"])
     if kind == "approval" and not has_approval(state, gdef["action"]):
         return FAIL, f"{key}: recorded passed without a user approval for '{gdef['action']}'"
     return PASS, f"{key}: passed"
+
+
+def slice_ids(state):
+    """Slices named by child acceptance criteria S<k>-AC-<m>, in order."""
+    ks = {int(m.group(1)) for a in state.get("acceptance_criteria", [])
+          if (m := re.match(r"S(\d+)-AC-", a["id"]))}
+    return [f"S{k}" for k in sorted(ks)]
+
+
+def eval_per_slice(state, key, action):
+    """Each slice needs its own approval, `<action>:S<k>`, given after its demo."""
+    slices = slice_ids(state)
+    if not slices:
+        return FAIL, f"{key}: no slices recorded (child criteria S<k>-AC-<m>)"
+    missing = [s for s in slices if not has_approval(state, f"{action}:{s}")]
+    if missing:
+        return FAIL, f"{key}: no user approval for {', '.join(f'{action}:{s}' for s in missing)}"
+    return PASS, f"{key}: passed ({len(slices)} slices approved)"
 
 
 def eval_ac(state, key, rec, env):
@@ -886,13 +906,17 @@ def cmd_reopen(args, ctx):
     later = names[names.index(args.stage):]
     actions = {g["action"] for st in stage_defs(s, gates) if st["id"] in later for g in st["exit"] if g.get("action")}
     actions |= {f"gate:{st}.{g}" for st in later for g in s["gates"].get(st, {})}
+
+    def superseded(a):  # per-slice approvals are `<action>:S<k>`
+        return a["action"] in actions or a["action"].split(":")[0] in actions
+
     s.setdefault("superseded", []).append({
         "at": now(), "reason": f"reopened at {args.stage}: {args.reason}",
         "gates": {st: s["gates"][st] for st in later if st in s["gates"]},
-        "approvals": [a for a in s.get("approvals", []) if a["action"] in actions],
+        "approvals": [a for a in s.get("approvals", []) if superseded(a)],
     })
     s["gates"] = {st: g for st, g in s["gates"].items() if st not in later}
-    s["approvals"] = [a for a in s.get("approvals", []) if a["action"] not in actions]
+    s["approvals"] = [a for a in s.get("approvals", []) if not superseded(a)]
     s["stages_done"] = [st for st in s["stages_done"] if st not in later]
     s["stage"], s["status"] = args.stage, "active"
     save(d, s)

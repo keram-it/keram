@@ -336,6 +336,7 @@ class AcceptanceCriteria(unittest.TestCase):
         self.r = Repo()
         self.run_dir = self.r.ok("init", "--workflow", "develop", "--slug", "f", "--depth", "standard").splitlines()[0]
         self.r.ok("gate", self.run_dir, "verify", "regression", "passed", "--command", "make test", "--exit-code", "0")
+        self.r.ok("gate", self.run_dir, "verify", "must-not-break", "passed", "--command", "pytest -k checkout", "--exit-code", "0")
 
     def test_no_criteria_fails(self):
         code, rep = self.r.check(self.run_dir, "verify")
@@ -478,16 +479,19 @@ class BuildFlow(unittest.TestCase):
         self.assertEqual(code, FAIL)
         self.assertIn("without a user approval for 'confirm-product'", " ".join(rep["gates"]))
         self.confirm("analyse", "product-confirmed", "confirm-product")
-        self.assertEqual(self.r.state(self.b)["stage"], "architecture")
+        self.assertEqual(self.r.state(self.b)["stage"], "scope")
 
     def test_reopen_supersedes_later_results_and_approvals(self):
         self.confirm("analyse", "product-confirmed", "confirm-product")
+        self.confirm("scope", "scope-confirmed", "confirm-scope")
+        self.r.ok("approve", self.b, "confirm-decisions")
+        self.r.ok("gate", self.b, "architecture", "decisions-confirmed", "passed")
         self.confirm("architecture", "architecture-confirmed", "confirm-architecture")
         out = json.loads(self.r.ok("reopen", self.b, "architecture", "--reason", "user wants a backend after all"))
         self.assertEqual(out["superseded_stages"][0], "architecture")
         st = self.r.state(self.b)
         self.assertEqual(st["stage"], "architecture")
-        self.assertEqual([a["action"] for a in st["approvals"]], ["confirm-product"])  # earlier approval kept
+        self.assertEqual([a["action"] for a in st["approvals"]], ["confirm-product", "confirm-scope"])  # earlier approvals kept
         self.assertNotIn("architecture", st["gates"])
         self.assertEqual(self.r.run("advance", self.b)[0], FAIL)  # must be confirmed again
 
@@ -500,6 +504,30 @@ class BuildFlow(unittest.TestCase):
         self.assertEqual(self.r.check(self.b, "review")[0], PASS)
         code, rep = self.r.check(self.b, "fix")
         self.assertIn("F-1 FIX without the change", " ".join(rep["gates"]))
+
+    def test_design_stage_can_be_not_applicable(self):
+        for g in ("direction-confirmed", "mockups-confirmed"):
+            self.r.ok("gate", self.b, "design", g, "not_applicable", "--reason", "CLI tool, no UI")
+        self.assertEqual(self.r.check(self.b, "design")[0], PASS)
+
+    def test_every_slice_needs_its_own_approval(self):
+        self.r.ok("ac", self.b, "add", "R-1", "--level", "parent")
+        for s in ("S0", "S1", "S2"):
+            self.r.ok("ac", self.b, "add", f"{s}-AC-1", "--level", "child", "--parent", "R-1")
+        self.r.ok("gate", self.b, "implement", "slices-approved", "passed")
+        self.r.ok("approve", self.b, "approve-slice:S0")
+        self.r.ok("approve", self.b, "approve-slice:S1")
+        code, rep = self.r.check(self.b, "implement")
+        self.assertIn("no user approval for approve-slice:S2", " ".join(rep["gates"]))
+        self.r.ok("approve", self.b, "approve-slice:S2")
+        code, rep = self.r.check(self.b, "implement")
+        self.assertIn("implement.slices-approved: passed (3 slices approved)", rep["gates"])
+
+    def test_reopen_drops_slice_approvals(self):
+        self.r.ok("approve", self.b, "confirm-product")
+        self.r.ok("approve", self.b, "approve-slice:S1")
+        self.r.ok("reopen", self.b, "implement", "--reason", "redo slice 1")
+        self.assertEqual([a["action"] for a in self.r.state(self.b)["approvals"]], ["confirm-product"])
 
     def test_reopen_rejects_unknown_stage(self):
         self.assertEqual(self.r.run("reopen", self.b, "nope", "--reason", "x")[0], FAIL)
@@ -514,6 +542,8 @@ class RetriesAndResume(unittest.TestCase):
         self.assertEqual(r.run("retry", run_dir, "repair")[0], HUMAN)
         r.ok("gate", run_dir, "discover", "requirements-understood", "passed")
         r.ok("gate", run_dir, "discover", "blocking-questions-resolved", "passed")
+        r.ok("approve", run_dir, "confirm-acs")
+        r.ok("gate", run_dir, "discover", "acs-confirmed", "passed")
         code, rep = r.check(run_dir, "discover")
         self.assertEqual(code, HUMAN)
         self.assertIn("repair: 3 rounds, limit 2", " ".join(rep["gates"]))
@@ -563,6 +593,8 @@ class RetriesAndResume(unittest.TestCase):
                        "--source", "text:req.md", "--source", "jira:PROJ-1=2026-12-01").splitlines()[0]
         r.ok("gate", run_dir, "discover", "requirements-understood", "passed")
         r.ok("gate", run_dir, "discover", "blocking-questions-resolved", "passed")
+        r.ok("approve", run_dir, "confirm-acs")
+        r.ok("gate", run_dir, "discover", "acs-confirmed", "passed")
         r.ok("advance", run_dir)
         r.ok("finish", run_dir, "paused")
         r.write("req.md", "Users can log in with Google.\n")
@@ -596,6 +628,8 @@ class RetriesAndResume(unittest.TestCase):
         r.ok("source", run_dir, f"text:{rel}")
         r.ok("gate", run_dir, "discover", "requirements-understood", "passed")
         r.ok("gate", run_dir, "discover", "blocking-questions-resolved", "passed")
+        r.ok("approve", run_dir, "confirm-acs")
+        r.ok("gate", run_dir, "discover", "acs-confirmed", "passed")
         r.ok("advance", run_dir)
         r.write(rel, "v2\n")
         out = json.loads(r.ok("resume", run_dir))

@@ -2,7 +2,7 @@
 
 A software delivery framework for Claude Code: idea → epic → stories → development → verification → PR feedback, from one entry point. It sizes the process to the task, checks quality gates with a script instead of trusting "done", enforces must-have rules in code, and keeps only skills that beat a baseline.
 
-Status: 0.6.0-dev. All seven workflows are in place: create-epic, split-epic, refine-epic, create-issue, develop, review-pr, address-pr-feedback. Next: complex depth and a pilot on a real project. Plan: [docs/01-delivery-framework-plan.md](docs/01-delivery-framework-plan.md). Decisions: [docs/decisions/](docs/decisions/).
+Status: 0.7.0-dev. All seven workflows are in place: create-epic, split-epic, refine-epic, create-issue, develop, review-pr, address-pr-feedback. Next: complex depth and a pilot on a real project. Plan: [docs/01-delivery-framework-plan.md](docs/01-delivery-framework-plan.md). Decisions: [docs/decisions/](docs/decisions/).
 
 ## Install
 
@@ -27,7 +27,7 @@ Then, in each repo: `/keram:init` once, and `/keram:help` to see what's availabl
 
 | Piece | Where | Turn off |
 |---|---|---|
-| `/keram:build <idea>`: a new product end to end, with your confirmation at every stage: analyse and research → architecture → plan → plan review → implement → five-lens review → you decide fixes → fix → tests (unit, integration, emulator or Playwright) → fix, re-review and re-test → interactive docs → retrospective. No Jira, no PRs | `plugins/keram/skills/build/`, `skills/delivery/references/build.md` | don't call it |
+| `/keram:build <idea>`: a new product end to end, with your confirmation at every stage: analyse and research → scope (finished-product checklist, what must not break) → decisions, then architecture → design direction, then mockups → plan → plan review → implement, with your approval after each slice → five-lens review → you decide fixes → fix → tests (unit, integration, emulator or Playwright, stranger test; you compare screens with mockups) → fix, re-review and re-test → a fresh judge until it says ship, then you confirm → interactive docs → retrospective. No Jira, no PRs | `plugins/keram/skills/build/`, `skills/delivery/references/build.md` | don't call it |
 | `/keram:research <question>` or `--kickoff <idea>`: cited research, options and a recommendation; kickoff analyses a new project (users, market, stack, architecture, risks, MVP, first epics) | `plugins/keram/skills/research/` | don't call it |
 | `/keram:init`: set Keram up in a repo (detects .maister, .agents, CLAUDE.md/AGENTS.md, Spec Kit, Agent OS, OpenSpec, BMAD, ADRs, Jira rules…; refreshes docs; writes config; imports decisions) | `plugins/keram/skills/init/` | don't call it |
 | `/keram:help [--detail <name>]`: every command, briefly or in detail (generated from the skills) | `plugins/keram/skills/help/`, `scripts/keram-help` | — |

@@ -1,23 +1,27 @@
 name: build
-version: 0.2.0
+version: 0.3.0
 status: experimental
 role: entry
 purpose: >-
-  Twelve stages, each ending with something you confirm or decide: analyse and research
-  (you confirm the product summary) → architecture (you confirm it) → plan (you confirm it) →
+  Fourteen stages, each ending with something you confirm or decide: analyse and research
+  (you confirm the product summary) → scope from a finished-product checklist, with what must
+  not break (you confirm it) → architecture (you confirm each significant decision, then the
+  document) → design (you confirm the style direction, then the mockups) → plan (you confirm it) →
   plan review against your input and assumptions (gaps resolved with you) → implement slice by
-  slice with tests → five parallel reviewers (architecture and best practices, extensibility,
+  slice with tests, a demo and your approval after every slice → five parallel reviewers (architecture and best practices, extensibility,
   production readiness, security, plan and architecture compliance) → you decide each finding
   (blockers default to fix) → fix and re-review → tests at every level the environment allows
-  (unit, integration, emulator or Playwright end to end) → you decide → fix, re-review and re-test
-  (both on by default) → interactive docs (diagrams, UML, screenshots) → retrospective, with the
+  (unit, integration, emulator or Playwright end to end), the must-not-break check and a stranger
+  test from a fresh clone; you compare built screens with the mockups → you decide → fix, re-review
+  and re-test (both on by default) → a fresh judge per round until it says ship, then you confirm
+  it's ready → interactive docs (diagrams, UML, screenshots) → retrospective, with the
   option to go back to any stage.
 inputs:
   - "an idea for a new product, app or tool (a short line or a long brief)"
   - "--run <id> to resume"
 outputs:
   - "working, reviewed, tested code (never committed without your go-ahead)"
-  - "product-summary.md, architecture.md, plan.md, summary.md in the build run folder"
+  - "product-summary.md, scope.md, architecture.md, mockups/, plan.md, summary.md in the build run folder"
   - "docs/: README, architecture with diagrams, ADRs, user guide with screenshots, testing report, interactive docs/index.html"
   - "a ledger of every review and test finding with your decision"
 verification:
@@ -25,7 +29,9 @@ verification:
 limitations:
   - "Never runs Jira or PR commands; those are manual"
   - "End-to-end testing depends on what the machine has (emulators, simulators, browsers); missing ones are reported, never faked"
-  - "A full run is long and costly: five reviewers per round plus tests"
+  - "A full run is long and costly: five reviewers per round, judge rounds, plus tests"
+  - "Many stops by design: every slice and every confirmation waits for your answer"
 sources:
   - "The user's 12-stage process (2026-12-21); composes research (kickoff), slicing rules, implement and onboard"
+  - "ADR-0018: scope checklist, must-not-break, fail-first checks, stranger test and judge-until-ship adapted from 100x Engineer Skill (MIT)"
 metrics: {}

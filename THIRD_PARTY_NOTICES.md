@@ -4,7 +4,7 @@ Text copied or adapted from other projects is listed here with its license and u
 
 | Component | Source | License | Upstream | Used in |
 |---|---|---|---|---|
-| (none yet) | | | | |
+| Finished-product checklist (adapted from `skills/100x/references/product.md`); proof practices (ideas from `fix.md`, `must-not-break.md`, `properties.md`, `100x-judge`, `100x-cook`) | [100x Engineer Skill](https://github.com/DeadInternetStudios/100x-engineer-skill), © 2026 Dead Internet Studios | MIT | `34b7ad35d6720ff07f96c878fab83cf2f52150c2` | `skills/delivery/references/product-checklist.md`, `skills/delivery/references/proof.md` (ADR-0018) |
 
 ## Referenced, not copied
 

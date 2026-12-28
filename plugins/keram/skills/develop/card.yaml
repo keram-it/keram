@@ -3,7 +3,7 @@ version: 0.1.0
 status: experimental
 role: entry
 purpose: >-
-  Discover (code, conventions, acceptance criteria, earlier decisions) → plan (standard and complex; you approve at complex) → implement with tests and recorded checks → review by risk with a bounded repair loop → verify each acceptance criterion against the running behaviour → finalize with an AC evidence table, PR description and QA handoff.
+  Discover (code, conventions, acceptance criteria, earlier decisions; you confirm the ACs and what must not break at standard and complex) → design (you confirm mockups for UI changes) → plan (you approve it at standard and complex) → implement with tests and recorded checks, each seen failing once → review by risk with a bounded repair loop → verify each acceptance criterion and the must-not-break check against the running behaviour → finalize with an AC evidence table, PR description and QA handoff.
 inputs:
   - "a Jira key, pasted requirements, or a description"
   - "--depth lightweight|standard|complex"
@@ -18,4 +18,5 @@ limitations:
   - "On very small, clear tasks plain Claude does as well; Keram adds the evidence record"
 sources:
   - "ADR-0012"
+  - "ADR-0018 (proof practices adapted from 100x Engineer Skill, MIT)"
 metrics: {}

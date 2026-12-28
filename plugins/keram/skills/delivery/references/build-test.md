@@ -22,10 +22,15 @@ Start emulators and long-running processes in the background, wait for them to b
 ## 2. Run and record
 - The full suite: `keram-state gate <run> test test-suite passed --command "<cmd>" --exit-code 0`, or `failed` with the reason.
 - End to end: `keram-state gate <run> test end-to-end passed --command "<cmd>" --exit-code 0`, or `blocked` / `not_executed` with the reason (the user decides).
+- **Must not break:** the check for the item in `scope.md`, shown failing once first (`H/references/proof.md` §1–2): `keram-state gate <run> test must-not-break passed --command "<cmd>" --exit-code 0`, or `failed` / `blocked` with the reason.
+- **Stranger test:** a fresh clone, the README word for word, the main job on the real build (`H/references/proof.md` §4): `keram-state gate <run> test stranger-test passed --command "<the README commands>" --exit-code 0`. Everything the README didn't say is a finding.
 - Per requirement: walk every R-n and name the tests and checks that cover it. A requirement with no executed evidence is a finding. Record `keram-state gate <run> test requirements-verified passed`, or `needs_approval` listing the uncovered ones.
 - Save screenshots of the main screens and flows to the run folder's `evidence/screens/`. Finalize uses them in the docs.
 
-## 3. Findings and the decision
-Every failure, flaky test, missing coverage of a requirement, blocked level, or problem found while exploring becomes a finding: `keram-state item <run> add T-<n> --text "<severity>: <problem> (<where>)"`. Prioritise blockers (a broken core flow, data loss, a crash), then should-fix, then nice-to-have, each with a recommended fix and its effort.
+## 3. Design comparison (a stop)
+With a UI: put the end-to-end screenshots beside the confirmed mockups, one row per screen and state, in `evidence/screens/compare.html`, and mark each clear difference. Ask: **The built screens match (Recommended)** / Differences to fix (the user names them; each becomes a T-n finding) / Stop. On the answer: `keram-state approve <run> confirm-built-design`, gate `test design-matches passed`. Without a UI: `not_applicable --reason "no user interface"`.
+
+## 4. Findings and the decision
+Every failure, flaky test, design difference the user named, missing coverage of a requirement, blocked level, or problem found while exploring becomes a finding: `keram-state item <run> add T-<n> --text "<severity>: <problem> (<where>)"`. Prioritise blockers (a broken core flow, data loss, a crash), then should-fix, then nice-to-have, each with a recommended fix and its effort.
 
 Show the table and ask, as in review: **Fix blockers + recommended (Recommended)** / Fix blockers only / Choose per finding. Also ask, defaulting to yes: **re-run the review after the fixes?** and **re-run the tests after the fixes?** Record the decisions with `keram-state item … --decision FIX|DEFER|WONT_FIX`, and the two choices as D-n. Auto-fix follows the user's choice from review (`build-review.md` §Auto-fix).
