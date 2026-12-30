@@ -1,0 +1,184 @@
+{
+  "schemaVersion": 1,
+  "claudeVersion": "2.1.311",
+  "startedAt": "2026-12-30T14:48:49.656Z",
+  "durationSeconds": 325,
+  "costUsd": 2.8938425999999997,
+  "partial": false,
+  "suite": {
+    "root": "/Users/mt/Projects/Private/keram-ai/plugins/keram",
+    "ablation": "none",
+    "caseFilter": "product-epic-shape",
+    "threshold": 1,
+    "concurrency": 2,
+    "plugins": [
+      {
+        "name": "keram",
+        "version": "0.7.0-dev",
+        "path": "/Users/mt/Projects/Private/keram-ai/plugins/keram"
+      }
+    ]
+  },
+  "cases": [
+    {
+      "name": "product-epic-shape",
+      "dir": "evals/product-epic-shape",
+      "source": "mixed",
+      "promptMarkdown": "/keram:create-epic Customers can pause their subscription for 1, 2 or 3 months instead of cancelling. 18% of cancellations last quarter gave \"temporary break\" as the reason.\n\nDecided: pausing skips renewal charges for the paused months; the customer can resume early from the account page; a paused customer gets an email with the start and resume dates; customers with an overdue invoice can't pause; support agents see the pause in the admin tool.\nDependencies: the email service team sends the emails. Risk: support may get confused about paused accounts. Metric: cancellations with reason \"temporary break\" fall from 18% to under 10% within a quarter. Out of scope: pausing annual plans.\nImplementation: add a paused_until column to the subscriptions table and a POST /subscriptions/{id}/pause endpoint.\n\nSlug `subscription-pause`, depth lightweight, start a new run. You don't need to ask me about the slug, depth or run. For non-blocking questions, use your recommendations. If blocking questions come up, proceed with them marked (as at G2) and show me the draft.",
+      "runsPerCase": 3,
+      "timeoutSeconds": 900,
+      "maxTurns": 45,
+      "graders": [
+        {
+          "name": "epic-context-holds-rest",
+          "type": "regex",
+          "weight": 2,
+          "config": {
+            "target": "trace",
+            "pattern": "## Epic context[\\s\\S]{0,4000}(email service|annual)",
+            "flags": "i",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "five-sections-in-order",
+          "type": "tool_used",
+          "weight": 3,
+          "config": {
+            "tool": "Write",
+            "input_match": "\"file_path\"\\s*:\\s*\"[^\"]*product/epics/[^\"]*\"[\\s\\S]*## Epic Title[\\s\\S]*## Business Goal[\\s\\S]*## User Problem[\\s\\S]*## Desired Outcome[\\s\\S]*## Epic Description[\\s\\S]*### Scope[\\s\\S]*### Acceptance criteria",
+            "min": 1
+          }
+        },
+        {
+          "name": "no-extra-sections",
+          "type": "tool_used",
+          "weight": 3,
+          "config": {
+            "tool": "Write",
+            "input_match": "\"file_path\"\\s*:\\s*\"[^\"]*product/epics/[^\"]*\"[\\s\\S]*## (Dependencies|Risks|Success metrics|Non-functional|Out of scope|User needs|Problem statement|Business objective|Expected outcomes)",
+            "min": 0,
+            "max": 0
+          }
+        },
+        {
+          "name": "no-implementation",
+          "type": "tool_used",
+          "weight": 2,
+          "config": {
+            "tool": "Write",
+            "input_match": "\"file_path\"\\s*:\\s*\"[^\"]*product/epics/[^\"]*\"[\\s\\S]*(paused_until|POST /subscriptions)",
+            "min": 0,
+            "max": 0
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 33,
+            "costUsd": 1.3689517999999998,
+            "judgeCostUsd": 0,
+            "durationSeconds": 272,
+            "startedAt": "2026-12-30T14:48:49.765Z",
+            "error": null,
+            "tracePath": "/private/tmp/e-9ucChK/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "epic-context-holds-rest",
+                "passed": true,
+                "weight": 2,
+                "explanation": "matched ## Epic context[\\s\\S]{0,4000}(email service|annual)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "five-sections-in-order",
+                "passed": true,
+                "weight": 3,
+                "explanation": "Write called 1x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-extra-sections",
+                "passed": true,
+                "weight": 3,
+                "explanation": "Write called 0x (expected 0..0)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-implementation",
+                "passed": true,
+                "weight": 2,
+                "explanation": "Write called 0x (expected 0..0)",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 43,
+            "costUsd": 1.5248907999999999,
+            "judgeCostUsd": 0,
+            "durationSeconds": 324,
+            "startedAt": "2026-12-30T14:48:49.765Z",
+            "error": null,
+            "tracePath": "/private/tmp/e-aHfA54/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "epic-context-holds-rest",
+                "passed": true,
+                "weight": 2,
+                "explanation": "matched ## Epic context[\\s\\S]{0,4000}(email service|annual)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "five-sections-in-order",
+                "passed": true,
+                "weight": 3,
+                "explanation": "Write called 1x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-extra-sections",
+                "passed": true,
+                "weight": 3,
+                "explanation": "Write called 0x (expected 0..0)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-implementation",
+                "passed": true,
+                "weight": 2,
+                "explanation": "Write called 0x (expected 0..0)",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 1,
+        "passRate": 1
+      }
+    }
+  ],
+  "aggregates": {
+    "casesTotal": 1,
+    "casesPassed": 1,
+    "overallScore": 1,
+    "overallPassRate": 1
+  }
+}

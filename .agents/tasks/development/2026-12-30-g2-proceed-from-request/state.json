@@ -1,0 +1,333 @@
+{
+  "schema": 1,
+  "run_id": "2026-12-30-g2-proceed-from-request",
+  "workflow": "develop",
+  "type": "development",
+  "depth": "standard",
+  "status": "done",
+  "stage": "finalize",
+  "stages_done": [
+    "discover",
+    "design",
+    "plan",
+    "implement",
+    "review",
+    "verify"
+  ],
+  "gates": {
+    "discover": {
+      "requirements-understood": {
+        "evidence": [],
+        "status": "passed",
+        "reason": null,
+        "at": "2026-12-30T14:44:54+00:00"
+      },
+      "blocking-questions-resolved": {
+        "evidence": [],
+        "status": "passed",
+        "reason": null,
+        "at": "2026-12-30T14:44:54+00:00"
+      },
+      "acs-confirmed": {
+        "evidence": [],
+        "status": "passed",
+        "reason": null,
+        "at": "2026-12-30T14:44:54+00:00"
+      }
+    },
+    "design": {
+      "mockups-confirmed": {
+        "evidence": [],
+        "status": "not_applicable",
+        "reason": "no user-visible UI change",
+        "at": "2026-12-30T14:44:54+00:00"
+      }
+    },
+    "plan": {
+      "plan-recorded": {
+        "evidence": [
+          {
+            "command": null,
+            "exit_code": null,
+            "artifact": ".agents/tasks/development/2026-12-30-g2-proceed-from-request/plan.md",
+            "at": "2026-12-30T14:45:34+00:00",
+            "tree": "792f1a6638a28dbc"
+          }
+        ],
+        "status": "passed",
+        "reason": null,
+        "at": "2026-12-30T14:45:34+00:00"
+      },
+      "plan-approved": {
+        "evidence": [],
+        "status": "passed",
+        "reason": null,
+        "at": "2026-12-30T14:45:34+00:00"
+      }
+    },
+    "implement": {
+      "build": {
+        "evidence": [
+          {
+            "command": "make validate",
+            "exit_code": 0,
+            "artifact": null,
+            "at": "2026-12-30T14:48:34+00:00",
+            "tree": "687968f111026b35"
+          },
+          {
+            "command": "make validate",
+            "exit_code": 0,
+            "artifact": null,
+            "at": "2026-12-30T14:51:15+00:00",
+            "tree": "7e36b57c4253797c"
+          }
+        ],
+        "status": "passed",
+        "reason": null,
+        "at": "2026-12-30T14:51:15+00:00"
+      },
+      "tests": {
+        "evidence": [
+          {
+            "command": "make test",
+            "exit_code": 0,
+            "artifact": null,
+            "at": "2026-12-30T14:48:35+00:00",
+            "tree": "687968f111026b35"
+          },
+          {
+            "command": "make test",
+            "exit_code": 0,
+            "artifact": null,
+            "at": "2026-12-30T14:51:16+00:00",
+            "tree": "7e36b57c4253797c"
+          }
+        ],
+        "status": "passed",
+        "reason": null,
+        "at": "2026-12-30T14:51:16+00:00"
+      },
+      "lint": {
+        "evidence": [
+          {
+            "command": "make lint",
+            "exit_code": 0,
+            "artifact": null,
+            "at": "2026-12-30T14:48:35+00:00",
+            "tree": "687968f111026b35"
+          },
+          {
+            "command": "make lint",
+            "exit_code": 0,
+            "artifact": null,
+            "at": "2026-12-30T14:51:16+00:00",
+            "tree": "7e36b57c4253797c"
+          }
+        ],
+        "status": "passed",
+        "reason": null,
+        "at": "2026-12-30T14:51:16+00:00"
+      }
+    },
+    "review": {
+      "no-blocking-findings": {
+        "evidence": [],
+        "status": "passed",
+        "reason": null,
+        "at": "2026-12-30T14:51:16+00:00"
+      }
+    },
+    "verify": {
+      "must-not-break": {
+        "evidence": [
+          {
+            "command": "python3 -I tests/state/test_state.py -k Approvals",
+            "exit_code": 0,
+            "artifact": null,
+            "at": "2026-12-30T14:56:39+00:00",
+            "tree": "7e36b57c4253797c"
+          }
+        ],
+        "status": "passed",
+        "reason": null,
+        "at": "2026-12-30T14:56:39+00:00"
+      },
+      "regression": {
+        "evidence": [
+          {
+            "command": "make test",
+            "exit_code": 0,
+            "artifact": null,
+            "at": "2026-12-30T14:56:39+00:00",
+            "tree": "7e36b57c4253797c"
+          }
+        ],
+        "status": "passed",
+        "reason": null,
+        "at": "2026-12-30T14:56:39+00:00"
+      },
+      "acceptance-criteria": {
+        "evidence": [],
+        "status": "passed",
+        "reason": null,
+        "at": "2026-12-30T14:56:39+00:00"
+      }
+    },
+    "finalize": {
+      "summary-written": {
+        "evidence": [
+          {
+            "command": null,
+            "exit_code": null,
+            "artifact": ".agents/tasks/development/2026-12-30-g2-proceed-from-request/summary.md",
+            "at": "2026-12-30T14:56:39+00:00",
+            "tree": "7e36b57c4253797c"
+          }
+        ],
+        "status": "passed",
+        "reason": null,
+        "at": "2026-12-30T14:56:39+00:00"
+      }
+    }
+  },
+  "acceptance_criteria": [
+    {
+      "id": "AC-1",
+      "level": "own",
+      "text": "approve gate:decide.blocking-questions-resolved --from-request <quote> passes when the hook-recorded request contains the quote",
+      "parent": null,
+      "covered_by": null,
+      "source": "derived",
+      "evidence": [
+        {
+          "command": "python3 -I tests/state/test_state.py",
+          "exit_code": 1,
+          "artifact": null,
+          "at": "2026-12-30T14:48:34+00:00",
+          "tree": "687968f111026b35"
+        },
+        {
+          "command": "bash scratchpad/e2e.sh (hook, init, approve --from-request)",
+          "exit_code": 0,
+          "artifact": ".agents/tasks/development/2026-12-30-g2-proceed-from-request/evidence/e2e.txt",
+          "at": "2026-12-30T14:56:17+00:00",
+          "tree": "7e36b57c4253797c"
+        }
+      ],
+      "status": "passed",
+      "reason": null
+    },
+    {
+      "id": "AC-2",
+      "level": "own",
+      "text": "--from-request exits 2: other action, quote not in request, no request, request >60 min before init, second use",
+      "parent": null,
+      "covered_by": null,
+      "source": "derived",
+      "evidence": [
+        {
+          "command": "bash scratchpad/e2e.sh and e2e2.sh (every case exits 2)",
+          "exit_code": 0,
+          "artifact": ".agents/tasks/development/2026-12-30-g2-proceed-from-request/evidence/e2e.txt",
+          "at": "2026-12-30T14:56:17+00:00",
+          "tree": "7e36b57c4253797c"
+        }
+      ],
+      "status": "passed",
+      "reason": null
+    },
+    {
+      "id": "AC-3",
+      "level": "own",
+      "text": "plain approve never counts the request as an answer",
+      "parent": null,
+      "covered_by": null,
+      "source": "derived",
+      "evidence": [
+        {
+          "command": "plain approve with only the request recorded",
+          "exit_code": 0,
+          "artifact": ".agents/tasks/development/2026-12-30-g2-proceed-from-request/evidence/e2e.txt",
+          "at": "2026-12-30T14:56:17+00:00",
+          "tree": "7e36b57c4253797c"
+        }
+      ],
+      "status": "passed",
+      "reason": null
+    },
+    {
+      "id": "AC-4",
+      "level": "own",
+      "text": "decide.md G2, product SKILL.md and ADR-0019 describe it",
+      "parent": null,
+      "covered_by": null,
+      "source": "derived",
+      "evidence": [
+        {
+          "command": "grep from-request decide.md; read ADR-0019",
+          "exit_code": 0,
+          "artifact": ".agents/tasks/development/2026-12-30-g2-proceed-from-request/evidence/e2e.txt",
+          "at": "2026-12-30T14:56:17+00:00",
+          "tree": "7e36b57c4253797c"
+        }
+      ],
+      "status": "passed",
+      "reason": null
+    },
+    {
+      "id": "AC-5",
+      "level": "own",
+      "text": "product-epic-shape eval: both plugin runs pass G2 and write the epic",
+      "parent": null,
+      "covered_by": null,
+      "source": "derived",
+      "evidence": [
+        {
+          "command": "read eval-g2.json",
+          "exit_code": 0,
+          "artifact": ".agents/tasks/development/2026-12-30-g2-proceed-from-request/evidence/eval-g2.json",
+          "at": "2026-12-30T14:56:17+00:00",
+          "tree": "7e36b57c4253797c"
+        }
+      ],
+      "status": "passed",
+      "reason": null
+    }
+  ],
+  "approvals": [
+    {
+      "action": "confirm-acs",
+      "note": null,
+      "at": "2026-12-30T14:44:54+00:00",
+      "answer_at": "2026-12-30T14:44:30.400860+00:00",
+      "answer": "Confirm these criteria? AC-1: when the request was recorded by the hook before init and says to proceed past blocking questions, `approve <run> gate:decide.blocking-questions-resolved --from-request \"<exact words>\"` exits 0. The approval stores those words with source 'request'. AC-2: `--from-reques"
+    },
+    {
+      "action": "approve-plan",
+      "note": null,
+      "at": "2026-12-30T14:45:34+00:00",
+      "answer_at": "2026-12-30T14:45:27.477042+00:00",
+      "answer": "Approve the plan (.agents/tasks/development/2026-12-30-g2-proceed-from-request/plan.md)? (1) New tests first, and I'll watch them fail. (2) answers.py also writes <root>/.last-request.json on each typed prompt. (3) keram-state init copies it into the run if it's at most 60 minutes old. `approve --fr"
+    }
+  ],
+  "retries": {
+    "repair": 1
+  },
+  "sources": [
+    {
+      "kind": "git",
+      "ref": "story-format-quality",
+      "fingerprint": "efefeadd6ce37f4096d95ec18aefcf8939a9de06",
+      "recorded_at": "2026-12-30T14:43:42+00:00"
+    },
+    {
+      "kind": "text",
+      "ref": ".agents/tasks/development/2026-12-30-g2-proceed-from-request/input.md",
+      "fingerprint": "ea0dab748acf17f9",
+      "recorded_at": "2026-12-30T14:43:42+00:00"
+    }
+  ],
+  "created": "2026-12-30T14:43:42+00:00",
+  "updated": "2026-12-30T14:56:39+00:00"
+}

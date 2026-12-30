@@ -1,0 +1,68 @@
+=== AC-1
+hook rc=0
+/private/tmp/claude-501/-Users-mt-Projects-Private-keram-ai/702f2e2a-8570-491e-a673-f913615fb276/scratchpad/r.p4XD/xdg/keram/last-request/c192a84557d0ad2a.json
+/private/tmp/claude-501/-Users-mt-Projects-Private-keram-ai/702f2e2a-8570-491e-a673-f913615fb276/scratchpad/r.p4XD/.agents/tasks/development/2026-12-30-t
+/private/tmp/claude-501/-Users-mt-Projects-Private-keram-ai/702f2e2a-8570-491e-a673-f913615fb276/scratchpad/r.p4XD/.agents/tasks/development/2026-12-30-t/request.json
+$ approve 2026-12-30-t gate:decide.blocking-questions-resolved --from-request proceed with them marked
+approved from the request: gate:decide.blocking-questions-resolved
+rc=0
+  "approvals": [
+    {
+      "action": "gate:decide.blocking-questions-resolved",
+      "note": null,
+      "at": "2026-12-30T14:55:12+00:00",
+      "source": "request",
+      "answer": "proceed with them marked"
+    }
+  ],
+=== AC-2 second use
+$ approve 2026-12-30-t gate:decide.blocking-questions-resolved --from-request proceed with them marked
+keram-state: the request already approved 'gate:decide.blocking-questions-resolved' once in this run. Ask the user.
+rc=2
+keram-state: stage intake is not part of develop; stages: discover, design, plan, implement, review, verify, finalize
+reopen rc=1
+$ approve 2026-12-30-t gate:decide.blocking-questions-resolved --from-request proceed with them marked
+keram-state: the request already approved 'gate:decide.blocking-questions-resolved' once in this run. Ask the user.
+rc=2
+=== AC-2 other
+hook rc=0
+/private/tmp/claude-501/-Users-mt-Projects-Private-keram-ai/702f2e2a-8570-491e-a673-f913615fb276/scratchpad/r.pOT8/.agents/tasks/development/2026-12-30-t
+$ approve 2026-12-30-t approve-draft --from-request proceed with them marked
+keram-state: --from-request is only for gate:decide.blocking-questions-resolved; 'approve-draft' needs the user's answer.
+rc=2
+$ approve 2026-12-30-t gate:decide.blocking-questions-resolved --from-request not in request at all here
+keram-state: that quote is not in the request as a choice to proceed with blocking questions marked (at least 12 characters, word for word, naming 'proceed' and 'marked' or 'blocking'). Ask the user.
+rc=2
+$ approve 2026-12-30-t gate:decide.blocking-questions-resolved --from-request Build pause subscriptions
+keram-state: that quote is not in the request as a choice to proceed with blocking questions marked (at least 12 characters, word for word, naming 'proceed' and 'marked' or 'blocking'). Ask the user.
+rc=2
+=== AC-3
+$ approve 2026-12-30-t approve-draft
+keram-state: no answer from the user since the last approval, so 'approve-draft' can't be recorded. Ask the user, and record the approval after they answer (answers are captured by Keram's hooks).
+rc=2
+$ approve 2026-12-30-t gate:decide.blocking-questions-resolved
+keram-state: no answer from the user since the last approval, so 'gate:decide.blocking-questions-resolved' can't be recorded. Ask the user, and record the approval after they answer (answers are captured by Keram's hooks).
+rc=2
+=== AC-2 negated
+hook rc=0
+/private/tmp/claude-501/-Users-mt-Projects-Private-keram-ai/702f2e2a-8570-491e-a673-f913615fb276/scratchpad/r.n7BY/.agents/tasks/development/2026-12-30-t
+$ approve 2026-12-30-t gate:decide.blocking-questions-resolved --from-request proceed with them marked
+keram-state: that quote is not in the request as a choice to proceed with blocking questions marked (at least 12 characters, word for word, naming 'proceed' and 'marked' or 'blocking'). Ask the user.
+rc=2
+=== AC-2 none
+/private/tmp/claude-501/-Users-mt-Projects-Private-keram-ai/702f2e2a-8570-491e-a673-f913615fb276/scratchpad/r.zjRo/.agents/tasks/development/2026-12-30-t
+$ approve 2026-12-30-t gate:decide.blocking-questions-resolved --from-request proceed with them marked
+keram-state: no request was recorded for this run, so there's nothing to quote. Ask the user at the gate.
+rc=2
+=== AC-2 old
+hook rc=0
+/private/tmp/claude-501/-Users-mt-Projects-Private-keram-ai/702f2e2a-8570-491e-a673-f913615fb276/scratchpad/r.F9w8/.agents/tasks/development/2026-12-30-t
+$ approve 2026-12-30-t gate:decide.blocking-questions-resolved --from-request proceed with them marked
+keram-state: no request was recorded for this run, so there's nothing to quote. Ask the user at the gate.
+rc=2
+=== AC-2 old via run request.json
+hook rc=0
+/private/tmp/claude-501/-Users-mt-Projects-Private-keram-ai/702f2e2a-8570-491e-a673-f913615fb276/scratchpad/r.of1h/.agents/tasks/development/2026-12-30-t
+$ approve 2026-12-30-t gate:decide.blocking-questions-resolved --from-request proceed with them marked
+approved from the request: gate:decide.blocking-questions-resolved
+rc=0

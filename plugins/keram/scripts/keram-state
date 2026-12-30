@@ -255,7 +255,7 @@ def render_dashboard(run_dir, state):
             rows.append([e(f"{st['id']}.{g['id']}"), _status((rec or {}).get("status")), e((rec or {}).get("reason") or ""), f"<code>{evid}</code>" if evid else ""])
     out.append(_table(["Gate", "Status", "Reason", "Evidence"], rows))
     out.append("<h2>Your approvals</h2>")
-    out.append(_table(["Action", "When", "Your answer"], [[e(a["action"]), e(a.get("at", "")), e(a.get("answer", a.get("note") or ""))]
+    out.append(_table(["Action", "When", "Your answer"], [[e(a["action"]), e(a.get("at", "")), e(a.get("answer", a.get("note") or "")) + (" <em>(from your request)</em>" if a.get("source") == "request" else "")]
                                                           for a in state.get("approvals", [])]))
     work = os.path.join(run_dir, "work.md")
     for heading, title in (("## Decisions", "Decisions"), ("## Open questions", "Open questions")):
@@ -572,6 +572,7 @@ def cmd_init(args, ctx):
         "created": now(),
     }
     save(run_dir, state)
+    copy_request(ctx["root"], run_dir)
     with open(os.path.join(run_dir, "work.md"), "w") as f:
         f.write(WORK_MD.format(run_id=run_id, workflow=args.workflow, depth=args.depth))
     ignored = git(ctx["cwd"], "check-ignore", "-q", run_dir) is not None
@@ -808,9 +809,83 @@ def take_answer(run_dir, state, purpose):
     return latest
 
 
+# ---------- request pre-choices (ADR-0019) ----------
+
+FROM_REQUEST = ("gate:decide.blocking-questions-resolved",)  # actions a request may pre-choose
+REQUEST_MAX_AGE = datetime.timedelta(minutes=60)
+MIN_QUOTE = 12
+
+
+def request_store(root):
+    """Where the answers hook keeps the latest typed prompt for this project: per user, outside the repo."""
+    base = os.environ.get("XDG_STATE_HOME") or os.path.join(os.path.expanduser("~"), ".local", "state")
+    key = hashlib.sha256(os.path.realpath(root).encode()).hexdigest()[:16]
+    return os.path.join(base, "keram", "last-request", f"{key}.json")
+
+
+def copy_request(root, run_dir):
+    """At init: keep the prompt that started this run, if the hook recorded it within REQUEST_MAX_AGE."""
+    try:
+        with open(request_store(root), encoding="utf-8") as f:
+            rec = json.load(f)
+        at = datetime.datetime.fromisoformat(rec["at"])
+        age = datetime.datetime.now(datetime.timezone.utc) - at
+        if age > REQUEST_MAX_AGE or age < datetime.timedelta(0):
+            return
+        with open(os.path.join(run_dir, "request.json"), "w", encoding="utf-8") as f:
+            json.dump({"at": rec["at"], "text": rec["text"]}, f, ensure_ascii=False)
+    except (OSError, ValueError, KeyError, TypeError):
+        return
+
+
+PRE_CHOICE = re.compile(r"\bproceed\b.*\b(mark|blocking)", re.S)
+NEGATION = re.compile(r"\b(not|don'?t|do not|never|no|nie)\b")
+
+
+def norm(text):
+    return " ".join(text.split()).lower()
+
+
+def is_pre_choice(request, quote):
+    """The quote says to proceed past blocking questions, and the words just before it don't negate it."""
+    q, r = norm(quote), norm(request)
+    if len(q) < MIN_QUOTE or not PRE_CHOICE.search(q) or NEGATION.search(q[:q.find("proceed")]):
+        return False
+    at = r.find(q)
+    if at < 0:
+        return False
+    before = " ".join(r[:at].split()[-5:])
+    return not NEGATION.search(before)
+
+
+def take_request_quote(run_dir, state, action, quote):
+    """A pre-choice the user wrote in the request (ADR-0019): allow-listed actions only, an exact quote, once."""
+    if action not in FROM_REQUEST:
+        die(f"--from-request is only for {', '.join(FROM_REQUEST)}; '{action}' needs the user's answer.", HUMAN)
+    path = os.path.join(run_dir, "request.json")
+    if not os.path.isfile(path):
+        die("no request was recorded for this run, so there's nothing to quote. Ask the user at the gate.", HUMAN)
+    with open(path, encoding="utf-8") as f:
+        request = json.load(f)
+    if not is_pre_choice(request.get("text", ""), quote):
+        die(f"that quote is not in the request as a choice to proceed with blocking questions marked (at least "
+            f"{MIN_QUOTE} characters, word for word, naming 'proceed' and 'marked' or 'blocking'). Ask the user.", HUMAN)
+    earlier = state.get("approvals", []) + [a for x in state.get("superseded", []) for a in x.get("approvals", [])]
+    if any(a["action"] == action and a.get("source") == "request" for a in earlier):
+        die(f"the request already approved '{action}' once in this run. Ask the user.", HUMAN)
+    return {"at": request.get("at", now()), "text": quote, "source": "request"}
+
+
 def cmd_approve(args, ctx):
     d = run_dir_of(ctx, args.run)
     s = load(d)
+    if args.from_request is not None:
+        answer = take_request_quote(d, s, args.action, args.from_request)
+        s.setdefault("approvals", []).append({"action": args.action, "note": args.note, "at": now(),
+                                              "source": "request", "answer": answer["text"][:300]})
+        save(d, s)
+        print(f"approved from the request: {args.action}")
+        return
     answer = take_answer(d, s, args.action)
     s.setdefault("approvals", []).append({"action": args.action, "note": args.note, "at": now(),
                                           "answer_at": answer.get("at", now()), "answer": answer.get("text", "")[:300]})
@@ -1037,6 +1112,8 @@ def main(argv=None):
 
     q = sub.add_parser("approve", help="record a user approval (only after the user gave it)")
     q.add_argument("run"); q.add_argument("action"); q.add_argument("--note")
+    q.add_argument("--from-request", dest="from_request", metavar="QUOTE",
+                   help="the user's exact words in the request that pre-chose this (G2 'proceed marked' only)")
 
     q = sub.add_parser("retry", help="count a repair/review round; exits 2 past the limit")
     q.add_argument("run"); q.add_argument("loop")

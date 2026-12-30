@@ -23,6 +23,7 @@ class Repo:
     def __init__(self):
         self.tmp = tempfile.TemporaryDirectory()
         self.dir = self.tmp.name
+        self.state_home = os.path.join(self.dir, ".state-home")  # the hooks' per-user state, kept in the test dir
         self.git("init", "-q")
         self.git("config", "user.email", "t@example.com")
         self.git("config", "user.name", "t")
@@ -42,6 +43,7 @@ class Repo:
     def run(self, *args, strict=False):
         env = dict(os.environ)
         env.pop("KERAM_APPROVALS", None)
+        env["XDG_STATE_HOME"] = self.state_home
         if not strict:  # most tests exercise other behaviour; Approvals tests run strict
             env["KERAM_APPROVALS"] = "trust"
         p = subprocess.run([sys.executable, "-I", SCRIPT, "--cwd", self.dir, *args],
@@ -151,8 +153,130 @@ class InitAndFind(unittest.TestCase):
         self.assertEqual((src["ref"], src["fingerprint"]), ("https://x/doc?id=5", "etag1"))
 
 
-def hook(script, payload):
-    return subprocess.run([sys.executable, "-I", script], input=json.dumps(payload), capture_output=True, text=True)
+_SCRATCH_STATE = tempfile.TemporaryDirectory()
+
+
+def hook(script, payload, state_home=None):
+    env = dict(os.environ)
+    env["XDG_STATE_HOME"] = state_home or _SCRATCH_STATE.name  # never the real ~/.local/state
+    return subprocess.run([sys.executable, "-I", script], input=json.dumps(payload), capture_output=True, text=True,
+                          env=env)
+
+
+G2 = "gate:decide.blocking-questions-resolved"
+PRE_CHOICE = "If blocking questions come up, proceed with them marked"
+
+
+class RequestPreChoice(unittest.TestCase):
+    """ADR-0019: a G2 'proceed marked' choice written in the request that started the run counts once."""
+
+    def setUp(self):
+        self.r = Repo()
+
+    def request(self, text):
+        hook(ANSWERS_HOOK, {"hook_event_name": "UserPromptSubmit", "cwd": self.r.dir, "prompt": text}, self.r.state_home)
+
+    def start(self):
+        return self.r.ok("init", "--workflow", "create-epic", "--slug", "e", "--depth", "standard").strip()
+
+    def from_request(self, run, quote, action=G2):
+        return self.r.run("approve", run, action, "--from-request", quote, strict=True)
+
+    def test_pre_choice_in_request_approves_g2(self):
+        self.request(f"/keram:create-epic Pause subscriptions. {PRE_CHOICE} (as at G2) and show me the draft.")
+        run = self.start()
+        self.assertEqual(self.from_request(run, "proceed with them  MARKED")[0], PASS)
+        a = self.r.state(run)["approvals"][-1]
+        self.assertEqual((a["action"], a["source"], a["answer"]), (G2, "request", "proceed with them  MARKED"))
+
+    def test_pre_choice_at_the_end_of_a_long_request(self):
+        self.request("Context. " * 120 + PRE_CHOICE + ".")
+        run = self.start()
+        self.assertEqual(self.from_request(run, PRE_CHOICE)[0], PASS)
+
+    def test_other_action_refused(self):
+        self.request(f"Write the epic. {PRE_CHOICE}. Approve the draft and publish it.")
+        run = self.start()
+        code, _, err = self.from_request(run, "Approve the draft and publish it", action="approve-draft")
+        self.assertEqual(code, HUMAN)
+        self.assertIn("only for", err)
+
+    def test_quote_not_in_request_refused(self):
+        self.request("Write the epic for pausing subscriptions.")
+        run = self.start()
+        code, _, err = self.from_request(run, PRE_CHOICE)
+        self.assertEqual(code, HUMAN)
+        self.assertIn("not in the request", err)
+
+    def test_unrelated_quote_refused(self):
+        self.request(f"Build pause subscriptions with login. {PRE_CHOICE}.")
+        run = self.start()
+        self.assertEqual(self.from_request(run, "Build pause subscriptions")[0], HUMAN)
+
+    def test_negated_pre_choice_refused(self):
+        self.request("Write the epic. If blocking questions come up, don't proceed with them marked; ask me.")
+        run = self.start()
+        self.assertEqual(self.from_request(run, "proceed with them marked")[0], HUMAN)
+
+    def test_broken_store_doesnt_break_init(self):
+        self.request(f"Write the epic. {PRE_CHOICE}.")
+        folder = os.path.join(self.r.state_home, "keram", "last-request")
+        for name in os.listdir(folder):
+            with open(os.path.join(folder, name), "w") as f:
+                f.write("{not json")
+        run = self.start()
+        self.assertFalse(os.path.exists(os.path.join(run, "request.json")))
+
+    def test_hook_keeps_the_request_silently(self):
+        p = hook(ANSWERS_HOOK, {"hook_event_name": "UserPromptSubmit", "cwd": self.r.dir, "prompt": PRE_CHOICE},
+                 self.r.state_home)
+        self.assertEqual((p.returncode, p.stdout, p.stderr), (0, "", ""))
+        self.assertEqual(len(os.listdir(os.path.join(self.r.state_home, "keram", "last-request"))), 1)
+        self.assertFalse(os.path.exists(os.path.join(self.r.dir, ".agents")))
+
+    def test_reopen_doesnt_allow_a_second_use(self):
+        self.request(f"Write the epic. {PRE_CHOICE}.")
+        run = self.start()
+        self.assertEqual(self.from_request(run, PRE_CHOICE)[0], PASS)
+        self.r.ok("reopen", run, "intake", "--reason", "scope changed")
+        self.assertEqual(self.from_request(run, PRE_CHOICE)[0], HUMAN)
+
+    def test_short_quote_refused(self):
+        self.request(f"Write the epic. {PRE_CHOICE}.")
+        run = self.start()
+        self.assertEqual(self.from_request(run, "proceed")[0], HUMAN)
+
+    def test_no_request_refused(self):
+        run = self.start()
+        code, _, err = self.from_request(run, PRE_CHOICE)
+        self.assertEqual(code, HUMAN)
+        self.assertIn("no request", err)
+
+    def test_stale_request_not_copied(self):
+        self.request(f"Write the epic. {PRE_CHOICE}.")
+        folder = os.path.join(self.r.state_home, "keram", "last-request")
+        for name in os.listdir(folder):
+            path = os.path.join(folder, name)
+            rec = json.load(open(path))
+            rec["at"] = "2000-01-01T00:00:00.000000+00:00"
+            json.dump(rec, open(path, "w"))
+        run = self.start()
+        self.assertFalse(os.path.exists(os.path.join(run, "request.json")))
+        self.assertEqual(self.from_request(run, PRE_CHOICE)[0], HUMAN)
+
+    def test_second_use_refused(self):
+        self.request(f"Write the epic. {PRE_CHOICE}.")
+        run = self.start()
+        self.assertEqual(self.from_request(run, PRE_CHOICE)[0], PASS)
+        code, _, err = self.from_request(run, PRE_CHOICE)
+        self.assertEqual(code, HUMAN)
+        self.assertIn("already", err)
+
+    def test_request_is_not_a_plain_answer(self):
+        self.request(f"Write the epic. {PRE_CHOICE}. Approve it when done.")
+        run = self.start()
+        self.assertEqual(self.r.run("approve", run, "approve-draft", strict=True)[0], HUMAN)
+        self.assertEqual(self.r.run("approve", run, G2, strict=True)[0], HUMAN)
 
 
 class Approvals(unittest.TestCase):
@@ -163,7 +287,7 @@ class Approvals(unittest.TestCase):
         self.run = self.r.ok("init", "--workflow", "create-epic", "--slug", "e", "--depth", "standard").strip()
 
     def say(self, text):
-        hook(ANSWERS_HOOK, {"hook_event_name": "UserPromptSubmit", "cwd": self.r.dir, "prompt": text})
+        hook(ANSWERS_HOOK, {"hook_event_name": "UserPromptSubmit", "cwd": self.r.dir, "prompt": text}, self.r.state_home)
 
     def test_no_answer_no_approval(self):
         code, _, err = self.r.run("approve", self.run, "approve-draft", strict=True)

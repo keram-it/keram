@@ -3,7 +3,7 @@
 
 Runs on UserPromptSubmit (the user's typed message) and PostToolUse/AskUserQuestion (the user's
 picked answers). Appends one line per answer to `answers.jsonl` in every active Keram run of the
-project. Only the harness calls this hook, so the model can't forge an answer; `keram-state approve`
+project, and keeps the latest typed prompt per project for `keram-state init` (ADR-0019). Only the harness calls this hook, so the model can't forge an answer; `keram-state approve`
 consumes these records. Never blocks and never prints: any problem is swallowed.
 """
 import datetime
@@ -16,6 +16,7 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 STATE = os.path.join(os.path.dirname(HERE), "scripts", "keram-state")
 MAX_TEXT = 500
+MAX_REQUEST = 20000  # a pre-choice often comes at the end of a long request
 
 
 def load_state_module():
@@ -56,10 +57,16 @@ def main():
     source, text = found
     ks = load_state_module()
     root = ks.resolve_root(os.path.abspath(data.get("cwd") or os.getcwd()))
-    line = json.dumps({
-        "at": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="microseconds"),
-        "source": source, "text": text[:MAX_TEXT],
-    }, ensure_ascii=False)
+    at = datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="microseconds")
+    line = json.dumps({"at": at, "source": source, "text": text[:MAX_TEXT]}, ensure_ascii=False)
+    if source == "prompt":  # the request that may start a run; init copies it (ADR-0019)
+        try:
+            store = ks.request_store(root)
+            os.makedirs(os.path.dirname(store), exist_ok=True)
+            with open(store, "w", encoding="utf-8") as f:
+                json.dump({"at": at, "text": text[:MAX_REQUEST]}, f, ensure_ascii=False)
+        except Exception:
+            pass
     for run_dir in ks.all_runs(root):
         try:
             if ks.load(run_dir).get("status") != "active":

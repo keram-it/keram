@@ -49,7 +49,7 @@ In `work.md`:
 ## G2 — Blocking questions
 Fires when a BLOCKING question is still open after asking. List them with their affected requirement, then ask:
 - **Answer now (Recommended).**
-- **Proceed with the affected items marked:** only on the user's explicit choice. Each affected requirement carries a `[BLOCKING]` open question in the draft (or in `work.md` for an epic). Record the choice as a D-n and run `keram-state gate <run> decide blocking-questions-resolved needs_approval --reason "Q-n open, user chose to proceed"`, then `keram-state approve <run> gate:decide.blocking-questions-resolved`. In split-epic this doesn't lift the epic's readiness check.
+- **Proceed with the affected items marked:** only on the user's explicit choice. Each affected requirement carries a `[BLOCKING]` open question in the draft (or in `work.md` for an epic). Record the choice as a D-n and run `keram-state gate <run> decide blocking-questions-resolved needs_approval --reason "Q-n open, user chose to proceed"`, then `keram-state approve <run> gate:decide.blocking-questions-resolved`. When the user pre-chose this in the request that started the run, don't ask again: approve with `--from-request "<their exact words>"`, quoting at least 12 characters of the request. If it exits 2, ask G2. In split-epic this doesn't lift the epic's readiness check.
 - **Stop:** `keram-state finish <run> stopped --reason "answer Q-n"`.
 
 With nothing BLOCKING open: `keram-state gate <run> decide blocking-questions-resolved passed`. Then `keram-state advance <run>`, and continue with `draft.md` (or `split.md`).

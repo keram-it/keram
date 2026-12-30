@@ -1,0 +1,38 @@
+=== AC-1
+hook rc=0
+/private/tmp/claude-501/-Users-mt-Projects-Private-keram-ai/702f2e2a-8570-491e-a673-f913615fb276/scratchpad/r.5Aqk/xdg/keram/last-request/70fc98ae465c028b.json
+/private/tmp/claude-501/-Users-mt-Projects-Private-keram-ai/702f2e2a-8570-491e-a673-f913615fb276/scratchpad/r.5Aqk/.agents/tasks/development/2026-12-30-t
+/private/tmp/claude-501/-Users-mt-Projects-Private-keram-ai/702f2e2a-8570-491e-a673-f913615fb276/scratchpad/r.5Aqk/.agents/tasks/development/2026-12-30-t/request.json
+$ approve 2026-12-30-t gate:decide.blocking-questions-resolved --from-request proceed with them marked
+approved from the request: gate:decide.blocking-questions-resolved
+rc=0
+  "approvals": [
+    {
+      "action": "gate:decide.blocking-questions-resolved",
+      "note": null,
+      "at": "2026-12-30T14:55:18+00:00",
+      "source": "request",
+      "answer": "proceed with them marked"
+    }
+  ],
+=== AC-2 second use
+$ approve 2026-12-30-t gate:decide.blocking-questions-resolved --from-request proceed with them marked
+keram-state: the request already approved 'gate:decide.blocking-questions-resolved' once in this run. Ask the user.
+rc=2
+{
+  "run": "2026-12-30-t",
+  "stage": "discover",
+  "superseded_stages": [
+    "discover",
+    "design",
+    "plan",
+    "implement",
+    "review",
+    "verify",
+    "finalize"
+  ]
+}
+reopen rc=0
+$ approve 2026-12-30-t gate:decide.blocking-questions-resolved --from-request proceed with them marked
+keram-state: the request already approved 'gate:decide.blocking-questions-resolved' once in this run. Ask the user.
+rc=2
