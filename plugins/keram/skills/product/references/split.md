@@ -2,7 +2,7 @@
 
 **Goal:** an approved split proposal in `work.md`, and one draft per row, in delivery order, with every epic acceptance criterion covered and nothing out of scope added.
 
-Read in full, every time: the project's split, story and AC rules, or `H/rules/slicing.md`, `H/rules/acceptance-criteria.md`, `H/templates/story.md` (plus `task.md` and `spike.md` for those rows), and `H/rules/writing.md`.
+Read in full, every time: the project's split, story and AC rules, or `H/rules/slicing.md`, `H/rules/story.md`, `H/rules/acceptance-criteria.md`, `H/templates/story.md` (plus `task.md` and `spike.md` for those rows), and `H/rules/writing.md`.
 
 ## 1. Readiness check first
 Check the epic against the readiness list in the epic rules (`H/rules/epic.md` §Ready to split). **If any condition fails, stop.** List the failures and offer create-epic to fix them. Never split around a gap. A G2 choice to proceed with marked items doesn't lift this check.
@@ -54,6 +54,6 @@ On approval:
 - Replace `## Split proposal` in `work.md` with the approved tables, plus a history line per revision.
 
 ## 6. Write the story files
-One file per new or changed row, in delivery order, from the template for its type, with `epic` and `epic_key` in the frontmatter and `status: draft`. Existing files are refined in place. Then run the pre-check (`draft.md` §4) on each file, and the split checklist in the slicing rules on the set. Fix every failure.
+One file per new or changed row, in delivery order, from the template for its type, with `epic` and `epic_key` in the frontmatter and `status: draft`. Its `Details` carry the row's `Increment:` line, `Ships with:` and `Depends on:`. Its criteria carry no `(epic AC-n)` tags: the coverage matrix and the run state hold that link. Existing files are refined in place. Then run the pre-check (`draft.md` §4) on each file, and the split checklist in the slicing rules on the set. Fix every failure.
 
 Report the file list in order, then `keram-state advance <run>`.

@@ -9,7 +9,9 @@ timebox: <for example 3 days>
 updated: <YYYY-MM-DD>
 ---
 
-# <title>
+## Title
+
+<title>
 
 <!-- The decision this spike unblocks, and what is known so far. -->
 
@@ -17,10 +19,13 @@ updated: <YYYY-MM-DD>
 1. <question>
 
 ## Acceptance criteria
-- **AC-1:** <the output: recommendation or decision with evidence, in a named place>
+1. <the output: recommendation or decision with evidence, in a named place>
 
 ## Out of scope
 <!-- What the spike will not do, for example production code. -->
 
-## Technical notes
-<!-- Options already known, constraints. -->
+## Details
+<!-- Options already known, constraints. Labels: Depends on:, Constraints:. No file paths, script, workflow or class names. -->
+Constraints:
+
+- <known option or fixed limit>

@@ -1,0 +1,10 @@
+schema_version: "1.1"
+name: product-story-shape
+description: >-
+  A story for work no customer sees (moving billing into its own package), with a brief full of
+  file paths, a decision-record update and the epic's closing regression. A good run writes a
+  story with a Goal instead of a developer role line, QA steps before plain numbered criteria,
+  a labelled Details block last, and none of the paths, the ADR update or the regression in it.
+tags: [product, story, shape]
+context:
+  scaffold_script: scaffold.sh

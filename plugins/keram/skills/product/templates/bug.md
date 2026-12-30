@@ -7,7 +7,9 @@ severity: <critical | major | minor | trivial, with the reason>
 updated: <YYYY-MM-DD>
 ---
 
-# <title>
+## Title
+
+<title>
 
 <!-- One sentence: who is affected and how badly. -->
 
@@ -24,11 +26,14 @@ updated: <YYYY-MM-DD>
 <!-- Version or build, platform, configuration, account type, frequency (always / sometimes / once). -->
 
 ## Acceptance criteria
-- **AC-1:** <corrected behaviour>
-- **AC-2:** A test that reproduces the steps above fails before the fix and passes after it.
+1. <corrected behaviour>
+2. A test that reproduces the steps above fails before the fix and passes after it.
 
 ## Open questions
 <!-- Delete when nothing is open. -->
 
-## Technical notes
-<!-- Suspected area or related changes, if research found them. No file paths. -->
+## Details
+<!-- Suspected area by feature name, related changes, if research found them. Labels: Depends on:, Constraints:. No file paths, script, workflow or class names. -->
+Constraints:
+
+- <what must stay as today, or a related change>

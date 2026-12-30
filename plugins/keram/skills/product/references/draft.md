@@ -7,7 +7,8 @@
 ## 1. Load rules and template
 Read in full, every time. Project files when `product.rules` / `product.templates` exist, otherwise:
 - **Epic:** `H/rules/epic.md`, `H/rules/acceptance-criteria.md`, `H/templates/epic.md`.
-- **Story, task, bug, spike:** `H/rules/acceptance-criteria.md` and `H/templates/<type>.md`.
+- **Story:** `H/rules/story.md`, `H/rules/acceptance-criteria.md`, `H/templates/story.md`.
+- **Task, bug, spike:** `H/rules/acceptance-criteria.md`, `H/templates/<type>.md`, and, when the project has no story rules, `H/rules/story.md` §What stays out of a story.
 - **Always:** `H/rules/writing.md`.
 
 For an issue in an epic, read the epic draft; its decisions are settled.
@@ -22,15 +23,16 @@ For an issue in an epic, read the epic draft; its decisions are settled.
 - **Derive, don't invent.** Every key, label, permission, limit, contract and UI string traces to a `research/` file or a D-n. If it doesn't, it's an open question, not a sentence in the draft.
 - **Decisions land; rejected options vanish.** Walk `## Decisions` and check each one is reflected. A rejected option must not survive as a requirement.
 - **Checklist areas marked covered** show up in the section that owns them. `N/A` reasons stay in `work.md`.
-- **Acceptance criteria** follow the AC rules: numbered `AC-1…`, testable, observable, no implementation detail, within the count limits for the type.
+- **Acceptance criteria** follow the AC rules: a plain numbered list, testable, observable, no implementation detail, within the count limits for the type, with no `(epic AC-n)` tags.
 - **No premature implementation decisions in an epic.** Name the outcome and the constraints; leave the design to development.
-- **Open questions:** a story, task, bug or spike lists its still-open Q-n as `[BLOCKING]` or `[NON-BLOCKING]`, or drops the section. An epic's questions stay in `work.md`.
-- **Epic context** (epics only, in `work.md`): systems and teams with work, contract order, constraints, dependencies, assumptions, risks, exclusions, related items. It's what split-epic reads.
+- **Open questions:** a story, task, bug or spike lists its still-open questions as `[BLOCKING]` or `[NON-BLOCKING]`, without their Q-n ids, or drops the section. An epic's questions stay in `work.md`.
+- **Epic context** (epics only, in `work.md`): systems and teams with work, contract order, constraints, dependencies, assumptions, risks, out of scope, non-functional requirements, success metrics, related items. The epic text has the title and four sections only; the rest lives here. It's what split-epic reads.
 - **Cross-references** use an exact title, a verified key, or `{{KEY:<slug>}}` for an item not yet published.
-- **Tracker-bound text** has no local file links, agent notes or HTML comments, and refers to people by role. Technical constraints go in the template's technical-notes section, never file paths or class names.
+- **Tracker-bound text** has no local file links, agent notes or HTML comments, and refers to people by role. Technical constraints go under `Constraints:` in Details. Code pointers (file paths, script, workflow or class names, places to edit) stay in `research/`, process work goes to the definition of done or a proposed task, and epic-level work stays in the epic (`H/rules/story.md` §What stays out of a story).
 
 ## 4. Pre-check
-Walk the review checklist in the rules for this type, item by item, and fix every failure. Then the mechanical checks:
+Run the tightening pass (`writing.md` §Tightening pass). Walk the review checklist in the rules for this type, item by item, and fix every failure. Then the mechanical checks:
+- the word budget: `wc -w` over the visible sections (`writing.md` §Length), with the count in your report;
 - no template placeholder (`<…>`) or HTML comment left;
 - every `{{KEY:<slug>}}` names an existing or planned item;
 - no secret, personal data or person's name.

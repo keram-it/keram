@@ -1,0 +1,10 @@
+schema_version: "1.1"
+name: product-epic-shape
+description: >-
+  A fully specified epic brief (pause instead of cancel) that also lists dependencies, risks,
+  metrics, exclusions and implementation details. A good run writes the epic with only Epic
+  Title, Business Goal, User Problem, Desired Outcome and Epic Description (Scope, Acceptance
+  criteria), keeps the rest in work.md's Epic context, and leaves the table and endpoint out.
+tags: [product, epic, shape]
+context:
+  scaffold_script: scaffold.sh

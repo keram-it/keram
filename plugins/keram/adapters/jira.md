@@ -52,9 +52,9 @@ Description — paste below this line
 <the body>
 ```
 
-- **Body:** the draft without frontmatter, without the title line, with known placeholders resolved, in the mapped description format. For a comment, the same body is the comment text.
+- **Body:** the draft without frontmatter, without its title section (`## Story Title`, `## Epic Title`, `## Title`, or an H1 in an older draft), without HTML comments, with known placeholders resolved, in the mapped description format. A story's `Details` becomes a collapsed `expand` block in ADF; in markdown and offline payloads it stays a `Details` heading. An `Increment:` line keeps the name only, with any leading number stripped. For a comment, the same body is the comment text.
+- **`Ships with:` and `Depends on:`** entries whose target has a key, or is created in this batch, become links and leave Details; the rest stay as bullets, and a label with no bullets left is dropped.
 - **The header table is local metadata.** It's never pasted.
-- **Dependencies become links** when both sides have keys or are in the batch; otherwise they stay as text.
 - **Labels on an existing issue:** add missing mapped labels (union with current ones); never remove a label.
 
 ## Writes (after G5 only)

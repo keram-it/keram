@@ -13,6 +13,7 @@ The brief gives inputs and run specifics only; the checklist, passes, severities
 - the mode and the round number;
 - the draft paths (epic, issue, or the split's story files) and the parent epic path;
 - the rules and templates in use (project paths, or `H/rules/` and `H/templates/`);
+- the visible word count of each draft, from your `wc -w` pre-check (the reviewer can't run commands);
 - the paths of `work.md` and this run's `research/` files;
 - D-n that record text the user dictated, quoted;
 - run specifics, for example "the user chose to proceed with Q-4 open".

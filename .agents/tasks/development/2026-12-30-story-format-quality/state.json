@@ -1,0 +1,414 @@
+{
+  "schema": 1,
+  "run_id": "2026-12-30-story-format-quality",
+  "workflow": "develop",
+  "type": "development",
+  "depth": "standard",
+  "status": "done",
+  "stage": "finalize",
+  "stages_done": [
+    "discover",
+    "design",
+    "plan",
+    "implement",
+    "review",
+    "verify"
+  ],
+  "gates": {
+    "discover": {
+      "requirements-understood": {
+        "evidence": [],
+        "status": "passed",
+        "reason": null,
+        "at": "2026-12-30T13:45:14+00:00"
+      },
+      "blocking-questions-resolved": {
+        "evidence": [],
+        "status": "passed",
+        "reason": null,
+        "at": "2026-12-30T13:45:14+00:00"
+      },
+      "acs-confirmed": {
+        "evidence": [],
+        "status": "passed",
+        "reason": null,
+        "at": "2026-12-30T13:45:14+00:00"
+      }
+    },
+    "design": {
+      "mockups-confirmed": {
+        "evidence": [],
+        "status": "not_applicable",
+        "reason": "no user-visible UI change",
+        "at": "2026-12-30T13:46:08+00:00"
+      }
+    },
+    "plan": {
+      "plan-recorded": {
+        "evidence": [
+          {
+            "command": null,
+            "exit_code": null,
+            "artifact": ".agents/tasks/development/2026-12-30-story-format-quality/plan.md",
+            "at": "2026-12-30T13:46:08+00:00",
+            "tree": "db88ca143499f244"
+          }
+        ],
+        "status": "passed",
+        "reason": null,
+        "at": "2026-12-30T13:46:08+00:00"
+      },
+      "plan-approved": {
+        "evidence": [],
+        "status": "passed",
+        "reason": null,
+        "at": "2026-12-30T13:55:50+00:00"
+      }
+    },
+    "implement": {
+      "build": {
+        "evidence": [
+          {
+            "command": "make validate",
+            "exit_code": 0,
+            "artifact": null,
+            "at": "2026-12-30T13:58:45+00:00",
+            "tree": "b8c77783d10f56e2"
+          },
+          {
+            "command": "make validate",
+            "exit_code": 0,
+            "artifact": null,
+            "at": "2026-12-30T14:04:07+00:00",
+            "tree": "5667c9930dd5b79f"
+          },
+          {
+            "command": "make validate",
+            "exit_code": 0,
+            "artifact": null,
+            "at": "2026-12-30T14:06:36+00:00",
+            "tree": "f8b2d838cf565b78"
+          }
+        ],
+        "status": "passed",
+        "reason": null,
+        "at": "2026-12-30T14:06:36+00:00"
+      },
+      "tests": {
+        "evidence": [
+          {
+            "command": "make test",
+            "exit_code": 0,
+            "artifact": null,
+            "at": "2026-12-30T13:58:45+00:00",
+            "tree": "b8c77783d10f56e2"
+          },
+          {
+            "command": "make test",
+            "exit_code": 0,
+            "artifact": null,
+            "at": "2026-12-30T14:04:07+00:00",
+            "tree": "5667c9930dd5b79f"
+          },
+          {
+            "command": "make test",
+            "exit_code": 0,
+            "artifact": null,
+            "at": "2026-12-30T14:06:36+00:00",
+            "tree": "f8b2d838cf565b78"
+          }
+        ],
+        "status": "passed",
+        "reason": null,
+        "at": "2026-12-30T14:06:36+00:00"
+      },
+      "lint": {
+        "evidence": [
+          {
+            "command": "make lint",
+            "exit_code": 0,
+            "artifact": null,
+            "at": "2026-12-30T13:58:46+00:00",
+            "tree": "b8c77783d10f56e2"
+          },
+          {
+            "command": "make lint",
+            "exit_code": 0,
+            "artifact": null,
+            "at": "2026-12-30T14:04:07+00:00",
+            "tree": "5667c9930dd5b79f"
+          },
+          {
+            "command": "make lint",
+            "exit_code": 0,
+            "artifact": null,
+            "at": "2026-12-30T14:06:36+00:00",
+            "tree": "f8b2d838cf565b78"
+          }
+        ],
+        "status": "passed",
+        "reason": null,
+        "at": "2026-12-30T14:06:36+00:00"
+      }
+    },
+    "review": {
+      "no-blocking-findings": {
+        "evidence": [],
+        "status": "passed",
+        "reason": null,
+        "at": "2026-12-30T14:04:07+00:00"
+      }
+    },
+    "verify": {
+      "must-not-break": {
+        "evidence": [
+          {
+            "command": "make check",
+            "exit_code": 0,
+            "artifact": null,
+            "at": "2026-12-30T14:06:36+00:00",
+            "tree": "f8b2d838cf565b78"
+          }
+        ],
+        "status": "passed",
+        "reason": null,
+        "at": "2026-12-30T14:06:36+00:00"
+      },
+      "regression": {
+        "evidence": [
+          {
+            "command": "make check",
+            "exit_code": 0,
+            "artifact": null,
+            "at": "2026-12-30T14:06:36+00:00",
+            "tree": "f8b2d838cf565b78"
+          }
+        ],
+        "status": "passed",
+        "reason": null,
+        "at": "2026-12-30T14:06:36+00:00"
+      },
+      "acceptance-criteria": {
+        "evidence": [],
+        "status": "passed",
+        "reason": null,
+        "at": "2026-12-30T14:06:36+00:00"
+      }
+    },
+    "finalize": {
+      "summary-written": {
+        "evidence": [
+          {
+            "command": null,
+            "exit_code": null,
+            "artifact": ".agents/tasks/development/2026-12-30-story-format-quality/summary.md",
+            "at": "2026-12-30T14:06:53+00:00",
+            "tree": "f8b2d838cf565b78"
+          }
+        ],
+        "status": "passed",
+        "reason": null,
+        "at": "2026-12-30T14:06:53+00:00"
+      }
+    }
+  },
+  "acceptance_criteria": [
+    {
+      "id": "AC-1",
+      "level": "own",
+      "text": "Story template has the old shape: Title, User story or Goal, summary, QA steps before plain numbered ACs, labelled Details last",
+      "parent": null,
+      "covered_by": null,
+      "source": "derived",
+      "evidence": [
+        {
+          "command": "read templates/story.md",
+          "exit_code": 0,
+          "artifact": ".agents/tasks/development/2026-12-30-story-format-quality/evidence/AC-grep.txt",
+          "at": "2026-12-30T14:05:32+00:00",
+          "tree": "5667c9930dd5b79f"
+        },
+        {
+          "command": null,
+          "exit_code": null,
+          "artifact": ".agents/tasks/development/2026-12-30-story-format-quality/evidence/final-grep.txt",
+          "at": "2026-12-30T14:06:36+00:00",
+          "tree": "f8b2d838cf565b78"
+        }
+      ],
+      "status": "passed",
+      "reason": null
+    },
+    {
+      "id": "AC-2",
+      "level": "own",
+      "text": "No file paths, script, workflow or class names anywhere; no process items in stories; epic tracing in split matrix and state",
+      "parent": null,
+      "covered_by": null,
+      "source": "derived",
+      "evidence": [
+        {
+          "command": "grep -rn 'epic AC' plugins/keram; read rules/story.md",
+          "exit_code": 0,
+          "artifact": ".agents/tasks/development/2026-12-30-story-format-quality/evidence/AC-grep.txt",
+          "at": "2026-12-30T14:05:32+00:00",
+          "tree": "5667c9930dd5b79f"
+        },
+        {
+          "command": null,
+          "exit_code": null,
+          "artifact": ".agents/tasks/development/2026-12-30-story-format-quality/evidence/final-grep.txt",
+          "at": "2026-12-30T14:06:36+00:00",
+          "tree": "f8b2d838cf565b78"
+        }
+      ],
+      "status": "passed",
+      "reason": null
+    },
+    {
+      "id": "AC-3",
+      "level": "own",
+      "text": "Writing rules: ~350 visible words (<=385), sentences <=25 words, no parentheses/dashes; task, spike, bug use Details",
+      "parent": null,
+      "covered_by": null,
+      "source": "derived",
+      "evidence": [
+        {
+          "command": "grep -rn 'Technical notes' plugins/keram; read writing.md",
+          "exit_code": 0,
+          "artifact": ".agents/tasks/development/2026-12-30-story-format-quality/evidence/AC-grep.txt",
+          "at": "2026-12-30T14:05:32+00:00",
+          "tree": "5667c9930dd5b79f"
+        },
+        {
+          "command": null,
+          "exit_code": null,
+          "artifact": ".agents/tasks/development/2026-12-30-story-format-quality/evidence/final-grep.txt",
+          "at": "2026-12-30T14:06:36+00:00",
+          "tree": "f8b2d838cf565b78"
+        }
+      ],
+      "status": "passed",
+      "reason": null
+    },
+    {
+      "id": "AC-4",
+      "level": "own",
+      "text": "Draft and split pre-checks and requirements-reviewer check these rules",
+      "parent": null,
+      "covered_by": null,
+      "source": "derived",
+      "evidence": [
+        {
+          "command": "grep story.md draft.md split.md; read reviewer",
+          "exit_code": 0,
+          "artifact": ".agents/tasks/development/2026-12-30-story-format-quality/evidence/AC-grep.txt",
+          "at": "2026-12-30T14:05:32+00:00",
+          "tree": "5667c9930dd5b79f"
+        },
+        {
+          "command": null,
+          "exit_code": null,
+          "artifact": ".agents/tasks/development/2026-12-30-story-format-quality/evidence/final-grep.txt",
+          "at": "2026-12-30T14:06:36+00:00",
+          "tree": "f8b2d838cf565b78"
+        }
+      ],
+      "status": "passed",
+      "reason": null
+    },
+    {
+      "id": "AC-5",
+      "level": "own",
+      "text": "User's SDK story rewritten in the new shape as a worked example, <=385 visible words",
+      "parent": null,
+      "covered_by": null,
+      "source": "derived",
+      "evidence": [
+        {
+          "command": "wc -w example visible sections (317)",
+          "exit_code": 0,
+          "artifact": ".agents/tasks/development/2026-12-30-story-format-quality/evidence/AC-5-wordcount.txt",
+          "at": "2026-12-30T14:05:32+00:00",
+          "tree": "5667c9930dd5b79f"
+        },
+        {
+          "command": null,
+          "exit_code": null,
+          "artifact": ".agents/tasks/development/2026-12-30-story-format-quality/evidence/AC-5-wordcount-final.txt",
+          "at": "2026-12-30T14:06:36+00:00",
+          "tree": "f8b2d838cf565b78"
+        }
+      ],
+      "status": "passed",
+      "reason": null
+    },
+    {
+      "id": "AC-6",
+      "level": "own",
+      "text": "Epic template, rules and reviewer use the 5-section ~450-word shape; the rest goes to work.md Epic context",
+      "parent": null,
+      "covered_by": null,
+      "source": "derived",
+      "evidence": [
+        {
+          "command": "grep headings templates/epic.md; read rules/epic.md",
+          "exit_code": 0,
+          "artifact": ".agents/tasks/development/2026-12-30-story-format-quality/evidence/AC-grep.txt",
+          "at": "2026-12-30T14:05:32+00:00",
+          "tree": "5667c9930dd5b79f"
+        },
+        {
+          "command": null,
+          "exit_code": null,
+          "artifact": ".agents/tasks/development/2026-12-30-story-format-quality/evidence/final-grep.txt",
+          "at": "2026-12-30T14:06:36+00:00",
+          "tree": "f8b2d838cf565b78"
+        }
+      ],
+      "status": "passed",
+      "reason": null
+    }
+  ],
+  "approvals": [
+    {
+      "action": "confirm-acs",
+      "note": null,
+      "at": "2026-12-30T13:45:14+00:00",
+      "answer_at": "2026-12-30T13:45:00.600282+00:00",
+      "answer": "Confirm these criteria? AC-1 story template takes the old shape: Title \u00b7 User story (role line only if a user sees the change) or Goal \u00b7 summary (today's problem, what must change, result, \u226480 words) \u00b7 QA steps (Before you start, \u22646 'Do X. Check Y.' steps, what has no hand check) before plain number"
+    },
+    {
+      "action": "approve-plan",
+      "note": null,
+      "at": "2026-12-30T13:55:50+00:00",
+      "answer_at": "2026-12-30T13:55:40.883574+00:00",
+      "answer": "Approve the plan? (.agents/tasks/development/2026-12-30-story-format-quality/plan.md) I'll port the generic parts of apollo's jira rules into Keram's defaults in 8 steps: (1) a new story template; (2) a new rules/story.md (~1,200 words, against apollo's 3,945) with your SDK story rewritten as the wo"
+    }
+  ],
+  "retries": {
+    "repair": 1
+  },
+  "sources": [
+    {
+      "kind": "git",
+      "ref": "master",
+      "fingerprint": "a9e7259aef5ce58aabb731468af89439cac43841",
+      "recorded_at": "2026-12-30T13:43:48+00:00"
+    },
+    {
+      "kind": "text",
+      "ref": ".agents/tasks/development/2026-12-30-story-format-quality/input.md",
+      "fingerprint": "7b8e07ba14334d85",
+      "recorded_at": "2026-12-30T13:44:05+00:00"
+    },
+    {
+      "kind": "text",
+      "ref": ".agents/tasks/development/2026-12-30-story-format-quality/input-old-story.md",
+      "fingerprint": "245b7d3dc6836d8b",
+      "recorded_at": "2026-12-30T13:44:05+00:00"
+    }
+  ],
+  "created": "2026-12-30T13:43:48+00:00",
+  "updated": "2026-12-30T14:06:53+00:00"
+}

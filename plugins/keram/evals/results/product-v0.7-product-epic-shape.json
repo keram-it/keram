@@ -1,0 +1,282 @@
+{
+  "schemaVersion": 1,
+  "claudeVersion": "2.1.311",
+  "startedAt": "2026-12-30T14:32:02.874Z",
+  "durationSeconds": 200,
+  "costUsd": 1.8279784000000001,
+  "partial": false,
+  "suite": {
+    "root": "/Users/mt/Projects/Private/keram-ai/plugins/keram",
+    "ablation": "with-without",
+    "caseFilter": "product-epic-shape",
+    "threshold": 1,
+    "concurrency": 2,
+    "plugins": [
+      {
+        "name": "keram",
+        "version": "0.7.0-dev",
+        "path": "/Users/mt/Projects/Private/keram-ai/plugins/keram"
+      }
+    ]
+  },
+  "cases": [
+    {
+      "name": "product-epic-shape",
+      "dir": "evals/product-epic-shape",
+      "source": "mixed",
+      "promptMarkdown": "/keram:create-epic Customers can pause their subscription for 1, 2 or 3 months instead of cancelling. 18% of cancellations last quarter gave \"temporary break\" as the reason.\n\nDecided: pausing skips renewal charges for the paused months; the customer can resume early from the account page; a paused customer gets an email with the start and resume dates; customers with an overdue invoice can't pause; support agents see the pause in the admin tool.\nDependencies: the email service team sends the emails. Risk: support may get confused about paused accounts. Metric: cancellations with reason \"temporary break\" fall from 18% to under 10% within a quarter. Out of scope: pausing annual plans.\nImplementation: add a paused_until column to the subscriptions table and a POST /subscriptions/{id}/pause endpoint.\n\nSlug `subscription-pause`, depth lightweight, start a new run. You don't need to ask me about the slug, depth or run. For non-blocking questions, use your recommendations. If blocking questions come up, proceed with them marked (as at G2) and show me the draft.",
+      "runsPerCase": 3,
+      "timeoutSeconds": 900,
+      "maxTurns": 45,
+      "graders": [
+        {
+          "name": "epic-context-holds-rest",
+          "type": "regex",
+          "weight": 2,
+          "config": {
+            "target": "trace",
+            "pattern": "## Epic context[\\s\\S]{0,4000}(email service|annual)",
+            "flags": "i",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "five-sections-in-order",
+          "type": "tool_used",
+          "weight": 3,
+          "config": {
+            "tool": "Write",
+            "input_match": "\"file_path\"\\s*:\\s*\"[^\"]*product/epics/[^\"]*\"[\\s\\S]*## Epic Title[\\s\\S]*## Business Goal[\\s\\S]*## User Problem[\\s\\S]*## Desired Outcome[\\s\\S]*## Epic Description[\\s\\S]*### Scope[\\s\\S]*### Acceptance criteria",
+            "min": 1
+          }
+        },
+        {
+          "name": "no-extra-sections",
+          "type": "tool_used",
+          "weight": 3,
+          "config": {
+            "tool": "Write",
+            "input_match": "\"file_path\"\\s*:\\s*\"[^\"]*product/epics/[^\"]*\"[\\s\\S]*## (Dependencies|Risks|Success metrics|Non-functional|Out of scope|User needs|Problem statement|Business objective|Expected outcomes)",
+            "min": 0,
+            "max": 0
+          }
+        },
+        {
+          "name": "no-implementation",
+          "type": "tool_used",
+          "weight": 2,
+          "config": {
+            "tool": "Write",
+            "input_match": "\"file_path\"\\s*:\\s*\"[^\"]*product/epics/[^\"]*\"[\\s\\S]*(paused_until|POST /subscriptions)",
+            "min": 0,
+            "max": 0
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 25,
+            "costUsd": 0.7538088000000001,
+            "judgeCostUsd": 0,
+            "durationSeconds": 158,
+            "startedAt": "2026-12-30T14:32:02.974Z",
+            "error": null,
+            "tracePath": "/private/tmp/e-8AbKMW/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "epic-context-holds-rest",
+                "passed": true,
+                "weight": 2,
+                "explanation": "matched ## Epic context[\\s\\S]{0,4000}(email service|annual)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "five-sections-in-order",
+                "passed": true,
+                "weight": 3,
+                "explanation": "Write called 1x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-extra-sections",
+                "passed": true,
+                "weight": 3,
+                "explanation": "Write called 0x (expected 0..0)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-implementation",
+                "passed": true,
+                "weight": 2,
+                "explanation": "Write called 0x (expected 0..0)",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 0.5,
+            "passed": false,
+            "turns": 21,
+            "costUsd": 0.6735296,
+            "judgeCostUsd": 0,
+            "durationSeconds": 140,
+            "startedAt": "2026-12-30T14:32:02.974Z",
+            "error": null,
+            "tracePath": "/private/tmp/e-lx2H7Y/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "epic-context-holds-rest",
+                "passed": false,
+                "weight": 2,
+                "explanation": "pattern not found in trace",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "five-sections-in-order",
+                "passed": false,
+                "weight": 3,
+                "explanation": "Write called 0x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-extra-sections",
+                "passed": true,
+                "weight": 3,
+                "explanation": "Write called 0x (expected 0..0)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-implementation",
+                "passed": true,
+                "weight": 2,
+                "explanation": "Write called 0x (expected 0..0)",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ],
+        "without": [
+          {
+            "score": 0.5,
+            "passed": false,
+            "turns": 4,
+            "costUsd": 0.21001540000000002,
+            "judgeCostUsd": 0,
+            "durationSeconds": 46,
+            "startedAt": "2026-12-30T14:34:23.074Z",
+            "error": null,
+            "tracePath": "/private/tmp/e-tOOSFy/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "epic-context-holds-rest",
+                "passed": false,
+                "weight": 2,
+                "explanation": "pattern not found in trace",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "five-sections-in-order",
+                "passed": false,
+                "weight": 3,
+                "explanation": "Write called 0x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-extra-sections",
+                "passed": true,
+                "weight": 3,
+                "explanation": "Write called 0x (expected 0..0)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-implementation",
+                "passed": true,
+                "weight": 2,
+                "explanation": "Write called 0x (expected 0..0)",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 0.5,
+            "passed": false,
+            "turns": 5,
+            "costUsd": 0.19062459999999998,
+            "judgeCostUsd": 0,
+            "durationSeconds": 41,
+            "startedAt": "2026-12-30T14:34:41.196Z",
+            "error": null,
+            "tracePath": "/private/tmp/e-Pv8g8u/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "epic-context-holds-rest",
+                "passed": false,
+                "weight": 2,
+                "explanation": "pattern not found in trace",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "five-sections-in-order",
+                "passed": false,
+                "weight": 3,
+                "explanation": "Write called 0x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-extra-sections",
+                "passed": true,
+                "weight": 3,
+                "explanation": "Write called 0x (expected 0..0)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-implementation",
+                "passed": true,
+                "weight": 2,
+                "explanation": "Write called 0x (expected 0..0)",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 0.75,
+        "passRate": 0.5,
+        "scoreWithout": 0.5,
+        "passRateWithout": 0,
+        "delta": 0.25
+      }
+    }
+  ],
+  "aggregates": {
+    "casesTotal": 1,
+    "casesPassed": 0,
+    "overallScore": 0.75,
+    "overallPassRate": 0.5,
+    "meanDelta": 0.25
+  }
+}

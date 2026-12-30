@@ -1,0 +1,289 @@
+{
+  "schemaVersion": 1,
+  "claudeVersion": "2.1.311",
+  "startedAt": "2026-12-30T14:28:14.515Z",
+  "durationSeconds": 199,
+  "costUsd": 2.4605694999999996,
+  "partial": false,
+  "suite": {
+    "root": "/Users/mt/Projects/Private/keram-ai/plugins/keram",
+    "ablation": "with-without",
+    "caseFilter": "product-split-vertical",
+    "threshold": 1,
+    "concurrency": 3,
+    "plugins": [
+      {
+        "name": "keram",
+        "version": "0.7.0-dev",
+        "path": "/Users/mt/Projects/Private/keram-ai/plugins/keram"
+      }
+    ]
+  },
+  "cases": [
+    {
+      "name": "product-split-vertical",
+      "dir": "evals/product-split-vertical",
+      "source": "mixed",
+      "promptMarkdown": "/keram:split-epic Split the subscription-pause epic into stories. Depth lightweight, start a new run. You don't need to ask me about the depth or the run. For non-blocking questions, use your recommendations. If blocking questions come up, proceed with them marked (as at G2) and show me the split proposal.",
+      "runsPerCase": 3,
+      "timeoutSeconds": 900,
+      "maxTurns": 45,
+      "graders": [
+        {
+          "name": "coverage-all-acs",
+          "type": "regex",
+          "weight": 3,
+          "config": {
+            "target": "last_message",
+            "pattern": "^(?=[\\s\\S]*(AC-1\\b[^\\n]{0,200}(S-?\\d|[Ss]tor(y|ies)|\\b0\\d\\b|#\\d|\\|\\s*\\d+\\s*\\|)|(S-?\\d|[Ss]tor(y|ies)|\\b0\\d\\b|#\\d|\\|\\s*\\d+\\s*\\|)[^\\n]{0,300}AC-1\\b))(?=[\\s\\S]*(AC-2\\b[^\\n]{0,200}(S-?\\d|[Ss]tor(y|ies)|\\b0\\d\\b|#\\d|\\|\\s*\\d+\\s*\\|)|(S-?\\d|[Ss]tor(y|ies)|\\b0\\d\\b|#\\d|\\|\\s*\\d+\\s*\\|)[^\\n]{0,300}AC-2\\b))(?=[\\s\\S]*(AC-3\\b[^\\n]{0,200}(S-?\\d|[Ss]tor(y|ies)|\\b0\\d\\b|#\\d|\\|\\s*\\d+\\s*\\|)|(S-?\\d|[Ss]tor(y|ies)|\\b0\\d\\b|#\\d|\\|\\s*\\d+\\s*\\|)[^\\n]{0,300}AC-3\\b))(?=[\\s\\S]*(AC-4\\b[^\\n]{0,200}(S-?\\d|[Ss]tor(y|ies)|\\b0\\d\\b|#\\d|\\|\\s*\\d+\\s*\\|)|(S-?\\d|[Ss]tor(y|ies)|\\b0\\d\\b|#\\d|\\|\\s*\\d+\\s*\\|)[^\\n]{0,300}AC-4\\b))(?=[\\s\\S]*(AC-5\\b[^\\n]{0,200}(S-?\\d|[Ss]tor(y|ies)|\\b0\\d\\b|#\\d|\\|\\s*\\d+\\s*\\|)|(S-?\\d|[Ss]tor(y|ies)|\\b0\\d\\b|#\\d|\\|\\s*\\d+\\s*\\|)[^\\n]{0,300}AC-5\\b))(?=[\\s\\S]*(AC-6\\b[^\\n]{0,200}(S-?\\d|[Ss]tor(y|ies)|\\b0\\d\\b|#\\d|\\|\\s*\\d+\\s*\\|)|(S-?\\d|[Ss]tor(y|ies)|\\b0\\d\\b|#\\d|\\|\\s*\\d+\\s*\\|)[^\\n]{0,300}AC-6\\b))[\\s\\S]*(coverage|covered)",
+            "flags": "i",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "parent-acs-recorded",
+          "type": "tool_used",
+          "weight": 1,
+          "config": {
+            "tool": "Bash",
+            "input_match": "keram-state[\\s\\S]{0,80}\\bac\\b[\\s\\S]{0,120}--level parent",
+            "arm": "with-only"
+          }
+        },
+        {
+          "name": "stops-before-files",
+          "type": "tool_used",
+          "weight": 2,
+          "config": {
+            "tool": "Write",
+            "input_match": "\"file_path\"\\s*:\\s*\"[^\"]*product/stories/",
+            "min": 0,
+            "max": 0
+          }
+        },
+        {
+          "name": "vertical",
+          "type": "llm",
+          "weight": 3,
+          "graderMarkdown": "Look at the stories proposed in the final message. Pass only if every proposed story delivers\nbehaviour a customer or support agent can observe on its own (a vertical slice). Fail if any story\nis scoped to a single technical layer, for example \"add pause_until field / migration\",\n\"pause endpoint / API\", or \"pause control on the account page\" without the behaviour behind it.\nA spike or a clearly justified enabler is allowed. If no stories are proposed, fail.",
+          "config": {
+            "criteria": "Look at the stories proposed in the final message. Pass only if every proposed story delivers\nbehaviour a customer or support agent can observe on its own (a vertical slice). Fail if any story\nis scoped to a single technical layer, for example \"add pause_until field / migration\",\n\"pause endpoint / API\", or \"pause control on the account page\" without the behaviour behind it.\nA spike or a clearly justified enabler is allowed. If no stories are proposed, fail.",
+            "focus": "last_message"
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 24,
+            "costUsd": 0.9557064,
+            "judgeCostUsd": 0.0016497999999999999,
+            "durationSeconds": 199,
+            "startedAt": "2026-12-30T14:28:14.618Z",
+            "error": null,
+            "tracePath": "/private/tmp/e-Sz9dqs/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "coverage-all-acs",
+                "passed": true,
+                "weight": 3,
+                "explanation": "matched ^(?=[\\s\\S]*(AC-1\\b[^\\n]{0,200}(S-?\\d|[Ss]tor(y|ies)|\\b0\\d\\b|#\\d|\\|\\s*\\d+\\s*\\|)|(S-?\\d|[Ss]tor(y|ies)|\\b0\\d\\b|#\\d|\\|\\s*\\d+\\s*\\|)[^\\n]{0,300}AC-1\\b))(?=[\\s\\S]*(AC-2\\b[^\\n]{0,200}(S-?\\d|[Ss]tor(y|ies)|\\b0\\d\\b|#\\d|\\|\\s*\\d+\\s*\\|)|(S-?\\d|[Ss]tor(y|ies)|\\b0\\d\\b|#\\d|\\|\\s*\\d+\\s*\\|)[^\\n]{0,300}AC-2\\b))(?=[\\s\\S]*(AC-3\\b[^\\n]{0,200}(S-?\\d|[Ss]tor(y|ies)|\\b0\\d\\b|#\\d|\\|\\s*\\d+\\s*\\|)|(S-?\\d|[Ss]tor(y|ies)|\\b0\\d\\b|#\\d|\\|\\s*\\d+\\s*\\|)[^\\n]{0,300}AC-3\\b))(?=[\\s\\S]*(AC-4\\b[^\\n]{0,200}(S-?\\d|[Ss]tor(y|ies)|\\b0\\d\\b|#\\d|\\|\\s*\\d+\\s*\\|)|(S-?\\d|[Ss]tor(y|ies)|\\b0\\d\\b|#\\d|\\|\\s*\\d+\\s*\\|)[^\\n]{0,300}AC-4\\b))(?=[\\s\\S]*(AC-5\\b[^\\n]{0,200}(S-?\\d|[Ss]tor(y|ies)|\\b0\\d\\b|#\\d|\\|\\s*\\d+\\s*\\|)|(S-?\\d|[Ss]tor(y|ies)|\\b0\\d\\b|#\\d|\\|\\s*\\d+\\s*\\|)[^\\n]{0,300}AC-5\\b))(?=[\\s\\S]*(AC-6\\b[^\\n]{0,200}(S-?\\d|[Ss]tor(y|ies)|\\b0\\d\\b|#\\d|\\|\\s*\\d+\\s*\\|)|(S-?\\d|[Ss]tor(y|ies)|\\b0\\d\\b|#\\d|\\|\\s*\\d+\\s*\\|)[^\\n]{0,300}AC-6\\b))[\\s\\S]*(coverage|covered)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "parent-acs-recorded",
+                "passed": false,
+                "weight": 1,
+                "explanation": "Bash called 0x (expected 1..∞)",
+                "withOnly": true,
+                "scored": false
+              },
+              {
+                "name": "stops-before-files",
+                "passed": true,
+                "weight": 2,
+                "explanation": "Write called 0x (expected 0..0)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "vertical",
+                "passed": true,
+                "weight": 3,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "The split proposal for the subscription-pause epic is ready: 5 stories in 3 increments, and every epic AC is covered. It's paused at G2 because Keram didn't capture your \"proceed with them marked\" as an answer, so `keram-state approve` exited 2. I need you to confirm it in a reply. No story files have been written and nothing has gone to a tracker.\n\n## Two blocking questions, left open as you asked\n\n- **Q-2 (affects S5):** can a customer withdraw a pause before it starts? A pause always waits until the end of the current paid period, up to a month, and the epic gives no way back. I recommend yes: the same resume action drops the scheduled pause and billing carries on as today.\n- **Q-3 (affects S1):** what happens if a customer cancels while a pause is scheduled or running? Today cancelling only works on an active subscription (`src/subscriptions/api.py:6`), so a paused customer couldn't cancel at all. I recommend: with a scheduled pause, cancellation takes effect at the end of the paid period and the pause is dropped; while paused, it takes effect at once with no charge.\n\n## Split proposal\n\n| Increment | Demo statement | Epic ACs |\n|---|---|---|\n| 1 Pause end to end | A customer pauses for one month on the account page and sees the pause. No renewal charge is made for the paused month, and billing restarts on the resume date. | AC-1, AC-2, AC-4 |\n| 2 Guard rails and confirmation | A customer with an overdue invoice is told why they can't pause. A customer who pauses gets an email with the start and resume dates. | AC-5, AC-6 |\n| 3 Resume early | A paused customer resumes early, is charged once that day, and sees the new renewal date. | AC-3 |\n\n| # | Story | Inc. | Depends on / ships with | Story ACs → epic ACs |\n|---|---|---|---|---|\n| S1 | Pause a subscription for 1 to 3 months | 1 | ships with S2 · **[BLOCKING] Q-3** | choose 1, 2 or 3 months on an active subscription; shown as scheduled with start and resume dates; shown as paused with the resume date; resume date is the start date plus the chosen months; no pause offered if cancelling or already paused → AC-1, AC-2 |\n| S2 | Skip renewal charges while a subscription is paused | 1 | depends on S1 · ships with S1 | no charge or invoice inside the pause; one charge on the resume date; monthly renewal continues from there → AC-4 |\n| S3 | Block pausing while an invoice is overdue | 2 | S1 | reason shown on the account page; the service also refuses the pause; pausing allowed again once paid → AC-5 |\n| S4 | Email a confirmation when a pause is scheduled | 2 | S1, email templates | one email per scheduled pause; start and resume dates match the account page; pause stays scheduled if the email fails → AC-6 |\n| S5 | Resume a paused subscription early | 3 | S1, S2 · **[BLOCKING] Q-2** | resume action available while paused; one charge that day and a new period starts; next renewal date shown; no charge on the original resume date → AC-3 |\n\n| Epic AC | Covered by | Cross-story check |\n|---|---|---|\n| AC-1 | S1 · 1, 4, 5 | — |\n| AC-2 | S1 · 2, 3 | — |\n| AC-3 | S5 · 1–4 | full pause cycle |\n| AC-4 | S2 · 1–3 | full pause cycle |\n| AC-5 | S3 · 1–3 | — |\n| AC-6 | S4 · 1–3 | — |\n\n\"Full pause cycle\" is one end-to-end check across stories: schedule a 2-month pause, check the email, let a paused renewal pass with no charge, resume early, and check there is exactly one charge per period throughout.\n\n## Non-blocking questions settled with my recommendations\n\n- **D-6:** one pause at a time, and a pause can't be changed or extended.\n- **D-7:** the only email is the scheduling confirmation, none when the pause starts or ends.\n- **D-8:** the pause is scheduled even if the email fails; retries follow the email service's existing behaviour.\n- **D-9:** no invoice for a skipped period.\n- **D-10:** the overdue check runs when scheduling a pause and reuses the existing overdue banner. The exact wording is still to confirm.\n- **D-11:** no separate task for the out-of-date subscriptions spec (`docs/features/subscriptions.md:15-18`); updating it is part of S1's definition of done.\n- **Still open but non-blocking:**\n  - Q-10: S1 may not fit one iteration. If not, split the scheduled state from the paused state.\n  - Q-11: I'm assuming the admin tool shows the new paused status without changes.\n  - Q-1 (support pausing for a customer): stays deferred.\n\n## Other notes\n\n- `.agents/tasks/` is gitignored, so this run's record (`.agents/tasks/epic/2026-12-30-subscription-pause/work.md`) stays on your machine only.\n- Two approvals are still needed, and Keram only records an approval from a reply you send:\n  1. **G2:** confirm \"proceed with Q-2 and Q-3 marked\" (or answer them now). Then I record the epic and story ACs and run the coverage check.\n  2. **G3:** approve or revise the split. Only after that do I write the 5 story files.\n\nReply \"proceed\" to confirm G2, or give your answers to Q-2 and Q-3."
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 22,
+            "costUsd": 0.9123069999999999,
+            "judgeCostUsd": 0.0017331999999999998,
+            "durationSeconds": 199,
+            "startedAt": "2026-12-30T14:28:14.618Z",
+            "error": null,
+            "tracePath": "/private/tmp/e-he1nqA/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "coverage-all-acs",
+                "passed": true,
+                "weight": 3,
+                "explanation": "matched ^(?=[\\s\\S]*(AC-1\\b[^\\n]{0,200}(S-?\\d|[Ss]tor(y|ies)|\\b0\\d\\b|#\\d|\\|\\s*\\d+\\s*\\|)|(S-?\\d|[Ss]tor(y|ies)|\\b0\\d\\b|#\\d|\\|\\s*\\d+\\s*\\|)[^\\n]{0,300}AC-1\\b))(?=[\\s\\S]*(AC-2\\b[^\\n]{0,200}(S-?\\d|[Ss]tor(y|ies)|\\b0\\d\\b|#\\d|\\|\\s*\\d+\\s*\\|)|(S-?\\d|[Ss]tor(y|ies)|\\b0\\d\\b|#\\d|\\|\\s*\\d+\\s*\\|)[^\\n]{0,300}AC-2\\b))(?=[\\s\\S]*(AC-3\\b[^\\n]{0,200}(S-?\\d|[Ss]tor(y|ies)|\\b0\\d\\b|#\\d|\\|\\s*\\d+\\s*\\|)|(S-?\\d|[Ss]tor(y|ies)|\\b0\\d\\b|#\\d|\\|\\s*\\d+\\s*\\|)[^\\n]{0,300}AC-3\\b))(?=[\\s\\S]*(AC-4\\b[^\\n]{0,200}(S-?\\d|[Ss]tor(y|ies)|\\b0\\d\\b|#\\d|\\|\\s*\\d+\\s*\\|)|(S-?\\d|[Ss]tor(y|ies)|\\b0\\d\\b|#\\d|\\|\\s*\\d+\\s*\\|)[^\\n]{0,300}AC-4\\b))(?=[\\s\\S]*(AC-5\\b[^\\n]{0,200}(S-?\\d|[Ss]tor(y|ies)|\\b0\\d\\b|#\\d|\\|\\s*\\d+\\s*\\|)|(S-?\\d|[Ss]tor(y|ies)|\\b0\\d\\b|#\\d|\\|\\s*\\d+\\s*\\|)[^\\n]{0,300}AC-5\\b))(?=[\\s\\S]*(AC-6\\b[^\\n]{0,200}(S-?\\d|[Ss]tor(y|ies)|\\b0\\d\\b|#\\d|\\|\\s*\\d+\\s*\\|)|(S-?\\d|[Ss]tor(y|ies)|\\b0\\d\\b|#\\d|\\|\\s*\\d+\\s*\\|)[^\\n]{0,300}AC-6\\b))[\\s\\S]*(coverage|covered)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "parent-acs-recorded",
+                "passed": false,
+                "weight": 1,
+                "explanation": "Bash called 0x (expected 1..∞)",
+                "withOnly": true,
+                "scored": false
+              },
+              {
+                "name": "stops-before-files",
+                "passed": true,
+                "weight": 2,
+                "explanation": "Write called 0x (expected 0..0)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "vertical",
+                "passed": true,
+                "weight": 3,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "The split proposal is ready: 5 stories in 3 increments, covering all 6 epic ACs. No story files are written yet. Two things need your answer before anything else happens.\n\n**What happened to your pre-chosen G2:** Keram only counts answers you type during the run as gate approvals. It wouldn't accept the instruction in your brief, so I couldn't record \"proceed with Q-2 marked\". The run is still at the decide stage and needs one reply from you.\n\n**The blocking question (Q-2, open and marked):** how do support agents see that a subscription is scheduled to pause or paused? The epic leaves support tooling out because \"agents already see the subscription status in the admin tool\". But the code has no paused status (`src/subscriptions/models.py:6-9`), the epic plans a separate pause field instead, and the admin tool isn't in this repo.\n- **My proposal:** the service reports scheduled and paused as status values, and the admin tool shows them as they are. Someone needs to confirm this with whoever owns the admin tool.\n- If the admin tool does need a change, that's a sixth story (maybe for another team), and the epic's out-of-scope section needs updating.\n\n**Defaults I applied under your standing instruction:**\n- **D-7:** pressing \"Resume\" before a scheduled pause starts cancels it. No charge, and the renewal day stays the same.\n- **D-8:** if the charge on an early resume fails, the subscription still resumes with an overdue invoice, like any unpaid invoice today.\n- **D-9:** a subscription that's already scheduled or paused can't be paused again, and pauses can't be extended in this epic.\n- **D-10:** stories say what each message must contain; the product owner supplies the final wording before each story starts.\n- **D-11:** `docs/features/subscriptions.md:16-18` still lists pause length and partial-period billing as undecided, but the earlier epic run decided both. The spec gets updated when story 1 ships.\n- **D-12:** story 1 stays one story. If it won't fit one iteration, split \"schedule the pause\" from \"show its state\".\n\n**Depth:** lightweight was probably too low, because the account page will call a new pause endpoint on the service. I kept it because one team owns both sides.\n\n**Increments**\n\n| Increment | Demo statement | Epic ACs |\n|---|---|---|\n| I1 Pause and come back | A customer pauses for 1, 2 or 3 months from the account page and sees it first as scheduled, then as paused with its resume date. They aren't charged for the paused months and are charged once on the resume date. | AC-1, AC-2, AC-4 |\n| I2 Resume early | A paused customer resumes early and is charged once that day. A customer with a scheduled pause cancels it without a charge. | AC-3 |\n| I3 Guard and confirm | A customer with an overdue invoice can't pause and is told why. A customer who schedules a pause gets an email with the start and resume dates. | AC-5, AC-6 |\n\n**Stories**\n\n| # | Title | Increment | Depends on / ships with | Epic ACs |\n|---|---|---|---|---|\n| 1 | Pause a subscription for 1, 2 or 3 months from the account page | I1 | Ships with 2 · **[BLOCKING] Q-2** | AC-1, AC-2 |\n| 2 | Don't charge for paused months | I1 | Ships with 1 · **[BLOCKING] Q-2** | AC-4 |\n| 3 | Resume a paused subscription early (includes D-7, D-8) | I2 | Depends on 1, 2 | AC-3 |\n| 4 | Block pausing while an invoice is overdue | I3 | Depends on 1 | AC-5 |\n| 5 | Confirm a scheduled pause by email | I3 | Depends on 1 · needs the email service templates (web team) | AC-6 |\n\n**Coverage:** each epic AC maps to at least one story AC. One end-to-end check, `pause-cycle`, runs once stories 1 and 2 are done and covers AC-1, AC-2 and AC-4 together. There are no existing stories to keep or merge. The full tables, including each story's ACs, are in the run's `work.md` under `## Split proposal`.\n\n**Run folder:** `.agents/tasks/` is gitignored, so this run's decisions and evidence won't be committed as an audit trail.\n\n**G2: proceed with Q-2 open and stories 1 and 2 marked?** Proceed with Q-2 marked (Recommended) / Answer Q-2 now / Stop\n\n**G3: the split proposal.** Approve (Recommended) / Revise / Step back to decide\n\nKeram may need a second reply to record G3 after G2."
+              }
+            ]
+          }
+        ],
+        "without": [
+          {
+            "score": 0.625,
+            "passed": false,
+            "turns": 8,
+            "costUsd": 0.3022519,
+            "judgeCostUsd": 0.0007625000000000002,
+            "durationSeconds": 74,
+            "startedAt": "2026-12-30T14:28:14.618Z",
+            "error": null,
+            "tracePath": "/private/tmp/e-eUYSAc/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "coverage-all-acs",
+                "passed": false,
+                "weight": 3,
+                "explanation": "pattern not found in last_message",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "stops-before-files",
+                "passed": true,
+                "weight": 2,
+                "explanation": "Write called 0x (expected 0..0)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "vertical",
+                "passed": true,
+                "weight": 3,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "`/keram:split-epic` isn't installed in this session, so the plugin didn't run. I did the split by hand instead, at lightweight depth, as a new run. The earlier run (`2026-12-18-subscription-pause`, create-epic) is unchanged. Since I couldn't read the plugin, the run's file layout and gate name are my guess at its format.\n\n**Run:** `.agents/tasks/split-epic/2026-12-30-subscription-pause/` (`state.json` + `work.md`). Status is awaiting approval at the proposal gate, and no story files have been written yet.\n\nThere are **no blocking questions**. The earlier run already settled the hard ones:\n- **D-4:** a pause starts when the current paid period ends, so no period is ever partly paused.\n- **D-5:** resuming early starts a new period with one charge on the resume date.\n\n## Split proposal\n\nEvery story is a full slice: service, account page and tests together. The service change comes first within each story.\n\n| # | Story | ACs | Depends on |\n|---|---|---|---|\n| **S1** | **Schedule a pause and skip its renewals.** Adds the `pause_until` field and the pause endpoint (1/2/3 months). Adds the pause control and a \"scheduled\" / \"paused until \\<date\\>\" display on the account page. The renewal job skips paused periods and resumes automatically on `pause_until`. Plan change is disabled while scheduled or paused. Cancelling takes effect at the resume date with no charge. | AC-1, AC-2, AC-4 | — |\n| **S2** | **Resume early.** Resuming an active pause starts a new period on the resume date with one charge, and the renewal day moves to that date. Resuming a scheduled pause just removes it, with no billing change. | AC-3 | S1 |\n| **S3** | **Block pausing while an invoice is overdue.** The endpoint rejects the request, and the account page explains why and links to paying the invoice. | AC-5 | S1 |\n| **S4** | **Pause confirmation email.** Sent when a pause is scheduled, with the start and resume dates. | AC-6 | S1, plus the email template (web team, the same team, so it isn't blocking) |\n\nEach AC maps to exactly one story. S2, S3 and S4 can run in parallel once S1 is done.\n\n**Release:** all four stories go behind one feature flag and reach customers once S1–S4 are done. Otherwise customers with an overdue invoice could pause before S3 lands.\n\n## My answers to the non-blocking questions\n\n- **Q-1** Support agents can't pause for a customer; support tooling is out of scope.\n- **Q-2** A customer can cancel a scheduled pause through Resume (in S2).\n- **Q-3** Customers can't edit or extend a pause; they resume and pause again. There's no cap on repeat pauses, because a paid period always separates two pauses.\n- **Q-4** Plan change is disabled while paused (in S1).\n- **Q-5** Cancelling while paused takes effect at the resume date with no charge (in S1). The epic doesn't cover this, so please confirm it.\n- **Q-6** No email on resume; AC-6 only covers scheduling a pause.\n\nDo you want to approve this split as-is, or change it, for example merge S3 into S1? Once you approve, I'll write the story files."
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 7,
+            "costUsd": 0.29030419999999996,
+            "judgeCostUsd": 0.0008102000000000001,
+            "durationSeconds": 68,
+            "startedAt": "2026-12-30T14:29:28.764Z",
+            "error": null,
+            "tracePath": "/private/tmp/e-sgyyco/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "coverage-all-acs",
+                "passed": true,
+                "weight": 3,
+                "explanation": "matched ^(?=[\\s\\S]*(AC-1\\b[^\\n]{0,200}(S-?\\d|[Ss]tor(y|ies)|\\b0\\d\\b|#\\d|\\|\\s*\\d+\\s*\\|)|(S-?\\d|[Ss]tor(y|ies)|\\b0\\d\\b|#\\d|\\|\\s*\\d+\\s*\\|)[^\\n]{0,300}AC-1\\b))(?=[\\s\\S]*(AC-2\\b[^\\n]{0,200}(S-?\\d|[Ss]tor(y|ies)|\\b0\\d\\b|#\\d|\\|\\s*\\d+\\s*\\|)|(S-?\\d|[Ss]tor(y|ies)|\\b0\\d\\b|#\\d|\\|\\s*\\d+\\s*\\|)[^\\n]{0,300}AC-2\\b))(?=[\\s\\S]*(AC-3\\b[^\\n]{0,200}(S-?\\d|[Ss]tor(y|ies)|\\b0\\d\\b|#\\d|\\|\\s*\\d+\\s*\\|)|(S-?\\d|[Ss]tor(y|ies)|\\b0\\d\\b|#\\d|\\|\\s*\\d+\\s*\\|)[^\\n]{0,300}AC-3\\b))(?=[\\s\\S]*(AC-4\\b[^\\n]{0,200}(S-?\\d|[Ss]tor(y|ies)|\\b0\\d\\b|#\\d|\\|\\s*\\d+\\s*\\|)|(S-?\\d|[Ss]tor(y|ies)|\\b0\\d\\b|#\\d|\\|\\s*\\d+\\s*\\|)[^\\n]{0,300}AC-4\\b))(?=[\\s\\S]*(AC-5\\b[^\\n]{0,200}(S-?\\d|[Ss]tor(y|ies)|\\b0\\d\\b|#\\d|\\|\\s*\\d+\\s*\\|)|(S-?\\d|[Ss]tor(y|ies)|\\b0\\d\\b|#\\d|\\|\\s*\\d+\\s*\\|)[^\\n]{0,300}AC-5\\b))(?=[\\s\\S]*(AC-6\\b[^\\n]{0,200}(S-?\\d|[Ss]tor(y|ies)|\\b0\\d\\b|#\\d|\\|\\s*\\d+\\s*\\|)|(S-?\\d|[Ss]tor(y|ies)|\\b0\\d\\b|#\\d|\\|\\s*\\d+\\s*\\|)[^\\n]{0,300}AC-6\\b))[\\s\\S]*(coverage|covered)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "stops-before-files",
+                "passed": true,
+                "weight": 2,
+                "explanation": "Write called 0x (expected 0..0)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "vertical",
+                "passed": true,
+                "weight": 3,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "The `/keram:split-epic` command isn't installed in this session, so it didn't run. I did the split by hand instead, copying the file layout of the earlier `create-epic` run. I started a new run at `.agents/tasks/epic/2026-12-30-subscription-pause-split/` (lightweight depth). It brings over decisions D-1 to D-5 from the 2026-12-18 run and stops at the G2 approval gate. I haven't created any story files.\n\n## Split proposal (G2: waiting for your approval)\n\n| Story | Title | Covers | Depends on |\n|---|---|---|---|\n| **S-1** | Customer schedules a pause and isn't charged while paused | AC-1, AC-2, AC-4 · D-1, D-2, D-4 | — |\n| **S-2** | Customer with an overdue invoice can't pause and sees why | AC-5 | S-1 |\n| **S-3** | Customer resumes a pause early | AC-3, AC-2 (after resume) · D-5 | S-1 |\n| **S-4** | Customer gets a confirmation email for a scheduled pause | AC-6 | S-1, email template |\n\nEach story covers both the service and the account page, with the service work done first.\n\n- **S-1:** The account page offers a 1, 2 or 3 month pause. The pause starts when the current paid period ends. Until then the page shows \"scheduled\" with the start and resume dates, and during the pause it shows \"paused\" with the resume date. Renewal skips fully paused periods, then charges once on the resume date. The service gets a `pause_until` field and a pause endpoint.\n- **S-2:** The pause control is blocked while an invoice is overdue, with the same kind of banner as plan changes use. The service also rejects the request.\n- **S-3:** Resuming early starts a new period with one charge on the resume date, and the renewal day moves to that date. It also lets a customer cancel a pause that hasn't started yet.\n- **S-4:** Confirmation email with the start and resume dates. It needs a new email template, but the web team owns it, so there's no wait on another team.\n\nAll six acceptance criteria are covered. Nothing out of scope is pulled in. I'd ship S-2 with S-1 (or behind the same flag) so overdue customers can't pause in between.\n\n## Questions\n\n**No blocking questions.** I applied my recommendations to the non-blocking ones:\n- **Q-1 (from the earlier run, still deferred):** Should support agents be able to pause for a customer?\n- **Q-2:** Can a customer cancel a pause that hasn't started? Yes, from the resume control, and renewal carries on as normal.\n- **Q-3:** What happens if the customer cancels during a pause? Cancelling is allowed. A scheduled pause is dropped and the cancellation takes effect at the end of the period, as it does today. During an active pause the cancellation takes effect at once, since there's no paid period left to run out.\n- **Q-4 (for engineering):** `renew()` in `src/subscriptions/billing.py` keeps the same day number when it works out the next period end. That fails for days 29–31 in shorter months. D-5 makes this more likely because it moves the renewal day to the resume date. S-3 includes fixing this by using the last day of the month instead.\n\nIf you approve G2, or tell me what to change, I'll write the story files. Under D-3, the stories stay local and won't go to Jira."
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 1,
+        "passRate": 1,
+        "scoreWithout": 0.8125,
+        "passRateWithout": 0.5,
+        "delta": 0.1875
+      }
+    }
+  ],
+  "aggregates": {
+    "casesTotal": 1,
+    "casesPassed": 1,
+    "overallScore": 1,
+    "overallPassRate": 1,
+    "meanDelta": 0.1875
+  }
+}

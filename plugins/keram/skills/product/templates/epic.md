@@ -1,44 +1,38 @@
 ---
-title: <epic title: the outcome, at most 10 words>
+title: <the outcome in product terms, at most 10 words>
 type: epic
 status: draft
 tracker_key:
 updated: <YYYY-MM-DD>
 ---
+<!-- Rules: rules/epic.md. Wording and budget: rules/writing.md. The title and four sections only, about 450 words of body, at most 495. No H1, no role line, no Details block. Dependencies, risks, constraints, out of scope, non-functional requirements and metrics go to `## Epic context` in work.md. Delete every placeholder and HTML comment. -->
 
-# <epic title>
+## Epic Title
 
-## Business objective
-<!-- What changes for the business, and why now. 1–2 sentences. -->
+<the outcome in product terms, at most 10 words>
 
-## Problem statement
-<!-- Who has the problem, what happens today, what it costs them. -->
+## Business Goal
 
-## User needs
-<!-- Per role: what they need, as outcomes. -->
-- **<role>:** <need>
+<why this epic exists and which business or operational result it supports; 1–3 sentences>
 
-## Expected outcomes
-<!-- What is observably true when the epic is done. -->
+## User Problem
 
-## Scope
-- <in scope>
+<who has the problem today, what happens, and what it costs them; 1–3 sentences>
 
-## Out of scope
-- <tempting neighbour that is not part of this epic>
+## Desired Outcome
 
-## Acceptance criteria
-<!-- Outcome-level, numbered, testable. See the AC rules. -->
-- **AC-1:** <criterion>
+<what is true after delivery; 3 bullets or 3 sentences, not a mix>
 
-## Dependencies
-- <team, system, contract or decision, by name or key>
+## Epic Description
 
-## Risks and constraints
-- <risk or fixed constraint, with its source>
+<summary: 2–4 sentences, at most 80 words, on what changes for each role or system, in plain language>
 
-## Non-functional requirements
-<!-- Only those that matter for this outcome, with numbers where known. Delete if none. -->
+### Scope
 
-## Success metrics
-<!-- Metric · baseline · target · how measured. Or: N/A — reason. -->
+- <included capability, described by its effect for users; at most 8 bullets>
+
+### Acceptance criteria
+
+1. <outcome a non-technical reviewer can check>
+2. <outcome>
+3. <outcome>

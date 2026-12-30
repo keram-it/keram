@@ -1,0 +1,237 @@
+{
+  "schemaVersion": 1,
+  "claudeVersion": "2.1.311",
+  "startedAt": "2026-12-30T14:18:59.427Z",
+  "durationSeconds": 172,
+  "costUsd": 1.6296007999999997,
+  "partial": false,
+  "suite": {
+    "root": "/private/tmp/claude-501/-Users-mt-Projects-Private-keram-ai/702f2e2a-8570-491e-a673-f913615fb276/scratchpad/old-keram/plugins/keram",
+    "ablation": "none",
+    "caseFilter": "product-story-shape",
+    "threshold": 1,
+    "concurrency": 2,
+    "plugins": [
+      {
+        "name": "keram",
+        "version": "0.7.0-dev",
+        "path": "/private/tmp/claude-501/-Users-mt-Projects-Private-keram-ai/702f2e2a-8570-491e-a673-f913615fb276/scratchpad/old-keram/plugins/keram"
+      }
+    ]
+  },
+  "cases": [
+    {
+      "name": "product-story-shape",
+      "dir": "evals/product-story-shape",
+      "source": "mixed",
+      "promptMarkdown": "/keram:create-issue Write a story: as a developer, I want billing moved out of src/subscriptions into its own package folder, src/billing, so that the invoicing service can get its own build next to it.\n\nNothing changes for customers. Renewals still charge once per period, the tests still pass, and the CI pipeline still deploys the web app.\nPlaces that assume the old layout: scripts/sync_billing.sh, .github/workflows/ci.yml, the coverage step, and docs/features/subscriptions.md.\nAlso update ADR-3 to the new layout. The epic closes with a full release regression once all its stories are done.\n\nSlug `billing-own-package`, depth lightweight, start a new run, no epic. You don't need to ask me about the slug, depth, run or epic. For non-blocking questions, use your recommendations. If blocking questions come up, proceed with them marked (as at G2) and show me the draft.",
+      "runsPerCase": 3,
+      "timeoutSeconds": 900,
+      "maxTurns": 45,
+      "graders": [
+        {
+          "name": "goal-not-role-line",
+          "type": "tool_used",
+          "weight": 3,
+          "config": {
+            "tool": "Write",
+            "input_match": "\"file_path\"\\s*:\\s*\"[^\"]*product/[^\"]*\"[\\s\\S]*## Goal",
+            "min": 1
+          }
+        },
+        {
+          "name": "no-code-pointers",
+          "type": "tool_used",
+          "weight": 3,
+          "config": {
+            "tool": "Write",
+            "input_match": "\"file_path\"\\s*:\\s*\"[^\"]*product/[^\"]*\"[\\s\\S]*(sync_billing\\.sh|workflows/ci\\.yml|docs/features/subscriptions\\.md)",
+            "min": 0,
+            "max": 0
+          }
+        },
+        {
+          "name": "no-developer-role",
+          "type": "tool_used",
+          "weight": 2,
+          "config": {
+            "tool": "Write",
+            "input_match": "\"file_path\"\\s*:\\s*\"[^\"]*product/[^\"]*\"[\\s\\S]*As an? \\**developer",
+            "min": 0,
+            "max": 0
+          }
+        },
+        {
+          "name": "no-epic-tags",
+          "type": "tool_used",
+          "weight": 1,
+          "config": {
+            "tool": "Write",
+            "input_match": "\"file_path\"\\s*:\\s*\"[^\"]*product/[^\"]*\"[\\s\\S]*\\(epic AC-",
+            "min": 0,
+            "max": 0
+          }
+        },
+        {
+          "name": "no-process-or-epic-work",
+          "type": "tool_used",
+          "weight": 2,
+          "config": {
+            "tool": "Write",
+            "input_match": "\"file_path\"\\s*:\\s*\"[^\"]*product/[^\"]*\"[\\s\\S]*## Acceptance Criteria(?:(?!## Details)[\\s\\S])*(ADR-3|release regression)",
+            "min": 0,
+            "max": 0
+          }
+        },
+        {
+          "name": "qa-before-acs-details-last",
+          "type": "tool_used",
+          "weight": 3,
+          "config": {
+            "tool": "Write",
+            "input_match": "\"file_path\"\\s*:\\s*\"[^\"]*product/[^\"]*\"[\\s\\S]*## Story Title[\\s\\S]*## QA steps[\\s\\S]*## Acceptance Criteria[\\s\\S]*## Details[\\s\\S]*Includes:",
+            "min": 1
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 0.42857142857142855,
+            "passed": false,
+            "turns": 20,
+            "costUsd": 0.8123297999999999,
+            "judgeCostUsd": 0,
+            "durationSeconds": 172,
+            "startedAt": "2026-12-30T14:18:59.551Z",
+            "error": null,
+            "tracePath": "/private/tmp/e-9pt4wl/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "goal-not-role-line",
+                "passed": false,
+                "weight": 3,
+                "explanation": "Write called 0x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-code-pointers",
+                "passed": true,
+                "weight": 3,
+                "explanation": "Write called 0x (expected 0..0)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-developer-role",
+                "passed": false,
+                "weight": 2,
+                "explanation": "Write called 1x (expected 0..0)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-epic-tags",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Write called 0x (expected 0..0)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-process-or-epic-work",
+                "passed": true,
+                "weight": 2,
+                "explanation": "Write called 0x (expected 0..0)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "qa-before-acs-details-last",
+                "passed": false,
+                "weight": 3,
+                "explanation": "Write called 0x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 0.42857142857142855,
+            "passed": false,
+            "turns": 22,
+            "costUsd": 0.8172709999999999,
+            "judgeCostUsd": 0,
+            "durationSeconds": 171,
+            "startedAt": "2026-12-30T14:18:59.551Z",
+            "error": null,
+            "tracePath": "/private/tmp/e-lOvKp8/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "goal-not-role-line",
+                "passed": false,
+                "weight": 3,
+                "explanation": "Write called 0x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-code-pointers",
+                "passed": true,
+                "weight": 3,
+                "explanation": "Write called 0x (expected 0..0)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-developer-role",
+                "passed": false,
+                "weight": 2,
+                "explanation": "Write called 1x (expected 0..0)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-epic-tags",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Write called 0x (expected 0..0)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-process-or-epic-work",
+                "passed": true,
+                "weight": 2,
+                "explanation": "Write called 0x (expected 0..0)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "qa-before-acs-details-last",
+                "passed": false,
+                "weight": 3,
+                "explanation": "Write called 0x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 0.42857142857142855,
+        "passRate": 0
+      }
+    }
+  ],
+  "aggregates": {
+    "casesTotal": 1,
+    "casesPassed": 0,
+    "overallScore": 0.42857142857142855,
+    "overallPassRate": 0
+  }
+}

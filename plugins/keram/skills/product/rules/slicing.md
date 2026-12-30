@@ -32,7 +32,7 @@ Group stories into increments, each a demoable step with a one-line demo stateme
 - **Spike:** a time-boxed investigation for an unknown that blocks estimation or slicing. Output: a decision or recommendation with evidence. It goes first, before the stories that depend on it.
 
 ## Coverage
-- **Every epic AC** is covered by at least one story AC (`AC-2 (epic AC-4)`), or by a **cross-story verification scenario**: a named end-to-end check that runs once several stories are done, for an epic AC no single story can prove.
+- **Every epic AC** is covered by at least one story AC, recorded in the coverage matrix and the run state (not in the story text), or by a **cross-story verification scenario**: a named end-to-end check that runs once several stories are done, for an epic AC no single story can prove.
 - **No story AC without an epic AC** unless it's a necessary sub-behaviour of one. Anything else is scope creep: remove it or raise it as a question.
 - **No duplicated functionality** across stories. Two stories delivering the same behaviour are merged, or one drops it.
 - **Dependencies point backwards** in delivery order. A story never depends on a later one. A cycle means the slicing is wrong.

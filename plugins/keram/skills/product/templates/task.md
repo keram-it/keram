@@ -8,15 +8,24 @@ epic_key:
 updated: <YYYY-MM-DD>
 ---
 
-# <title>
+## Title
+
+<title>
 
 <!-- Why this work is needed and what it enables; name the story or outcome it serves. -->
 
 ## Acceptance criteria
-- **AC-1:** <checkable result>
+1. <checkable result>
 
 ## Open questions
 <!-- Delete when nothing is open. -->
 
-## Technical notes
-<!-- Constraints, dependencies. -->
+## Details
+<!-- Labels in this order, each only when it applies: Includes:, Out of scope:, Depends on:, Constraints:. No file paths, script, workflow or class names (rules/story.md §What stays out of a story). -->
+Includes:
+
+- <work this task delivers>
+
+Constraints:
+
+- <contract, limit, ordering or what stays as today>
